@@ -434,7 +434,41 @@
   #shopButton { background: linear-gradient(180deg, #7b4bc4, #4a2a8a); color: #fff; text-shadow: 2px 2px 0 rgba(0,0,0,.45); }
   /* Permanent-upgrade shop */
   #shopOverlay { z-index: 30; }
+  #shopOverlay .panel { max-height: 100%; display: flex; flex-direction: column; }
+  #shopGrid { overflow-y: auto; touch-action: pan-y; min-height: 0; padding-right: 4px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  #shopOverlay .panel { padding: 14px 18px; }
+  #shopOverlay h2 { font-size: 30px; margin: 0; }
+  #shopOverlay .panelLead { margin-bottom: 4px; font-size: 14px; }
+  #shopCoins { margin: 0 0 8px; font-size: 22px; }
+  .shopCard { padding: 7px 9px; gap: 3px; }
+  .shopHead { gap: 7px; }
+  .shopIcon { width: 36px; height: 36px; border-width: 2px; }
+  .shopIcon img { width: 30px; height: 30px; }
+  .shopName { font-size: 17px; }
+  .shopPips { font-size: 12px; }
+  .shopDesc { font-size: 12px; line-height: 1.35; }
+  .buyButton { min-height: 36px; font-size: 15px; padding: 4px 8px; }
+  .curseBtn { width: 38px; height: 34px; font-size: 19px; }
+  #shopGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .shopCard { padding: 5px 7px; }
+  .shopIcon { width: 30px; height: 30px; }
+  .shopIcon img { width: 25px; height: 25px; }
+  .shopName { font-size: 15px; }
+  .shopDesc { font-size: 11px; }
+  .buyButton { min-height: 32px; font-size: 14px; }
+  @media (max-width: 760px) { #shopGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  #shopOverlay .buttonRow, #shopOverlay h2, #shopOverlay .panelLead, #shopCoins { flex: none; }
   #trophyOverlay { z-index: 31; }
+  #trophyOverlay .panel { max-height: 100%; display: flex; flex-direction: column; padding: 14px 18px; }
+  #trophyOverlay h2 { font-size: 30px; margin: 0; }
+  #trophyOverlay .panelLead { margin-bottom: 6px; font-size: 14px; }
+  #trophyGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; max-height: none; min-height: 0; touch-action: pan-y; }
+  .trophyCard { padding: 6px 8px; border-width: 2px; }
+  .trophyCard .tName { font-size: 14px; }
+  .trophyCard .tDesc { font-size: 11px; line-height: 1.3; }
+  .trophyCard .tProg { font-size: 11px; margin-top: 1px; }
+  #charGrid, #historyList, #evoList { touch-action: pan-y; }
+  @media (max-width: 700px) { #trophyGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   #charOverlay { z-index: 32; }
   #transferOverlay { z-index: 33; }
   #historyOverlay { z-index: 34; }
@@ -828,7 +862,7 @@
     <div class="buttonRow">
       <button id="resumeButton" class="primaryButton" type="button">つづける</button>
       <button id="evoButton" class="secondaryButton" type="button">武器進化図鑑</button>
-      <button id="pauseTitleButton" class="secondaryButton" type="button">タイトルへ</button>
+      <button id="pauseTitleButton" class="secondaryButton" type="button">中断して終わる</button>
     </div>
   </div>
 </section>
@@ -985,7 +1019,7 @@
     { id: 'curse',  name: '挑発の旗',   icon: 'flag',       max: 5, base: 100, desc: '敵の湧きとHPが段階ごとに+10%。敵が増えて強くなる分、倒せば経験値もコインも増える。買った段階の範囲で有効段階を下げられる' }
   ];
   var SAVE_KEY = 'keisan-survivors-save-v1';
-  var VERSION = '1.3.2';
+  var VERSION = '1.4.0';
   var LOG_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSdGc7qLLwwRwB3Jh9kHu-mAplNgzkPHQo1VySndZQ9QvQe1bQ/formResponse';
   var LOG_ENTRIES = { type: 'entry.617919575', device: 'entry.29607561',
     version: 'entry.1835235402', result: 'entry.1440759977', other: 'entry.1383603435' };
@@ -1073,6 +1107,11 @@
   sendLog({ type: 'access', screenW: window.innerWidth, screenH: window.innerHeight });
   document.getElementById('versionLabel').textContent = 'バージョン ' + VERSION;
   var UPDATE_HISTORY = [
+    { version: '1.4.0', date: '2026-12-23', notes: ['ポーズ画面から中断して終われるようにした。そこまでのコインやトロフィーはもらえる'] },
+    { version: '1.3.6', date: '2026-12-23', notes: ['ショップを3列にして最下段まではみ出さないようにし、一覧のスクロールも直した'] },
+    { version: '1.3.5', date: '2026-12-23', notes: ['トロフィー一覧も小さいカードにして全部見えるようにした'] },
+    { version: '1.3.4', date: '2026-12-23', notes: ['ショップの項目を小さくして、画面の形によらず全部見えるようにした'] },
+    { version: '1.3.3', date: '2026-12-23', notes: ['ショップ画面で閉じるボタンが画面の外に出ないようにした'] },
     { version: '1.3.2', date: '2026-12-23', notes: ['準備画面で出席番号を入れると、先生の記録に番号が残るようにした'] },
     { version: '1.3.1', date: '2026-12-23', notes: ['先生用の記録（アクセスとプレイ結果）をGoogleフォーム経由で送るようにした'] },
     { version: '1.2.0', date: '2026-12-22', notes: ['進化の相手が出たらカードに金色の目印を付けるようにした', 'ポーズ画面から武器進化図鑑を見られるようにした'] },
@@ -4778,6 +4817,8 @@
   function pauseGame() {
     if (game.state !== 'playing') return;
     game.state = 'paused';
+    quitArmed = false;
+    document.getElementById('pauseTitleButton').textContent = '中断して終わる';
     pauseOverlay.classList.add('show');
   }
   function resumeGame() {
@@ -5050,7 +5091,10 @@
   canvas.addEventListener('pointercancel', endMovePointer);
   document.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
   document.addEventListener('gesturestart', function (ev) { ev.preventDefault(); });
-  document.addEventListener('touchmove', function (ev) { ev.preventDefault(); }, { passive: false });
+  document.addEventListener('touchmove', function (ev) {
+    if (ev.target && ev.target.closest && ev.target.closest('#shopGrid, #trophyGrid, #charGrid, #historyList, #evoList')) return;
+    ev.preventDefault();
+  }, { passive: false });
 
   window.addEventListener('keydown', function (ev) {
     if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].indexOf(ev.code) >= 0) ev.preventDefault();
@@ -5217,7 +5261,19 @@
   });
   document.getElementById('retryButton').addEventListener('pointerdown', function (ev) { ev.preventDefault(); startGame(); });
   document.getElementById('resultTitleButton').addEventListener('pointerdown', function (ev) { ev.preventDefault(); goTitle(); });
-  document.getElementById('pauseTitleButton').addEventListener('pointerdown', function (ev) { ev.preventDefault(); goTitle(); });
+  var quitArmed = false;
+  document.getElementById('pauseTitleButton').addEventListener('pointerdown', function (ev) {
+    ev.preventDefault();
+    if (!quitArmed) {
+      quitArmed = true;
+      ev.currentTarget.textContent = '本当に終わる？コインはもらえるよ';
+      return;
+    }
+    quitArmed = false;
+    ev.currentTarget.textContent = '中断して終わる';
+    pauseOverlay.classList.remove('show');
+    finishGame(false, 'quit');
+  });
   function renderEvoDex() {
     var list = document.getElementById('evoList');
     list.innerHTML = '';
