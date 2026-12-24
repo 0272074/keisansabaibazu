@@ -949,6 +949,153 @@
     .evoRow .evoNames { font-size: 13px; }
     #historyList { max-height: 62dvh; }
     #bugText { width: 100%; font-size: 16px; }
+
+    /* --- Portrait rework (1.23.4): battlefield takes ~2/3 of the
+       height, the quiz ~1/3, and the HUD is a thin translucent strip
+       overlaid on the bottom of the battlefield instead of its own
+       band, so nothing steals height from the stage. --- */
+    #app {
+      grid-template-rows: minmax(0, 2fr) minmax(0, 1fr);
+      grid-template-areas: "stage" "quiz";
+    }
+    #hud {
+      position: absolute; z-index: 6;
+      left: 8px; right: 8px;
+      bottom: calc(33.333% + 8px);
+      flex-direction: row; flex-wrap: wrap; align-items: center;
+      gap: 3px 6px; padding: 4px 7px;
+      background: linear-gradient(180deg, rgba(17,31,82,.82), rgba(7,14,43,.82));
+      border-width: 2px; pointer-events: none;
+    }
+    #hud button { pointer-events: auto; }
+    #statusBox { flex: 1 1 auto; min-width: 0; gap: 2px; }
+    .statusLine { font-size: 12px; gap: 4px; }
+    .statusLine .label { min-width: 28px; }
+    .miniBar { height: 9px; }
+    #hudButtons { order: 2; gap: 4px; }
+    .smallButton { min-width: 44px; min-height: 36px; padding: 3px 7px; font-size: 13px; }
+    #weaponBox, #itemBox { order: 3; flex: 1 1 46%; }
+    .boxLabel { flex-basis: 26px; font-size: 10px; }
+    .weaponSlot, .itemSlot { padding: 1px; gap: 1px; border-width: 1px; }
+    .slotIconWrap { width: 22px; height: 22px; }
+    .iconBadge img { width: 18px; height: 18px; }
+    #weaponSlots.many .slotIconWrap, #itemSlots.many .slotIconWrap { width: 18px; height: 18px; }
+    #weaponSlots.many .iconBadge img, #itemSlots.many .iconBadge img { width: 15px; height: 15px; }
+    .gaugeOuter { height: 5px; }
+    .emptyText { padding: 2px 0; font-size: 10px; }
+    #quiz { gap: 3px; padding: 5px 7px 7px; }
+    #quizTop { min-height: 19px; }
+    #questionMeta { font-size: 11px; }
+    #comboChip { font-size: 12px; padding: 1px 7px; }
+    #questionText { font-size: clamp(27px, 8.6vw, 36px); min-height: 1.25em; margin-top: 0; }
+    #questionText.long { font-size: clamp(17px, 5.2vw, 23px); }
+    #quizFeedback { min-height: 17px; font-size: 14px; }
+    #answers { flex: 1; min-height: 0; gap: 6px; }
+    .answerButton { min-height: 0; font-size: 27px; padding: 4px 4px 4px 26px; }
+    .answerButton.small { font-size: 19px; }
+
+    /* Level-up / chest / free-choice: the panel is exactly the screen,
+       cards share the leftover height equally, tools stay visible.
+       No scrolling except the free-choice list itself. */
+    #levelOverlay .panel {
+      height: 100%; max-height: 100%; overflow: hidden;
+      display: flex; flex-direction: column; padding: 10px 9px;
+    }
+    #levelOverlay h2 { font-size: 27px; margin: 0; flex: none; }
+    #levelOverlay .panelLead { font-size: 12.5px; margin: 2px 0 7px; flex: none; }
+    #cardRow, #cardRow.four {
+      flex: 1; min-height: 0; align-content: center;
+      grid-template-columns: 1fr; grid-auto-rows: auto; gap: 7px;
+    }
+    .levelCard {
+      min-height: 0; height: auto; padding: 7px 10px;
+      grid-template-columns: 46px minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr);
+      column-gap: 9px; align-content: center; overflow: hidden;
+    }
+    .cardKind { font-size: 12px; }
+    .cardIcon { width: 44px; height: 44px; margin: 2px 0; }
+    .cardIcon img { width: 37px; height: 37px; }
+    .cardName { font-size: 18px; line-height: 1.15; }
+    .cardLevel { font-size: 13px; margin: 1px 0; }
+    .cardDesc { font-size: 12.5px; line-height: 1.35; }
+    .evoBadge { font-size: 11.5px; margin-top: 3px; padding: 2px 5px; }
+    .evoBadge img { width: 18px; height: 18px; }
+    .levelCard .banishHint { margin-top: 3px; font-size: 12.5px; }
+    #choiceTools { flex: none; gap: 6px; margin-top: 8px; flex-wrap: nowrap; }
+    #choiceTools button { flex: 1 1 0; min-height: 46px; font-size: 14.5px; padding: 6px 2px; }
+    #limitAutoButton { flex: none; margin-top: 8px; min-height: 46px; font-size: 15px; }
+    #cardRow.freeMode {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-rows: auto; align-content: start;
+      max-height: none; overflow-y: auto;
+    }
+    .freeChoice { min-height: 52px; }
+    #chestFx { flex: none; height: 86px; margin: 0 auto 2px; }
+    #chestFx .chestBox { width: 84px; height: 62px; }
+    #cardRow.chestMode {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-auto-rows: auto; align-content: center; gap: 6px;
+    }
+    #cardRow.chestMode .levelCard {
+      display: block; text-align: center; padding: 6px 4px;
+    }
+    #cardRow.chestMode .cardIcon { margin: 4px auto 3px; }
+    #cardRow.chestMode .cardName { font-size: 14.5px; }
+    #cardRow.chestMode .cardKind { font-size: 11px; }
+    #chestCloseButton { flex: none; margin-top: 8px; min-height: 50px; font-size: 19px; }
+
+    /* Trump select: 3x3 fits without scrolling; list may scroll only
+       on very short screens, buttons always visible. */
+    #trumpOverlay .panel {
+      height: 100%; max-height: 100%; overflow: hidden;
+      display: flex; flex-direction: column; padding: 10px 8px;
+    }
+    #trumpOverlay h2 { font-size: 25px; margin: 0; flex: none; }
+    #trumpOverlay .panelLead { font-size: 11.5px; margin: 2px 0 6px; flex: none; }
+    #trumpGrid { flex: 1; min-height: 0; max-height: none; gap: 5px; align-content: start; }
+    .trumpCard { padding: 5px 2px; }
+    .trumpCard canvas.trumpArt { width: min(56px, 100%); }
+    .trumpCard .trumpName { font-size: 11.5px; margin: 3px 0 1px; }
+    .trumpCard .trumpDesc { font-size: 10px; line-height: 1.3; }
+    .trumpCard .trumpCond { font-size: 9.5px; margin-top: 2px; }
+    #trumpOverlay .buttonRow { flex: none; flex-wrap: nowrap; margin-top: 8px; }
+    #trumpOverlay .buttonRow button { flex: 1 1 0; min-height: 48px; font-size: 16px; padding: 7px 4px; }
+
+    /* Long lists: panel is the screen, list scrolls inside, the
+       close button row never leaves the screen. */
+    #shopOverlay .panel, #trophyOverlay .panel, #charOverlay .panel,
+    #evoOverlay .panel, #historyOverlay .panel {
+      height: 100%; max-height: 100%; overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    #shopGrid, #trophyGrid, #charGrid, #evoList, #historyList {
+      flex: 1; min-height: 0; max-height: none; overflow-y: auto;
+    }
+    #shopOverlay .buttonRow, #trophyOverlay .buttonRow, #charOverlay .buttonRow,
+    #evoOverlay .buttonRow, #historyOverlay .buttonRow { flex: none; }
+    #charOverlay h2, #evoOverlay h2, #historyOverlay h2 { font-size: 25px; margin: 0; flex: none; }
+    #charOverlay .panelLead, #evoOverlay .panelLead { font-size: 12px; margin: 2px 0 6px; flex: none; }
+
+    /* Result / pause fit without scrolling. */
+    #resultOverlay .panel { padding: 10px 9px; }
+    #resultLogo { max-height: 44px; width: auto; }
+    .resultScoreLabel { font-size: 13px; }
+    #resultScore { font-size: 52px; }
+    #resultTitle { font-size: 21px; margin: 2px 0 4px; }
+    #resultBossInfo { font-size: 16px; margin: 2px 0 4px; }
+    #resultCoins { font-size: 17px; margin: 2px 0 4px; }
+    #resultTrophies { font-size: 15px; margin: 2px 0 4px; line-height: 1.45; }
+    .resultGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin: 6px 0; }
+    .resultStat { padding: 5px 2px; }
+    .resultStat span { font-size: 11px; }
+    .resultStat strong { font-size: 20px; }
+    #diagnosis { font-size: 12.5px; padding: 7px 8px; margin: 6px auto; line-height: 1.45; }
+    #resultOverlay .buttonRow { flex-wrap: nowrap; margin-top: 8px; }
+    #resultOverlay .buttonRow button { flex: 1 1 0; min-height: 50px; font-size: 16.5px; padding: 7px 2px; }
+    #highscoreBox .buttonRow button { font-size: 14.5px; }
+    #pauseOverlay .buttonRow { flex-direction: column; align-items: stretch; gap: 8px; }
+    #pauseOverlay .buttonRow button { min-height: 50px; font-size: 18px; }
   }
   /* Smartphone landscape (short height): keep the side-by-side layout but
      shrink the HUD and quiz so everything fits without scrolling. */
@@ -1405,7 +1552,7 @@
     { id: 'curse',  name: '挑発の旗',   icon: 'flag',       max: 5, base: 300, desc: '敵の湧きとHPが段階ごとに+10%。敵が増えて強くなる分、倒せば経験値もコインも増える。買った段階の範囲で有効段階を下げられる' }
   ];
   var SAVE_KEY = 'keisan-survivors-save-v1';
-  var VERSION = '1.23.3';
+  var VERSION = '1.23.4';
   var LOG_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSfkM2QAu7lGp0jmrO1sSVtiEhAS8w3RLZM7Z24A8jcpw1_W7A/formResponse';
   var SHEET_ID = '10W6KMFLIqbFZuEvnd5yDXq8ruZfG9QyUQKzrs0HdY0Q'; /* 記録用スプレッドシートのID（読み戻し用） */
   var currentUser = null;
@@ -1561,6 +1708,7 @@
   sendLog({ type: 'access', screenW: window.innerWidth, screenH: window.innerHeight });
   document.getElementById('versionLabel').textContent = 'バージョン ' + VERSION;
   var UPDATE_HISTORY = [
+    { version: '1.23.4', date: '2026-12-24', notes: ['スマホの縦持ちで、戦場を画面の約2/3まで大きくした。レベルアップの選択肢もスクロールなしで全部見えるようになった'] },
     { version: '1.23.3', date: '2026-12-24', notes: ['スマホの縦持ちで、準備画面の「ぼうけん開始」ボタンが画面の外に出てしまう不具合を直した'] },
     { version: '1.23.2', date: '2026-12-24', notes: ['スマホの縦持ち・横持ちでも遊びやすいように画面の並びを調整した'] },
     { version: '1.23.1', date: '2026-12-24', notes: ['プレイ記録に分析用のデータを追加した'] },
