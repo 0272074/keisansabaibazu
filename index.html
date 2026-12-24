@@ -511,8 +511,9 @@
   #loginUserLabel { color: #ffe45e; font-weight: 900; margin-top: 6px; }
   #evoOverlay { z-index: 35; }
   .levelCard.evoPartner { border-color: #ffd700; box-shadow: 0 7px 0 #050918, 0 0 18px rgba(255,215,0,.55); }
-  .evoBadge { display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: 6px; padding: 4px 6px; border-radius: 8px; background: rgba(255,215,0,.18); border: 2px solid #ffd700; color: #ffe45e; font-size: 13px; font-weight: 900; }
-  .evoBadge img { width: 24px; height: 24px; image-rendering: pixelated; }
+  .evoBadge { display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: 6px; padding: 4px 6px; border-radius: 8px; background: rgba(255,215,0,.18); border: 2px solid #ffd700; color: #ffe45e; font-size: 13px; font-weight: 900; line-height: 1.35; }
+  .evoBadge img { width: 24px; height: 24px; flex: none; image-rendering: pixelated; }
+  .evoBadge span { min-width: 0; }
   #evoList { text-align: left; max-height: 60vh; overflow-y: auto; padding-right: 4px; display: grid; gap: 9px; }
   .evoRow { display: flex; align-items: center; gap: 8px; border: 3px solid rgba(255,255,255,.25); border-radius: 12px; padding: 8px 11px; background: rgba(255,255,255,.06); font-weight: 900; }
   .evoRow.ready { border-color: #ffd700; box-shadow: 0 0 12px rgba(255,215,0,.4); }
@@ -786,7 +787,7 @@
     #cardRow.chestMode .levelCard { display: block; text-align: center; }
     #cardRow.chestMode .cardIcon { margin: 8px auto 6px; }
     .levelCard { min-height: 0; display: grid; grid-template-columns: 64px 1fr; column-gap: 12px; text-align: left; align-items: center; }
-    .cardKind { grid-column: 1 / -1; }
+    .cardKind, .levelCard .evoBadge, .levelCard .banishHint { grid-column: 1 / -1; }
     .cardIcon { width: 58px; height: 58px; margin: 4px 0; }
     .cardIcon img { width: 48px; height: 48px; }
     .resultGrid { grid-template-columns: repeat(2, 1fr); }
@@ -1031,7 +1032,10 @@
     .cardName { font-size: 18px; line-height: 1.15; }
     .cardLevel { font-size: 13px; margin: 1px 0; }
     .cardDesc { font-size: 12.5px; line-height: 1.35; }
-    .evoBadge { font-size: 11.5px; margin-top: 3px; padding: 2px 5px; }
+    /* Badge / banish hint span the whole card width as a horizontal
+       strip below icon+text, instead of falling into the icon column. */
+    .levelCard .evoBadge, .levelCard .banishHint { grid-column: 1 / -1; }
+    .evoBadge { font-size: 11.5px; margin-top: 3px; padding: 2px 5px; text-align: left; justify-content: flex-start; }
     .evoBadge img { width: 18px; height: 18px; }
     .levelCard .banishHint { margin-top: 3px; font-size: 12.5px; }
     #choiceTools { flex: none; gap: 6px; margin-top: 8px; flex-wrap: nowrap; }
@@ -1577,7 +1581,7 @@
     { id: 'curse',  name: '挑発の旗',   icon: 'flag',       max: 5, base: 300, desc: '敵の湧きとHPが段階ごとに+10%。敵が増えて強くなる分、倒せば経験値もコインも増える。買った段階の範囲で有効段階を下げられる' }
   ];
   var SAVE_KEY = 'keisan-survivors-save-v1';
-  var VERSION = '1.24.4';
+  var VERSION = '1.24.5';
   var LOG_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSfkM2QAu7lGp0jmrO1sSVtiEhAS8w3RLZM7Z24A8jcpw1_W7A/formResponse';
   var SHEET_ID = '10W6KMFLIqbFZuEvnd5yDXq8ruZfG9QyUQKzrs0HdY0Q'; /* 記録用スプレッドシートのID（読み戻し用） */
   var currentUser = null;
@@ -1742,6 +1746,7 @@
   }
   document.getElementById('versionLabel').textContent = 'バージョン ' + VERSION;
   var UPDATE_HISTORY = [
+    { version: '1.24.5', date: '2026-12-24', notes: ['スマホでレベルアップの選択肢に「進化の相手」の目印が付いたとき、カードの表示が崩れてしまう不具合を直した'] },
     { version: '1.24.4', date: '2026-12-24', notes: ['スマホで画面を2回続けてタップしたときに、画面が拡大して戻らなくなってしまう不具合を直した'] },
     { version: '1.24.3', date: '2026-12-24', notes: ['先生用の記録の送信を減らした。開くたびのアクセス記録をやめ、買い物の保存は画面を閉じたときにまとめて送るようになった'] },
     { version: '1.24.2', date: '2026-12-24', notes: ['スマホ版で開いているときは「スマホ版」ボタンを出さないようにした'] },
