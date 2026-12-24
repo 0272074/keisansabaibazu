@@ -384,7 +384,11 @@
     animation: logoBob .9s steps(2, end) infinite alternate;
   }
   #logoSpriteRight { transform: scaleX(-1); animation-delay: .45s; }
-  @keyframes logoBob { from { margin-bottom: 0; } to { margin-bottom: 7px; } }
+  /* Bob with the standalone `translate` property, not margin: margin
+     would grow the logo row and shove the whole title layout up and
+     down. `translate` also composes with the right sprite's scaleX(-1)
+     flip, which a transform keyframe would override. */
+  @keyframes logoBob { from { translate: 0 0; } to { translate: 0 -7px; } }
   @media (prefers-reduced-motion: reduce) { .logoSprite { animation: none; } }
   .srOnly {
     position: absolute;
@@ -1552,7 +1556,7 @@
     { id: 'curse',  name: '挑発の旗',   icon: 'flag',       max: 5, base: 300, desc: '敵の湧きとHPが段階ごとに+10%。敵が増えて強くなる分、倒せば経験値もコインも増える。買った段階の範囲で有効段階を下げられる' }
   ];
   var SAVE_KEY = 'keisan-survivors-save-v1';
-  var VERSION = '1.23.4';
+  var VERSION = '1.23.5';
   var LOG_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSfkM2QAu7lGp0jmrO1sSVtiEhAS8w3RLZM7Z24A8jcpw1_W7A/formResponse';
   var SHEET_ID = '10W6KMFLIqbFZuEvnd5yDXq8ruZfG9QyUQKzrs0HdY0Q'; /* 記録用スプレッドシートのID（読み戻し用） */
   var currentUser = null;
@@ -1708,6 +1712,7 @@
   sendLog({ type: 'access', screenW: window.innerWidth, screenH: window.innerHeight });
   document.getElementById('versionLabel').textContent = 'バージョン ' + VERSION;
   var UPDATE_HISTORY = [
+    { version: '1.23.5', date: '2026-12-24', notes: ['戦場をもっと引きで広く見えるようにした', 'タイトル画面で画面全体が上下に揺れてしまう不具合を直した'] },
     { version: '1.23.4', date: '2026-12-24', notes: ['スマホの縦持ちで、戦場を画面の約2/3まで大きくした。レベルアップの選択肢もスクロールなしで全部見えるようになった'] },
     { version: '1.23.3', date: '2026-12-24', notes: ['スマホの縦持ちで、準備画面の「ぼうけん開始」ボタンが画面の外に出てしまう不具合を直した'] },
     { version: '1.23.2', date: '2026-12-24', notes: ['スマホの縦持ち・横持ちでも遊びやすいように画面の並びを調整した'] },
@@ -1859,7 +1864,7 @@
   // The battlefield is drawn pulled back: the visible world is this many
   // times wider/taller than the stage's CSS size, so more enemies, pots
   // and gems are on screen at once. viewW/viewH are world units.
-  var VIEW_ZOOM_OUT = 1.7;
+  var VIEW_ZOOM_OUT = 2.3;
   var viewW = 960 * VIEW_ZOOM_OUT;
   var viewH = 540 * VIEW_ZOOM_OUT;
   var lastTime = performance.now();
