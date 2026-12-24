@@ -148,6 +148,18 @@
     white-space: nowrap;
   }
   #banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  #toast {
+    position: absolute; z-index: 5; left: 50%; bottom: 14px;
+    transform: translateX(-50%);
+    max-width: 92%; padding: 6px 14px;
+    border: 2px solid #ffe45e; border-radius: 999px;
+    background: rgba(8, 13, 45, .88); color: #fff7ae;
+    font-size: clamp(13px, 2vw, 17px); font-weight: 900; text-align: center;
+    opacity: 0; pointer-events: none; transition: opacity .18s;
+    white-space: nowrap;
+  }
+  #toast.show { opacity: 1; }
+  #limitAutoButton { margin-top: 10px; }
 
   #hud {
     grid-area: hud;
@@ -216,6 +228,9 @@
   .gaugeOuter { width: 100%; height: 8px; border: 1px solid #fff; background: #11162f; border-radius: 3px; overflow: hidden; }
   .gaugeFill { height: 100%; width: 0; background: repeating-linear-gradient(90deg, #ffe45e 0 8px, #ff9f1a 8px 16px); }
   .weaponSlot.ready { border-color: #ffe45e; box-shadow: 0 0 12px rgba(255, 228, 94, .65); }
+  #weaponSlots.many .slotIconWrap, #itemSlots.many .slotIconWrap { width: 28px; height: 28px; }
+  #weaponSlots.many .iconBadge img, #itemSlots.many .iconBadge img { width: 23px; height: 23px; }
+  #weaponSlots.many .lvBadge, #itemSlots.many .lvBadge { font-size: 9px; right: -6px; }
   .emptyText { grid-column: 1 / -1; align-self: center; padding: 9px 0; text-align: center; color: #aebadd; font-size: 13px; font-weight: 700; }
   #hudButtons { display: flex; gap: 6px; align-items: center; }
   .smallButton {
@@ -470,9 +485,22 @@
   #charGrid, #historyList, #evoList { touch-action: pan-y; }
   @media (max-width: 700px) { #trophyGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   #charOverlay { z-index: 32; }
-  #transferOverlay { z-index: 33; }
+  #transferOverlay { z-index: 70; }
   #historyOverlay { z-index: 34; }
   #setupOverlay { z-index: 29; }
+  #setupOverlay .panel { position: relative; }
+  .setupToggle { position: absolute; top: 10px; z-index: 2; font: inherit; font-size: 13px; font-weight: 900; color: #aebadd; background: rgba(255,255,255,.08); border: 2px solid rgba(255,255,255,.3); border-radius: 9px; padding: 7px 10px; cursor: pointer; white-space: nowrap; }
+  .setupToggle.on { color: #fff7ae; background: #8a4b00; border-color: #ffe45e; box-shadow: 0 0 14px rgba(255,228,94,.45); }
+  #endlessToggle { left: 10px; }
+  #trumpToggle { right: 10px; }
+  #speedToggle { left: 10px; bottom: 10px; top: auto; }
+  @media (max-width: 700px) { .setupToggle { font-size: 11px; padding: 5px 7px; top: 8px; } #endlessToggle { left: 8px; } #trumpToggle { right: 8px; } #speedToggle { left: 8px; bottom: 8px; top: auto; } }
+  #loginOverlay { z-index: 60; }
+  #bugOverlay { z-index: 71; }
+  #bugText { width: min(520px, 90%); min-height: 110px; font: inherit; font-size: 17px; padding: 10px; border-radius: 10px; border: 2px solid rgba(255,255,255,.4); background: rgba(255,255,255,.12); color: #fff; resize: vertical; }
+  .loginInput { width: min(320px, 80vw); font: inherit; font-size: 20px; font-weight: 900; text-align: center; color: #17213f; background: #fff; border: 3px solid #263f7f; border-radius: 10px; padding: 9px; margin: 4px auto; display: block; }
+  #loginMsg { min-height: 24px; color: #ffe45e; font-weight: 900; margin-top: 8px; }
+  #loginUserLabel { color: #ffe45e; font-weight: 900; margin-top: 6px; }
   #evoOverlay { z-index: 35; }
   .levelCard.evoPartner { border-color: #ffd700; box-shadow: 0 7px 0 #050918, 0 0 18px rgba(255,215,0,.55); }
   .evoBadge { display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: 6px; padding: 4px 6px; border-radius: 8px; background: rgba(255,215,0,.18); border: 2px solid #ffd700; color: #ffe45e; font-size: 13px; font-weight: 900; }
@@ -499,10 +527,84 @@
   .charCard { border: 3px solid rgba(255,255,255,.25); border-radius: 12px; padding: 10px; background: rgba(255,255,255,.06); cursor: pointer; font: inherit; color: inherit; text-align: left; }
   .charCard.selected { border-color: #ffd700; box-shadow: 0 0 12px rgba(255,215,0,.4); }
   .charCard.locked { opacity: .55; filter: grayscale(.8); cursor: default; }
+  .charCard.unowned { border-color: rgba(255,212,59,.65); }
   .charCard img { width: 54px; height: 54px; image-rendering: pixelated; display: block; }
   .charCard .cName { font-size: 17px; font-weight: 900; margin-top: 4px; }
   .charCard .cDesc { font-size: 13px; font-weight: 700; color: #e6eeff; line-height: 1.45; }
   .charCard .cCond { font-size: 12px; font-weight: 900; color: #ffe45e; margin-top: 3px; }
+  .charCard .cWeapon { display: flex; align-items: center; gap: 6px; margin-top: 5px; font-size: 13px; font-weight: 900; color: #8df5ff; }
+  .charCard .cWeapon img { width: 30px; height: 30px; display: inline-block; image-rendering: pixelated; background: #101b45; border: 2px solid rgba(255,255,255,.5); border-radius: 7px; }
+  #cardRow.chestMode { grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); }
+  #cardRow.chestMode .levelCard { min-height: 0; cursor: default; }
+  #cardRow.chestMode.lucky .levelCard { background: linear-gradient(180deg, #8a4b00, #5c2e00); border-color: #ffe45e; box-shadow: 0 7px 0 #050918, 0 0 22px rgba(255,228,94,.55); }
+  #cardRow.chestMode.lucky .cardKind { color: #ffe45e; }
+  #cardRow.chestMode.superLucky .levelCard { box-shadow: 0 7px 0 #050918, 0 0 34px rgba(255,215,0,.9); }
+  /* Chest opening show: shaking chest, light rays, cards popping out
+     one by one; gold for 3, rainbow + confetti for 5. */
+  #levelOverlay .panel { position: relative; overflow: hidden; }
+  #chestFx { display: none; position: relative; height: 128px; margin: 2px auto 4px; }
+  #chestFx.show { display: block; }
+  #chestFx .chestRays {
+    position: absolute; left: 50%; top: 50%; width: 340px; height: 340px;
+    transform: translate(-50%, -50%);
+    background: repeating-conic-gradient(from 0deg, rgba(255,228,94,.5) 0 10deg, transparent 10deg 24deg);
+    border-radius: 50%; opacity: 0; pointer-events: none;
+  }
+  #chestFx.open .chestRays { opacity: 1; animation: chestRaysSpin 7s linear infinite; }
+  #chestFx.super .chestRays { background: repeating-conic-gradient(from 0deg, rgba(255,107,107,.55) 0 8deg, rgba(255,212,59,.55) 8deg 16deg, rgba(81,224,122,.5) 16deg 24deg, rgba(83,216,255,.55) 24deg 32deg, rgba(191,128,255,.55) 32deg 40deg, transparent 40deg 48deg); }
+  @keyframes chestRaysSpin { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+  #chestFx .chestBox {
+    position: absolute; left: 50%; top: 50%; width: 104px; height: 78px;
+    transform: translate(-50%, -50%);
+    background: linear-gradient(180deg, #6e4226 0 26%, #ffd43b 26% 36%, #9e6238 36% 100%);
+    border: 5px solid #454e66; border-radius: 8px;
+    box-shadow: 0 8px 0 rgba(0,0,0,.45), inset 0 0 0 4px rgba(0,0,0,.15);
+  }
+  #chestFx .chestBox::before {
+    content: ''; position: absolute; left: 50%; top: 30%; width: 24px; height: 32px;
+    transform: translateX(-50%); background: #ffd43b; border: 4px solid #454e66; border-radius: 5px;
+  }
+  #chestFx .chestBox::after {
+    content: ''; position: absolute; left: 50%; top: 52%; width: 10px; height: 10px;
+    transform: translateX(-50%); background: #6e4226; border-radius: 50%;
+  }
+  #chestFx.shaking .chestBox { animation: chestShake .09s linear infinite; }
+  #chestFx.open .chestBox { animation: chestPop .45s ease-out; filter: brightness(1.35) drop-shadow(0 0 22px rgba(255,228,94,.95)); }
+  @keyframes chestShake {
+    0% { transform: translate(-53%, -50%) rotate(-3deg); }
+    50% { transform: translate(-47%, -52%) rotate(3deg); }
+    100% { transform: translate(-53%, -50%) rotate(-3deg); }
+  }
+  @keyframes chestPop {
+    0% { transform: translate(-50%, -50%) scale(1); }
+    40% { transform: translate(-50%, -58%) scale(1.22); }
+    100% { transform: translate(-50%, -50%) scale(1.08); }
+  }
+  #chestFx .chestFlash {
+    position: absolute; inset: -40px; background: radial-gradient(circle, rgba(255,255,255,.95), rgba(255,228,94,.55) 45%, transparent 70%);
+    opacity: 0; pointer-events: none;
+  }
+  #chestFx.open .chestFlash { animation: chestFlashAnim .55s ease-out; }
+  @keyframes chestFlashAnim { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
+  #chestFx .confetti { position: absolute; top: -12px; width: 9px; height: 14px; pointer-events: none; animation: confettiFall linear forwards; }
+  @keyframes confettiFall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(300px) rotate(640deg); opacity: .85; }
+  }
+  #cardRow.chestMode .levelCard { opacity: 0; transform: translateY(26px) scale(.55); transition: opacity .18s, transform .28s cubic-bezier(.2,1.6,.4,1); }
+  #cardRow.chestMode .levelCard.revealed { opacity: 1; transform: none; }
+  #cardRow.chestMode.superLucky .levelCard { animation: chestRainbow 1.1s linear infinite; }
+  @keyframes chestRainbow {
+    0% { border-color: #ff6b6b; } 25% { border-color: #ffd43b; }
+    50% { border-color: #51e07a; } 75% { border-color: #53d8ff; } 100% { border-color: #ff6b6b; }
+  }
+  #chestCloseButton { margin-top: 14px; min-height: 52px; font-size: clamp(18px, 2.6vw, 24px); }
+  #cardRow.freeMode { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); max-height: 56vh; overflow-y: auto; touch-action: pan-y; padding-right: 4px; }
+  .freeChoice { display: flex; align-items: center; gap: 9px; padding: 9px 11px; border: 3px solid #fff; border-radius: 12px; background: linear-gradient(180deg, #294aa8, #13245f); box-shadow: 0 5px 0 #050918; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+  .freeChoice:active { transform: translateY(3px); box-shadow: 0 2px 0 #050918; }
+  .freeChoice img { width: 42px; height: 42px; image-rendering: pixelated; background: #101b45; border: 2px solid rgba(255,255,255,.5); border-radius: 8px; flex: none; }
+  .freeChoice .fName { font-size: 16px; font-weight: 900; line-height: 1.25; }
+  .freeChoice .fLv { font-size: 13px; font-weight: 900; color: #ffe45e; }
   #trophyGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 9px; text-align: left; max-height: 58vh; overflow-y: auto; padding-right: 4px; }
   .trophyCard { border: 3px solid rgba(255,255,255,.25); border-radius: 12px; padding: 9px 11px; background: rgba(255,255,255,.06); }
   .trophyCard.locked { opacity: .55; filter: grayscale(.7); }
@@ -536,6 +638,7 @@
   .shopIcon img { width: 44px; height: 44px; display: block; image-rendering: pixelated; }
   .shopName { font-size: 21px; font-weight: 900; line-height: 1.15; }
   .shopPips { font-size: 15px; letter-spacing: 2px; line-height: 1.2; }
+  .shopPips.many { font-size: 11px; letter-spacing: 1px; white-space: nowrap; }
   .shopPips .on { color: #ffe45e; }
   .shopPips .off { color: rgba(255,255,255,.35); }
 
@@ -573,8 +676,13 @@
   #refundConfirm .buttonRow { margin-top: 10px; }
   #refundConfirm button { min-height: 48px; font-size: 19px; padding: 8px 22px; }
   #resultCoins { margin: 2px 0 8px; color: #ffe45e; font-size: clamp(19px, 3vw, 27px); font-weight: 900; text-shadow: 2px 2px 0 rgba(0,0,0,.5); line-height: 1.5; }
-  #rerollButton { margin-top: 14px; min-height: 52px; font-size: clamp(18px, 2.6vw, 24px); }
-  #rerollButton:disabled { opacity: .45; cursor: default; }
+  #choiceTools { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px; }
+  #choiceTools button { min-height: 52px; font-size: clamp(16px, 2.4vw, 22px); margin-top: 0; }
+  #choiceTools button:disabled { opacity: .45; cursor: default; }
+  #banishButton.armed { background: linear-gradient(180deg, #e63946, #911926); color: #fff; border-color: #ffd700; }
+  .levelCard.banishTarget { border-color: #ff4757; box-shadow: 0 7px 0 #050918, 0 0 18px rgba(255,71,87,.65); }
+  .levelCard.banishDim { opacity: .45; }
+  .levelCard .banishHint { margin-top: 8px; color: #ff8fa3; font-weight: 900; }
   .panel h2 {
     margin: 0 0 8px;
     color: #ffd700;
@@ -586,6 +694,20 @@
   }
   .panelLead { margin: 0 0 16px; font-weight: 800; color: #dbe7ff; }
   #cardRow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  #cardRow.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  #trumpGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; text-align: left; max-height: 58vh; overflow-y: auto; padding-right: 4px; touch-action: pan-y; }
+  @media (max-width: 700px) { #trumpGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } }
+  .trumpCard { padding: 8px 6px; border: 3px solid transparent; border-radius: 12px; background: rgba(10,16,48,.55); color: #eef3ff; text-align: center; box-shadow: none; }
+  .trumpCard:hover, .trumpCard:focus-visible { border-color: #8fb7ff; }
+  .trumpCard.selected { border-color: #ffd700; background: rgba(80,60,0,.45); box-shadow: 0 0 0 2px #7a2d00, 0 0 18px rgba(255,215,0,.55); }
+  .trumpCard:active { transform: translateY(2px); }
+  .trumpCard.locked { opacity: .75; }
+  .trumpCard canvas.trumpArt { width: min(92px, 100%); height: auto; image-rendering: pixelated; image-rendering: crisp-edges; display: block; margin: 0 auto; }
+  .trumpCard .trumpName { font-size: 16px; font-weight: 900; margin: 5px 0 2px; color: #ffe45e; }
+  .trumpCard .trumpDesc { font-size: 12px; font-weight: 700; line-height: 1.45; color: #dbe7ff; }
+  .trumpCard .trumpCond { font-size: 11.5px; font-weight: 900; color: #ffb84d; margin-top: 4px; }
+  @media (max-width: 700px) { .trumpCard .trumpName { font-size: 13px; } .trumpCard .trumpDesc { font-size: 11px; } }
+  #pauseTrump { font-weight: 900; color: #ffe45e; margin: 0 0 6px; }
   .levelCard {
     min-height: 238px;
     padding: 16px 13px;
@@ -649,6 +771,9 @@
     .subtitle { font-size: 14px; margin: 5px 0 8px; }
     .choiceButton { min-width: 86px; min-height: 46px; font-size: 17px; }
     #cardRow { grid-template-columns: 1fr; }
+    #cardRow.chestMode { grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); }
+    #cardRow.chestMode .levelCard { display: block; text-align: center; }
+    #cardRow.chestMode .cardIcon { margin: 8px auto 6px; }
     .levelCard { min-height: 0; display: grid; grid-template-columns: 64px 1fr; column-gap: 12px; text-align: left; align-items: center; }
     .cardKind { grid-column: 1 / -1; }
     .cardIcon { width: 58px; height: 58px; margin: 4px 0; }
@@ -683,6 +808,161 @@
     #questionText { font-size: clamp(28px, 6vh, 42px); }
     .answerButton { min-height: 58px; }
   }
+  /* Smartphone portrait (about 390px wide): battlefield on top, a compact
+     HUD strip, then the quiz with big answer buttons at the bottom where
+     the thumb rests. Weapon/item slots sit side by side so the HUD stays
+     short and the battlefield keeps as much height as possible. */
+  @media (max-width: 560px) {
+    #app { padding: 4px; gap: 4px; }
+    .stageChip { padding: 3px 7px; font-size: 13px; }
+    #timerChip { top: 5px; left: 5px; }
+    #scoreChip { top: 5px; right: 5px; }
+    #timeStopChip { top: 34px; left: 5px; }
+    #bossBarWrap { width: 72%; top: 34px; font-size: 13px; }
+    #bossTimer { font-size: 26px; }
+    #banner { font-size: 21px; padding: 8px 12px; white-space: normal; }
+    #toast { font-size: 13px; white-space: normal; }
+    #hud { gap: 4px; padding: 5px 6px; }
+    #statusBox { min-width: 0; flex: 1 1 55%; gap: 3px; }
+    .statusLine { gap: 5px; font-size: 13px; }
+    .statusLine .label { min-width: 30px; }
+    .miniBar { height: 10px; }
+    #hudButtons { flex: 0 0 auto; gap: 4px; }
+    .smallButton { min-width: 40px; min-height: 40px; padding: 4px 6px; font-size: 13px; }
+    #weaponBox, #itemBox { flex: 1 1 46%; min-width: 0; gap: 4px; }
+    #weaponBox { order: 3; }
+    #itemBox { order: 4; }
+    .boxLabel { flex-basis: 28px; font-size: 11px; }
+    #weaponSlots, #itemSlots { gap: 3px; }
+    .weaponSlot, .itemSlot { padding: 2px 1px; gap: 2px; }
+    .slotIconWrap { width: 26px; height: 26px; }
+    .iconBadge img { width: 21px; height: 21px; }
+    #weaponSlots.many .slotIconWrap, #itemSlots.many .slotIconWrap { width: 21px; height: 21px; }
+    #weaponSlots.many .iconBadge img, #itemSlots.many .iconBadge img { width: 17px; height: 17px; }
+    .lvBadge { font-size: 9px; right: -5px; bottom: -5px; padding: 0 3px; }
+    .chargeBadge { font-size: 8px; left: -5px; top: -5px; padding: 0 3px; }
+    .gaugeOuter { height: 6px; }
+    .emptyText { padding: 4px 0; font-size: 11px; }
+    #quiz { gap: 4px; padding: 6px 7px 8px; }
+    #quizTop { min-height: 24px; }
+    #questionMeta { font-size: 12px; }
+    #comboChip { font-size: 13px; padding: 2px 8px; }
+    #questionText { font-size: clamp(30px, 9.5vw, 40px); }
+    #questionText.long { font-size: clamp(19px, 5.6vw, 25px); }
+    #quizFeedback { min-height: 20px; font-size: 15px; }
+    #answers { gap: 7px; }
+    .answerButton { min-height: 64px; padding: 6px 6px 6px 30px; font-size: 30px; }
+    .answerButton.small { font-size: 21px; }
+    .answerButton .keyHint { width: 18px; height: 18px; font-size: 10px; left: 5px; top: 5px; }
+    /* Overlays */
+    .overlay { padding: 6px; }
+    .panel { padding: 12px 10px; }
+    .panel h2 { font-size: 29px; letter-spacing: 1px; }
+    .panelLead { font-size: 13px; margin-bottom: 10px; }
+    .primaryButton, .secondaryButton { min-height: 52px; padding: 9px 18px; font-size: 20px; }
+    .buttonRow { gap: 8px; margin-top: 10px; }
+    .cornerButtons { position: static; justify-content: flex-end; flex-wrap: wrap; margin-bottom: 4px; }
+    .cornerButtons button { font-size: 11px; padding: 6px 8px; }
+    .logoSprite { width: 34px; }
+    .subtitle { font-size: 13px; }
+    .howTo div { font-size: 11px; line-height: 1.35; }
+    .howTo strong { font-size: 13px; }
+    .titleButtons { flex-direction: column; align-items: stretch; gap: 8px; }
+    #titleCoins { font-size: 17px; }
+    #bestScore { font-size: 13px; }
+    .loginInput { width: min(320px, 88vw); font-size: 19px; padding: 10px; }
+    #loginOverlay .buttonRow { flex-direction: column; align-items: stretch; }
+    .selectLabel { font-size: 16px; margin: 10px 0 5px; }
+    .choiceRow { gap: 6px; }
+    .choiceButton { min-width: 0; flex: 1 1 28%; min-height: 48px; padding: 7px 6px; font-size: 16px; }
+    #setupOverlay .panel { padding-top: 44px; padding-bottom: 46px; }
+    #setupCharRow img { width: 40px; height: 40px; }
+    #setupCharName { font-size: 16px; }
+    #charButton { min-height: 44px; font-size: 16px; padding: 7px 12px; }
+    #shopOverlay .panel, #trophyOverlay .panel { padding: 10px 8px; }
+    #shopOverlay h2, #trophyOverlay h2 { font-size: 25px; }
+    #shopGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .shopCard { padding: 6px; }
+    .shopIcon { width: 32px; height: 32px; }
+    .shopIcon img { width: 27px; height: 27px; }
+    .shopName { font-size: 14px; }
+    .shopDesc { font-size: 11px; }
+    .buyButton { min-height: 40px; font-size: 14px; }
+    #trophyGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+    .trophyCard { padding: 5px 6px; }
+    .trophyCard .tName { font-size: 13px; }
+    .trophyCard .tDesc { font-size: 10.5px; }
+    #charGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; max-height: 62dvh; }
+    .charCard { padding: 7px; }
+    .charCard img { width: 42px; height: 42px; }
+    .charCard .cName { font-size: 14px; }
+    .charCard .cDesc { font-size: 11px; }
+    .charCard .cCond { font-size: 11px; }
+    .charCard .cWeapon { font-size: 11px; }
+    .charCard .cWeapon img { width: 24px; height: 24px; }
+    #trumpGrid { gap: 5px; max-height: 60dvh; }
+    .trumpCard { padding: 6px 3px; }
+    .trumpCard .trumpName { font-size: 12px; }
+    .trumpCard .trumpDesc { font-size: 10.5px; }
+    .trumpCard .trumpCond { font-size: 10px; }
+    #cardRow, #cardRow.four { grid-template-columns: 1fr; gap: 8px; }
+    .levelCard { padding: 9px 10px; grid-template-columns: 52px 1fr; column-gap: 9px; }
+    .cardIcon { width: 48px; height: 48px; }
+    .cardIcon img { width: 40px; height: 40px; }
+    .cardName { font-size: 19px; }
+    .cardDesc { font-size: 13px; line-height: 1.4; }
+    #cardRow.freeMode { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 58dvh; }
+    .freeChoice { padding: 7px 8px; gap: 6px; }
+    .freeChoice img { width: 34px; height: 34px; }
+    .freeChoice .fName { font-size: 13px; }
+    #cardRow.chestMode { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 7px; }
+    #chestFx { height: 104px; }
+    #choiceTools { gap: 6px; margin-top: 10px; }
+    #choiceTools button { flex: 1 1 30%; min-height: 48px; font-size: 15px; padding: 7px 4px; }
+    .resultGrid { gap: 6px; }
+    .resultStat { padding: 7px 4px; }
+    .resultStat strong { font-size: 24px; }
+    #diagnosis { font-size: 13px; padding: 9px; }
+    #evoList { max-height: 62dvh; }
+    .evoRow { padding: 6px 8px; gap: 6px; }
+    .evoRow img { width: 30px; height: 30px; }
+    .evoRow .evoNames { font-size: 13px; }
+    #historyList { max-height: 62dvh; }
+    #bugText { width: 100%; font-size: 16px; }
+  }
+  /* Smartphone landscape (short height): keep the side-by-side layout but
+     shrink the HUD and quiz so everything fits without scrolling. */
+  @media (max-height: 500px) and (min-width: 561px) {
+    #app { padding: 4px; gap: 4px; grid-template-columns: minmax(0, 2fr) minmax(250px, 1fr); }
+    #hud { gap: 3px; padding: 5px 7px; }
+    .statusLine { font-size: 13px; }
+    .miniBar { height: 9px; }
+    .slotIconWrap { width: 25px; height: 25px; }
+    .iconBadge img { width: 20px; height: 20px; }
+    .weaponSlot, .itemSlot { padding: 2px 1px; gap: 2px; }
+    .smallButton { min-height: 34px; font-size: 13px; }
+    #quiz { gap: 4px; padding: 6px 8px 7px; }
+    #quizTop { min-height: 22px; }
+    #questionText { font-size: clamp(24px, 7vh, 34px); }
+    #questionText.long { font-size: clamp(17px, 5vh, 24px); }
+    #quizFeedback { min-height: 19px; font-size: 14px; }
+    #answers { gap: 6px; }
+    .answerButton { min-height: 46px; font-size: 26px; padding: 4px 4px 4px 28px; }
+    .answerButton.small { font-size: 19px; }
+    .stageChip { padding: 3px 7px; font-size: 13px; }
+    #bossTimer { font-size: 24px; }
+    .overlay { padding: 5px; }
+    .panel { padding: 10px 14px; }
+    .panel h2 { font-size: 27px; }
+    .primaryButton, .secondaryButton { min-height: 46px; font-size: 19px; padding: 7px 20px; }
+    .levelCard { min-height: 0; padding: 9px 10px; }
+    .cardIcon { width: 46px; height: 46px; margin: 5px auto; }
+    .cardIcon img { width: 38px; height: 38px; }
+    .cardName { font-size: 19px; }
+    .cardDesc { font-size: 13px; line-height: 1.4; }
+    #trumpGrid, #charGrid, #evoList, #historyList { max-height: 56dvh; }
+    #cardRow.freeMode { max-height: 54dvh; }
+  }
 </style>
 </head>
 <body>
@@ -694,6 +974,7 @@
     <div id="timeStopChip" class="stageChip">時止め</div>
     <div id="bossBarWrap"><div>ボス　まおうドラゴン</div><div id="bossTimer">1:30</div><div class="barOuter"><div id="bossBar" class="barFill"></div></div></div>
     <div id="banner" aria-live="polite"></div>
+    <div id="toast" aria-live="polite"></div>
   </section>
 
   <section id="hud" class="window" aria-label="状態と武器">
@@ -737,6 +1018,7 @@
     </div>
     <div class="cornerButtons">
       <button id="historyButton" type="button">更新履歴</button>
+      <button id="bugButton" type="button">バグ報告</button>
       <button id="transferButton" type="button">データ引き継ぎ</button>
     </div>
     <div class="titleButtons">
@@ -744,14 +1026,36 @@
       <button id="shopButton" class="secondaryButton" type="button">ショップ</button>
       <button id="trophyButton" class="secondaryButton" type="button">トロフィー</button>
     </div>
+    <div id="loginUserLabel"></div>
     <div id="titleCoins"></div>
     <div id="bestScore"></div>
     <div id="versionLabel"></div>
   </div>
 </section>
 
+<section id="loginOverlay" class="overlay show" aria-label="ログイン">
+  <div class="panel window">
+    <div class="cornerButtons">
+      <button id="loginTransferButton" type="button">引き継ぎコードで続ける</button>
+    </div>
+    <h2>だれがあそぶ？</h2>
+    <p class="subtitle">なまえと あいことばを入れると、前回の続きからあそべるよ</p>
+    <input id="loginName" class="loginInput" type="text" maxlength="12" placeholder="なまえ" autocomplete="off">
+    <input id="loginPass" class="loginInput" type="password" maxlength="12" placeholder="あいことば" autocomplete="off">
+    <div class="titleButtons">
+      <button id="loginButton" class="primaryButton" type="button">ログイン</button>
+      <button id="registerButton" class="secondaryButton" type="button">ユーザー登録</button>
+      <button id="guestButton" class="secondaryButton" type="button">ゲストでプレイ</button>
+    </div>
+    <div id="loginMsg"></div>
+  </div>
+</section>
+
 <section id="setupOverlay" class="overlay" aria-label="ぼうけんの準備">
   <div class="panel window">
+    <button id="endlessToggle" class="setupToggle" type="button" aria-pressed="false">♾️ エンドレス OFF</button>
+    <button id="trumpToggle" class="setupToggle" type="button" aria-pressed="false">🃏 トランプ OFF</button>
+    <button id="speedToggle" class="setupToggle" type="button" aria-pressed="false">⏩ 倍速 OFF</button>
     <h2>ぼうけんの準備</h2>
     <div class="selectLabel">キャラクター</div>
     <div id="setupCharRow">
@@ -759,15 +1063,28 @@
       <div id="setupCharName"></div>
       <button id="charButton" class="secondaryButton" type="button">キャラを変える</button>
     </div>
-    <div class="selectLabel">出席番号（先生の記録用）</div>
-    <div id="setupCharRow"><input id="playerNumber" type="number" inputmode="numeric" min="1" max="99" placeholder="番号"></div>
     <div class="selectLabel">計算レベル</div>
     <div id="gradeChoices" class="choiceRow"></div>
     <div class="selectLabel">敵の強さ</div>
     <div id="difficultyChoices" class="choiceRow"></div>
+    <div class="selectLabel">ステージ</div>
+    <div id="stageChoices" class="choiceRow"></div>
+    <div id="rankingBox"></div>
     <div class="titleButtons">
       <button id="setupStartButton" class="primaryButton" type="button">ぼうけん開始</button>
       <button id="setupBackButton" class="secondaryButton" type="button">もどる</button>
+    </div>
+  </div>
+</section>
+
+<section id="trumpOverlay" class="overlay" aria-label="トランプ選択">
+  <div class="panel window" style="width:min(980px,100%)">
+    <h2>トランプを選ぼう</h2>
+    <p class="panelLead">1枚選ぶと、その回だけ特別なルールになるよ。トロフィーを取ると新しいトランプが増えるよ</p>
+    <div id="trumpGrid"></div>
+    <div class="buttonRow">
+      <button id="trumpSkipButton" class="primaryButton" type="button">選ばずに始める</button>
+      <button id="trumpBackButton" class="secondaryButton" type="button">もどる</button>
     </div>
   </div>
 </section>
@@ -776,8 +1093,15 @@
   <div class="panel window">
     <h2>レベルアップ！</h2>
     <p class="panelLead">武器か道具を1つ選ぼう</p>
+    <div id="chestFx"><div class="chestRays"></div><div class="chestBox"></div><div class="chestFlash"></div></div>
     <div id="cardRow"></div>
-    <button id="rerollButton" class="secondaryButton" type="button">引き直す</button>
+    <div id="choiceTools">
+      <button id="rerollButton" class="secondaryButton" type="button">引き直す</button>
+      <button id="skipButton" class="secondaryButton" type="button">スキップ</button>
+      <button id="banishButton" class="secondaryButton" type="button">選択肢を消す</button>
+    </div>
+    <button id="chestCloseButton" class="primaryButton" type="button" style="display:none">受け取る</button>
+    <button id="limitAutoButton" class="secondaryButton" type="button" style="display:none">🎲 ランダムで選ぶ（自動）</button>
   </div>
 </section>
 
@@ -825,6 +1149,18 @@
 </section>
 
 
+<section id="bugOverlay" class="overlay" aria-label="バグ報告">
+  <div class="panel window" style="width:min(640px,100%)">
+    <h2>バグ報告</h2>
+    <p>おかしいところがあったら、先生に教えてね<br>何をしていた時に、どうなったかを書いてね</p>
+    <textarea id="bugText" maxlength="500" placeholder="例：ショップで買ったら画面が止まった"></textarea>
+    <p id="bugMsg" aria-live="polite"></p>
+    <div class="buttonRow">
+      <button id="bugSendButton" class="primaryButton" type="button">先生に送る</button>
+      <button id="bugCloseButton" class="secondaryButton" type="button">閉じる</button>
+    </div>
+  </div>
+</section>
 <section id="transferOverlay" class="overlay" aria-label="データの引き継ぎ">
   <div class="panel window" style="width:min(640px,100%)">
     <h2>データの引き継ぎ</h2>
@@ -859,9 +1195,11 @@
   <div class="panel window" style="width:min(560px,100%)">
     <h2>一時停止中</h2>
     <p class="panelLead">休んでから続けよう</p>
+    <p id="pauseTrump"></p>
     <div class="buttonRow">
       <button id="resumeButton" class="primaryButton" type="button">つづける</button>
       <button id="evoButton" class="secondaryButton" type="button">武器進化図鑑</button>
+      <button id="pauseLimitAutoButton" class="secondaryButton" type="button" style="display:none">限界突破ランダム選択 OFF</button>
       <button id="pauseTitleButton" class="secondaryButton" type="button">中断して終わる</button>
     </div>
   </div>
@@ -894,6 +1232,23 @@
       <div class="resultStat"><span>倒した敵</span><strong id="resultKills">0</strong></div>
     </div>
     <div id="diagnosis"></div>
+    <div id="highscoreBox" style="display:none">
+      <div id="highscoreInputPart">
+        <div>🎉 ハイスコア！掲載する名前を決めてね</div>
+        <input id="highscoreName" class="loginInput" type="text" maxlength="12" placeholder="掲載する名前">
+        <div class="buttonRow">
+          <button id="highscoreYesButton" class="primaryButton" type="button">この名前で掲載する</button>
+          <button id="highscoreNoButton" class="secondaryButton" type="button">掲載しない</button>
+        </div>
+      </div>
+      <div id="highscoreConfirmPart" style="display:none">
+        <div id="highscoreConfirmText"></div>
+        <div class="buttonRow">
+          <button id="highscoreConfirmButton" class="primaryButton" type="button">本当に掲載する</button>
+          <button id="highscoreCancelButton" class="secondaryButton" type="button">やめる</button>
+        </div>
+      </div>
+    </div>
     <div class="buttonRow">
       <button id="retryButton" class="primaryButton" type="button">もう一度</button>
       <button id="resultShopButton" class="secondaryButton" type="button">ショップ</button>
@@ -982,15 +1337,16 @@
     speedbook: { name: '速読の本', icon: 'speedbook', desc: '武器のゲージ消費がレベルごとに7%減り、発動回数が増える' },
     flag: { name: '挑発の旗', icon: 'flag', desc: '敵の湧き・速度・HPがレベルごとに上がる。倒せば経験値もスコアもその分増える' },
     milk: { name: '牛乳', icon: 'milk', desc: 'HPが少しずつ自動で回復する' },
-    dictionary: { name: '辞書', icon: 'dictionary', desc: '得られる経験値がレベルごとに15%増える' }
+    dictionary: { name: '辞書', icon: 'dictionary', desc: '得られる経験値がレベルごとに15%増える' },
+    piggybank: { name: 'きんの貯金箱', icon: 'piggybank', desc: 'もらえるコインがレベルごとに20%増える（最大で2倍）' }
   };
   var GROW_TIME = 300;
   var BOSS_TIME = 90;
   var DIFFICULTIES = [
-    { id: 'easy', name: 'かんたん', hp: 0.72, speed: 0.82, damage: 0.7, spawn: 0.78, score: 0.9 },
+    { id: 'easy', name: 'かんたん', hp: 0.72, speed: 0.82, damage: 0.7, spawn: 0.78, score: 0.7 },
     { id: 'normal', name: 'ふつう', hp: 1, speed: 1, damage: 1, spawn: 1, score: 1 },
-    { id: 'hard', name: 'むずかしい', hp: 1.35, speed: 1.13, damage: 1.25, spawn: 1.18, score: 1.25 },
-    { id: 'oni', name: 'おに', hp: 1.8, speed: 1.28, damage: 1.55, spawn: 1.38, score: 1.6 }
+    { id: 'hard', name: 'むずかしい', hp: 1.35, speed: 1.13, damage: 1.25, spawn: 1.18, score: 1.4 },
+    { id: 'oni', name: 'おに', hp: 1.8, speed: 1.28, damage: 1.55, spawn: 1.38, score: 1.9 }
   ];
   var CATEGORY_NAMES = {
     add: 'たし算', sub: 'ひき算', mul: 'かけ算', div: 'わり算',
@@ -1005,26 +1361,38 @@
   // upgrades already bought, and a full refund (振り直し) is always
   // available. Effects are deliberately modest in total, so clearing
   // still comes down to answering fast and accurately.
+  var STAGES = [
+    { id: 'grass', name: '草原', desc: 'いつもの草原', speedMul: 1, hpMul: 1, coinMul: 1, xpMul: 1,
+      tileA: '#2a4636', tileB: '#243d2f', decor: 'rgba(120,200,140,0.5)', dot: 'rgba(255,220,120,0.65)' },
+    { id: 'snow', name: '雪原', desc: '敵が少し速い・コイン多め', speedMul: 1.12, hpMul: 1.08, coinMul: 1.3, xpMul: 1.15,
+      tileA: '#b9c9d6', tileB: '#a9bccb', decor: 'rgba(255,255,255,0.8)', dot: 'rgba(140,190,230,0.8)' },
+    { id: 'volcano', name: '火山', desc: '敵が少し強い・経験値多め', speedMul: 1.08, hpMul: 1.25, coinMul: 1.5, xpMul: 1.3,
+      tileA: '#3a2a28', tileB: '#322423', decor: 'rgba(255,120,60,0.55)', dot: 'rgba(255,190,80,0.8)' }
+  ];
   var PERM_DEFS = [
-    { id: 'power',  name: 'ちから',     icon: 'pencil',     max: 5, base: 60,  desc: '武器のダメージが段階ごとに+5%（最大+25%）' },
-    { id: 'gauge',  name: 'ゲージ',     icon: 'abacus',     max: 5, base: 60,  desc: '正解でたまるゲージが段階ごとに+5%（最大+25%）' },
-    { id: 'area',   name: 'はんい',     icon: 'notebook',   max: 3, base: 80,  desc: '攻撃の範囲が段階ごとに+5%（最大+15%）' },
-    { id: 'hp',     name: 'たいりょく', icon: 'backpack',   max: 5, base: 50,  desc: '最大HPが段階ごとに+10（最大+50）' },
-    { id: 'armor',  name: 'ぼうぎょ',   icon: 'coat',       max: 3, base: 90,  desc: '受けるダメージが段階ごとに4%減る（最大12%）' },
-    { id: 'revive', name: 'ふっかつ',   icon: 'omamori',    max: 2, base: 600, desc: 'HPが0になっても復活できる回数が段階ごとに+1（HP半分で復活）' },
-    { id: 'xp',     name: 'けいけんち', icon: 'dictionary', max: 5, base: 70,  desc: '得られる経験値が段階ごとに+5%（最大+25%）' },
-    { id: 'magnet', name: 'じしゃく',   icon: 'magnet',     max: 3, base: 50,  desc: '宝石の吸引範囲が段階ごとに+20%（最大+60%）' },
-    { id: 'speed',  name: 'いどう',     icon: 'shoes',      max: 3, base: 50,  desc: '移動速度が段階ごとに+4%（最大+12%）' },
-    { id: 'reroll', name: 'ひきなおし', icon: 'twins',      max: 2, base: 250, desc: 'レベルアップの3択を引き直せる回数が段階ごとに+1（1プレイ分）' },
-    { id: 'curse',  name: '挑発の旗',   icon: 'flag',       max: 5, base: 100, desc: '敵の湧きとHPが段階ごとに+10%。敵が増えて強くなる分、倒せば経験値もコインも増える。買った段階の範囲で有効段階を下げられる' }
+    { id: 'power',  name: 'ちから',     icon: 'pencil',     max: 5, base: 180,  desc: '武器のダメージが段階ごとに+5%（最大+25%）' },
+    { id: 'gauge',  name: 'ゲージ',     icon: 'abacus',     max: 5, base: 180,  desc: '正解でたまるゲージが段階ごとに+5%（最大+25%）' },
+    { id: 'area',   name: 'はんい',     icon: 'notebook',   max: 3, base: 240,  desc: '攻撃の範囲が段階ごとに+5%（最大+15%）' },
+    { id: 'hp',     name: 'たいりょく', icon: 'backpack',   max: 5, base: 150,  desc: '最大HPが段階ごとに+10（最大+50）' },
+    { id: 'armor',  name: 'ぼうぎょ',   icon: 'coat',       max: 3, base: 270,  desc: '受けるダメージが段階ごとに4%減る（最大12%）' },
+    { id: 'revive', name: 'ふっかつ',   icon: 'omamori',    max: 2, base: 1800, desc: 'HPが0になっても復活できる回数が段階ごとに+1（HP半分で復活）' },
+    { id: 'xp',     name: 'けいけんち', icon: 'dictionary', max: 5, base: 210,  desc: '得られる経験値が段階ごとに+5%（最大+25%）' },
+    { id: 'magnet', name: 'じしゃく',   icon: 'magnet',     max: 3, base: 150,  desc: '宝石の吸引範囲が段階ごとに+20%（最大+60%）' },
+    { id: 'speed',  name: 'いどう',     icon: 'shoes',      max: 3, base: 150,  desc: '移動速度が段階ごとに+4%（最大+12%）' },
+    { id: 'reroll', name: 'ひきなおし', icon: 'twins',      max: 10, base: 120, exp: true, desc: 'レベルアップの選択肢を引き直せる回数が段階ごとに+1（1プレイ分）' },
+    { id: 'skip',   name: 'スキップ',   icon: 'skip',       max: 10, base: 120, exp: true, desc: 'レベルアップで選ばずに飛ばせる回数が段階ごとに+1（コインがもらえる）' },
+    { id: 'banish', name: 'せんたくし削除', icon: 'banish', max: 10, base: 120, exp: true, desc: 'レベルアップの選択肢を1つ消せる回数が段階ごとに+1（消した武器・道具はその回出なくなる）' },
+    { id: 'curse',  name: '挑発の旗',   icon: 'flag',       max: 5, base: 300, desc: '敵の湧きとHPが段階ごとに+10%。敵が増えて強くなる分、倒せば経験値もコインも増える。買った段階の範囲で有効段階を下げられる' }
   ];
   var SAVE_KEY = 'keisan-survivors-save-v1';
-  var VERSION = '1.4.0';
-  var LOG_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSdGc7qLLwwRwB3Jh9kHu-mAplNgzkPHQo1VySndZQ9QvQe1bQ/formResponse';
-  var LOG_ENTRIES = { type: 'entry.617919575', device: 'entry.29607561',
-    version: 'entry.1835235402', result: 'entry.1440759977', other: 'entry.1383603435' };
+  var VERSION = '1.23.2';
+  var LOG_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSfkM2QAu7lGp0jmrO1sSVtiEhAS8w3RLZM7Z24A8jcpw1_W7A/formResponse';
+  var SHEET_ID = '10W6KMFLIqbFZuEvnd5yDXq8ruZfG9QyUQKzrs0HdY0Q'; /* 記録用スプレッドシートのID（読み戻し用） */
+  var currentUser = null;
+  var LOG_ENTRIES = { type: 'entry.1945522972', device: 'entry.1740976096',
+    version: 'entry.851725806', result: 'entry.335779525', other: 'entry.114917048' };
   function defaultSave() {
-    return { coins: 0, perm: {}, curseActive: 0, spent: 0, best: {}, clears: 0, plays: 0, trophies: {}, selectedChar: 'ice', stats: { totalCorrect: 0, totalKills: 0, evolutions: 0, coinsEarned: 0, bestCombo: 0, bestLevel: 0, levelClears: {}, hardClear: 0, oniClear: 0, noMissClear: 0, fastBossClear: 0 } };
+    return { coins: 0, perm: {}, curseActive: 0, spent: 0, best: {}, clears: 0, plays: 0, trophies: {}, selectedChar: 'ice', ownedChars: { ice: 1 }, stats: { totalCorrect: 0, totalKills: 0, evolutions: 0, coinsEarned: 0, bestCombo: 0, bestLevel: 0, levelClears: {}, hardClear: 0, oniClear: 0, noMissClear: 0, fastBossClear: 0, snowClear: 0, volcanoClear: 0, grassScore: 0, snowScore: 0, volcanoScore: 0, grassFast: 0, snowFast: 0, volcanoFast: 0, hp80Clear: 0, hp50Clear: 0, hp20Clear: 0, hp10Clear: 0, potsBroken: 0, trumpClear: 0, endlessBestSec: 0, hp1Clear: 0, bestEvolutionsRun: 0, chest5Count: 0, fullHpClear: 0, soloWeaponClear: 0, curseMaxClear: 0, noMissLv6Clear: 0, trumpOniClear: 0 } };
   }
   var save = defaultSave();
   function loadSave() {
@@ -1054,8 +1422,13 @@
         Object.keys(data.trophies).forEach(function (key) { if (data.trophies[key]) save.trophies[key] = 1; });
       }
       if (typeof data.selectedChar === 'string') save.selectedChar = data.selectedChar;
+      if (data.ownedChars && typeof data.ownedChars === 'object') {
+        Object.keys(data.ownedChars).forEach(function (key) { if (data.ownedChars[key]) save.ownedChars[key] = 1; });
+      }
+      save.ownedChars.ice = 1;
+      if (save.selectedChar) save.ownedChars[save.selectedChar] = 1;
       if (data.stats && typeof data.stats === 'object') {
-        ['totalCorrect','totalKills','evolutions','coinsEarned','bestCombo','bestLevel','hardClear','oniClear','noMissClear','fastBossClear'].forEach(function (key) {
+        ['totalCorrect','totalKills','evolutions','coinsEarned','bestCombo','bestLevel','hardClear','oniClear','noMissClear','fastBossClear','snowClear','volcanoClear','grassScore','snowScore','volcanoScore','grassFast','snowFast','volcanoFast','hp80Clear','hp50Clear','hp20Clear','hp10Clear','potsBroken','trumpClear','endlessBestSec','hp1Clear','bestEvolutionsRun','chest5Count','fullHpClear','soloWeaponClear','curseMaxClear','noMissLv6Clear','trumpOniClear'].forEach(function (key) {
           save.stats[key] = Math.max(0, Math.floor(Number(data.stats[key]) || 0));
         });
         if (data.stats.levelClears && typeof data.stats.levelClears === 'object') {
@@ -1077,25 +1450,70 @@
       localStorage.setItem('keisan-survivors-device', DEVICE_ID);
     }
   } catch (err) { DEVICE_ID = 'unknown'; }
+  function b64url(bytes) {
+    var bin = '';
+    bytes.forEach(function (b) { bin += String.fromCharCode(b); });
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function unb64url(text) {
+    var b64 = text.replace(/-/g, '+').replace(/_/g, '/');
+    while (b64.length % 4) b64 += '=';
+    var bin = atob(b64);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+  function encKey(name, pass) {
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(name + '\u0001' + pass + '\u0001enc'))
+      .then(function (hash) {
+        return crypto.subtle.importKey('raw', hash, 'AES-GCM', false, ['encrypt', 'decrypt']);
+      });
+  }
+  function encryptSave(name, pass) {
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    return encKey(name, pass).then(function (key) {
+      return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key,
+        new TextEncoder().encode(JSON.stringify(save)));
+    }).then(function (ct) {
+      return 'ENC1.' + b64url(iv) + '.' + b64url(new Uint8Array(ct));
+    });
+  }
+  function decryptSave(name, pass, text) {
+    var parts = String(text || '').split('.');
+    if (parts.length !== 3 || parts[0] !== 'ENC1') return Promise.reject(new Error('format'));
+    return encKey(name, pass).then(function (key) {
+      return crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64url(parts[1]) }, key, unb64url(parts[2]));
+    }).then(function (buf) {
+      return sanitizeSave(JSON.parse(new TextDecoder().decode(buf)));
+    });
+  }
   function sendLog(payload) {
     if (!LOG_FORM) return;
     var result = '';
     var other = '';
     if (payload.type === 'play') {
-      result = ['レベル' + payload.grade, payload.difficulty, payload.char,
+      var parts = ['レベル' + payload.grade, payload.difficulty, payload.stage || ''];
+      if (payload.endless) parts.push('エンドレス');
+      if (payload.speed) parts.push('倍速');
+      if (payload.trump) parts.push('トランプ「' + payload.trump + '」');
+      parts.push(payload.char,
         payload.cleared ? 'クリア' : '失敗', 'スコア' + payload.score,
         '正解' + payload.correct + '/' + payload.attempts,
         '正答率' + (payload.accuracy == null ? '-' : payload.accuracy + '%'),
         '最大コンボ' + payload.maxCombo, '倒した敵' + payload.kills,
-        'Lv' + payload.level, payload.seconds + '秒', 'コイン' + payload.coins].join(' / ');
+        'Lv' + payload.level,
+        (payload.endless ? '生存' : '') + payload.seconds + '秒', 'コイン' + payload.coins);
+      result = parts.join(' / ');
+      if (payload.analysis) result += ' / 分析' + payload.analysis;
+    } else if (payload.type === 'save' || payload.type === 'bug' || payload.type === 'highscore') {
+      other = payload.other || '';
     } else {
       other = '画面 ' + payload.screenW + 'x' + payload.screenH;
     }
+    var post = function () {
     var body = new URLSearchParams();
-    body.set(LOG_ENTRIES.type, payload.type === 'play' ? 'プレイ' : 'アクセス');
-    var num = '';
-    try { num = document.getElementById('playerNumber').value || ''; } catch (err) {}
-    body.set(LOG_ENTRIES.device, num ? '番号' + num : DEVICE_ID);
+    body.set(LOG_ENTRIES.type, payload.type === 'play' ? 'プレイ' : (payload.type === 'save' ? 'セーブ' : (payload.type === 'bug' ? 'バグ報告' : (payload.type === 'highscore' ? 'ハイスコア' : 'アクセス'))));
+    body.set(LOG_ENTRIES.device, payload.deviceName || (currentUser ? currentUser.name : DEVICE_ID));
     body.set(LOG_ENTRIES.version, VERSION);
     body.set(LOG_ENTRIES.result, result);
     body.set(LOG_ENTRIES.other, other);
@@ -1103,10 +1521,73 @@
       fetch(LOG_FORM, { method: 'POST', mode: 'no-cors', credentials: 'include',
         body: body, keepalive: true }).catch(function () {});
     } catch (err) {}
+    };
+    if (payload.type === 'play' && currentUser) {
+      encryptSave(currentUser.name, currentUser.pass).then(function (enc) {
+        other = 'SAVE:' + currentUser.key + ':' + enc;
+        post();
+      }).catch(function () { post(); });
+    } else {
+      post();
+    }
+  }
+  function cloudSave() {
+    if (!currentUser) return;
+    var user = currentUser;
+    encryptSave(user.name, user.pass).then(function (enc) {
+      sendLog({ type: 'save', other: 'SAVE:' + user.key + ':' + enc });
+    }).catch(function () {});
   }
   sendLog({ type: 'access', screenW: window.innerWidth, screenH: window.innerHeight });
   document.getElementById('versionLabel').textContent = 'バージョン ' + VERSION;
   var UPDATE_HISTORY = [
+    { version: '1.23.2', date: '2026-12-24', notes: ['スマホの縦持ち・横持ちでも遊びやすいように画面の並びを調整した'] },
+    { version: '1.23.1', date: '2026-12-24', notes: ['プレイ記録に分析用のデータを追加した'] },
+    { version: '1.23.0', date: '2026-12-24', notes: ['ツボから出たアイテムも、磁石の範囲に入ると寄ってくるようになった', 'レベルアップで「スキップ」と「選択肢を消す」が使えるようになった。ショップで買うと回数が増える', 'ひきなおし・スキップ・選択肢削除は、ショップで10段階まで買えるようになった'] },
+    { version: '1.22.1', date: '2026-12-24', notes: ['ハイスコアの分け方を変えた。倍速の有無では分けず、トランプを使ったかどうかで分けるようになった'] },
+    { version: '1.22.0', date: '2026-12-24', notes: ['えらべる箱となんでも屋は出にくくなった代わりに、枠が埋まっていても5つ目以降の武器・道具を選べるようになった', '宝箱を開けるときの演出が派手になった。3個・5個のときは特にすごい'] },
+    { version: '1.21.0', date: '2026-12-24', notes: ['トロフィーで開放したキャラは、コインで買うと使えるようになった', 'バランス調整'] },
+    { version: '1.20.2', date: '2026-12-24', notes: ['バランス調整'] },
+    { version: '1.20.1', date: '2026-12-24', notes: ['トランプは、トロフィー「常連さん」（10回プレイ）を取ってから使えるようになった'] },
+    { version: '1.20.0', date: '2026-12-24', notes: ['倍速モードを追加した。準備画面の隅のボタンでONにすると1.5倍速で遊べる', '限界突破のレベルアップで「ランダムで選ぶ」をONにすると、以降は自動で選ばれてゲームが止まらなくなる'] },
+    { version: '1.19.0', date: '2026-12-24', notes: ['トランプの開放条件を、トランプ専用の新しいトロフィーに変えた'] },
+    { version: '1.18.1', date: '2026-12-24', notes: ['限界突破は、武器と道具を全部MAXにした後に出るようになった', 'レベルアップ画面が開いた直後の誤タップで選ばれないようにした'] },
+    { version: '1.18.0', date: '2026-12-24', notes: ['トランプを9枚に作り替えた。選択画面ではドット絵のトランプが並ぶ'] },
+    { version: '1.17.2', date: '2026-12-24', notes: ['あいことばの入力が伏字になった'] },
+    { version: '1.17.1', date: '2026-12-24', notes: ['準備画面のエンドレスとトランプの切り替えを、画面の隅の小さいボタンに移した'] },
+    { version: '1.17.0', date: '2026-12-24', notes: ['秘密の何かが増えた'] },
+    { version: '1.16.0', date: '2026-12-24', notes: ['トランプを追加した。準備画面でONにすると、冒険の前に1枚選んでその回だけの特別ルールで遊べる。トロフィーを取ると新しいトランプが増える'] },
+    { version: '1.15.0', date: '2026-12-24', notes: ['エンドレスモードを追加した。準備画面でONにすると、ボスは出ずに敵がどんどん強くなり、倒れるまで生き残る遊び方になる', '武器や道具が上限に達した後も、レベルアップで小さな強化が選べるようになった'] },
+    { version: '1.14.0', date: '2026-12-24', notes: ['コインがたくさんもらえる道具「きんの貯金箱」が増えた'] },
+    { version: '1.13.4', date: '2026-12-23', notes: ['自分のキャラの頭上にも体力ゲージが出るようになった'] },
+    { version: '1.13.3', date: '2026-12-23', notes: ['えらべる箱は武器、なんでも屋は道具を選べるようになった'] },
+    { version: '1.13.2', date: '2026-12-23', notes: ['バランス調整'] },
+    { version: '1.13.1', date: '2026-12-23', notes: ['ハイスコアの掲載名を決めた後、インターネット上に公開されて取り消せないことの最終確認を入れた'] },
+    { version: '1.13.0', date: '2026-12-23', notes: ['みんなのハイスコア表示をなくし、ハイスコアを更新した時だけ掲載する名前を決められるようにした'] },
+    { version: '1.12.0', date: '2026-12-23', notes: ['宝箱はコインとランダムな強化が自動で手に入るようになった（運がいいと3個・5個）', 'レベルアップで「なんでも屋」が出ることがあり、好きな武器・道具を選べる'] },
+    { version: '1.11.0', date: '2026-12-23', notes: ['キャラ選択で最初の武器がドット絵で見えるようになった', 'レベルアップで「えらべる箱」と「なんでも屋」が出ることがあり、好きな武器・道具を選べるようになった'] },
+    { version: '1.10.0', date: '2026-12-23', notes: ['操作キャラ20体を色違いではなく、それぞれ個別の見た目に描き直した'] },
+    { version: '1.9.2', date: '2026-12-23', notes: ['新しいキャラの見た目が氷の魔法使いのままになっていた不具合を直した'] },
+    { version: '1.9.1', date: '2026-12-23', notes: ['ステージが入る前のプレイ記録もみんなのハイスコアに入るようにした'] },
+    { version: '1.9.0', date: '2026-12-23', notes: ['準備画面で自分のハイスコアとみんなのハイスコアが見られるようになった'] },
+    { version: '1.8.5', date: '2026-12-23', notes: ['敵の強さ「かんたん」のコインを減らした'] },
+    { version: '1.8.4', date: '2026-12-23', notes: ['敵の強さによるコインの増え方を大きくした'] },
+    { version: '1.8.3', date: '2026-12-23', notes: ['計算レベルによるコインの増え方を大きくした'] },
+    { version: '1.8.2', date: '2026-12-23', notes: ['計算レベルが高いほどコインが多くもらえるようになった'] },
+    { version: '1.8.1', date: '2026-12-23', notes: ['ロック中のステージを選べてしまう不具合を直した'] },
+    { version: '1.8.0', date: '2026-12-23', notes: ['とがった性能のキャラを6体追加した'] },
+    { version: '1.7.4', date: '2026-12-23', notes: ['残りHPでクリアするトロフィーと開放キャラを追加した'] },
+    { version: '1.7.3', date: '2026-12-23', notes: ['ステージごとのスコアと速攻クリアのトロフィーを追加した'] },
+    { version: '1.7.2', date: '2026-12-23', notes: ['雪原クリアで「雪の女王」、火山クリアで「溶岩の騎士」が使えるようになった'] },
+    { version: '1.7.1', date: '2026-12-23', notes: ['ステージは順に難しくなり、クリアすると次のステージが開くようになった'] },
+    { version: '1.7.0', date: '2026-12-23', notes: ['ステージを選べるようになった（草原・雪原・火山）', '雪原と火山のクリアトロフィーを追加した'] },
+    { version: '1.6.1', date: '2026-12-23', notes: ['ショップで買っても他の商品の値段は上がらなくなった', '準備画面の出席番号をなくした'] },
+    { version: '1.6.0', date: '2026-12-23', notes: ['タイトル画面の隅に「バグ報告」ボタンを付けた。書いた内容は先生のシートに届く'] },
+    { version: '1.5.4', date: '2026-12-23', notes: ['シートの読み込み方法を変えて、埋め込みの中でも登録・ログインできるようにした'] },
+    { version: '1.5.3', date: '2026-12-23', notes: ['記録とセーブの保存先を個人アカウント側のフォームとシートに変えた'] },
+    { version: '1.5.2', date: '2026-12-23', notes: ['ログイン画面の隅に「引き継ぎコードで続ける」ボタンを付けた'] },
+    { version: '1.5.1', date: '2026-12-23', notes: ['ショップで買ったときやキャラを変えたときも自動で保存されるようにした'] },
+    { version: '1.5.0', date: '2026-12-23', notes: ['なまえ＋あいことばでログイン・ユーザー登録・ゲストの3択にした。ログインすると続きが読み込まれ、終わるたびに自動で保存される'] },
     { version: '1.4.0', date: '2026-12-23', notes: ['ポーズ画面から中断して終われるようにした。そこまでのコインやトロフィーはもらえる'] },
     { version: '1.3.6', date: '2026-12-23', notes: ['ショップを3列にして最下段まではみ出さないようにし、一覧のスクロールも直した'] },
     { version: '1.3.5', date: '2026-12-23', notes: ['トロフィー一覧も小さいカードにして全部見えるようにした'] },
@@ -1138,6 +1619,23 @@
     });
     document.getElementById('historyOverlay').classList.add('show');
   });
+  document.getElementById('bugButton').addEventListener('pointerdown', function (ev) {
+    ev.preventDefault();
+    document.getElementById('bugMsg').textContent = '';
+    document.getElementById('bugOverlay').classList.add('show');
+  });
+  document.getElementById('bugCloseButton').addEventListener('pointerdown', function (ev) {
+    ev.preventDefault();
+    document.getElementById('bugOverlay').classList.remove('show');
+  });
+  document.getElementById('bugSendButton').addEventListener('pointerdown', function (ev) {
+    ev.preventDefault();
+    var text = document.getElementById('bugText').value.trim();
+    if (!text) { document.getElementById('bugMsg').textContent = '内容を書いてね'; return; }
+    sendLog({ type: 'bug', other: text });
+    document.getElementById('bugText').value = '';
+    document.getElementById('bugMsg').textContent = '先生に送ったよ。ありがとう！';
+  });
   document.getElementById('historyCloseButton').addEventListener('pointerdown', function (ev) {
     ev.preventDefault();
     document.getElementById('historyOverlay').classList.remove('show');
@@ -1146,14 +1644,46 @@
   function totalPermBought() {
     return PERM_DEFS.reduce(function (sum, def) { return sum + permLv(def.id); }, 0);
   }
-  // Price rises with every upgrade bought so far, whichever it was.
+  // Price rises only with this item's own rank; buying one item never
+  // makes the others more expensive.
   function permCost(def) {
     if (permLv(def.id) >= def.max) return null;
-    return Math.max(def.base, Math.round(def.base * (1 + totalPermBought() * 0.12) / 10) * 10);
+    // Reroll / skip / banish: price grows exponentially (x1.5 per rank),
+    // cheap at first, thousands of coins for the last ranks.
+    if (def.exp) return Math.round(def.base * Math.pow(1.5, permLv(def.id)) / 10) * 10;
+    return Math.round(def.base * (1 + permLv(def.id) * 0.6) / 10) * 10;
   }
 
   var selectedGrade = 3;
   var selectedDifficulty = 1;
+  var selectedStage = 0;
+  var selectedEndless = false;
+  var selectedTrumpOn = true;
+  var selectedSpeed = false;
+  var selectedTrump = null;
+  // Trump cards (VS arcana): one card changes the rules for a single run.
+  // unlock: trophy id that opens the card (null = usable from the start).
+  var TRUMPS = [
+    { id: 'heart', suit: '♥', rank: 'A', name: 'いやしのハート', desc: '正解するたび、HPが2回復する', unlock: null },
+    { id: 'choices', suit: '♦', rank: 'A', name: 'えらべるエース', desc: 'レベルアップの選択肢が4つになる', unlock: 'trumpEvo2' },
+    { id: 'hop', suit: '♠', rank: '2', name: 'とびはねスペード', desc: '飛び道具が当たると、もう1体の敵へ跳ねる', unlock: 'trumpCombo100' },
+    { id: 'pinch', suit: '♠', rank: '9', name: 'ピンチのスペード', desc: 'HPが減るほど攻撃力が上がる', unlock: 'trumpFullHp' },
+    { id: 'burst', suit: '♥', rank: '9', name: 'はじけるハート', desc: '回転する本・ひかりの結界・魔法陣の効果時間が切れたとき、爆発する', unlock: 'trumpChest5' },
+    { id: 'awake', suit: '♣', rank: 'A', name: 'ふっかつのクローバー', desc: '復活回数が1回増える。復活するたび、全体が少し強くなる', unlock: 'trumpOni' },
+    { id: 'bounce', suit: '♦', rank: '3', name: '跳ね返りのダイヤ', desc: '一部の武器の弾が最大3回跳ね返り、敵を貫通する', unlock: 'trumpSolo' },
+    { id: 'clover7', suit: '♣', rank: '7', name: 'よくばりクローバー', desc: 'ときどき、経験値もコインも運も敵も、全部が一気に増える。レベルが上がるほど少しずつ強くなる', unlock: 'trumpCurse' },
+    { id: 'freeze', suit: '♠', rank: '7', name: 'こおりのスペード', desc: '一部の武器の弾で、敵がときどき凍って動けなくなる', unlock: 'trumpNoMiss6' }
+  ];
+  function trumpById(id) {
+    for (var i = 0; i < TRUMPS.length; i++) if (TRUMPS[i].id === id) return TRUMPS[i];
+    return null;
+  }
+  function trumpUnlocked(t) { return !t.unlock || !!save.trophies[t.unlock]; }
+  // The trump feature itself opens with the 常連さん trophy (10 plays), so
+  // first-time players are not asked about cards they do not know yet.
+  function trumpFeatureUnlocked() { return !!save.trophies.plays10; }
+  function trumpIs(id) { return !!(game && game.trump === id); }
+  function stage() { return STAGES[selectedStage]; }
   var sessionBest = 0;
   var soundOn = false;
   var audioCtx = null;
@@ -1168,6 +1698,32 @@
   var keys = {};
   var movePointer = null;
   var game = null;
+  // Mis-tap guard for choice screens that pop up mid-game (level-up,
+  // chest, free pick, trump select): for 0.6s after the screen opens,
+  // and for any finger that was already touching when it opened, taps
+  // are ignored. Only a fresh touch after that counts, so the left
+  // hand resting on the battlefield cannot pick a card unseen.
+  var activePointers = {};
+  var choiceGuardUntil = 0;
+  var choiceGuardPointers = {};
+  document.addEventListener('pointerdown', function (ev) {
+    activePointers[ev.pointerId] = true;
+  }, true);
+  function releasePointer(ev) {
+    delete activePointers[ev.pointerId];
+    delete choiceGuardPointers[ev.pointerId];
+  }
+  document.addEventListener('pointerup', releasePointer, true);
+  document.addEventListener('pointercancel', releasePointer, true);
+  function armChoiceGuard() {
+    choiceGuardUntil = performance.now() + 600;
+    choiceGuardPointers = {};
+    Object.keys(activePointers).forEach(function (id) { choiceGuardPointers[id] = true; });
+    if (movePointer) choiceGuardPointers[movePointer.id] = true;
+  }
+  function choiceTapBlocked(ev) {
+    return performance.now() < choiceGuardUntil || !!choiceGuardPointers[ev.pointerId];
+  }
 
   function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
   function rand(min, max) { return min + Math.random() * (max - min); }
@@ -1722,14 +2278,36 @@
       chestQueue: 0,
       choiceSource: 'level',
       eraserCharges: 0,
-      reviveCharges: permLv('revive'),
+      reviveCharges: permLv('revive') + (currentChar().reviveAdd || 0) + (trumpFeatureUnlocked() && selectedTrump === 'awake' ? 1 : 0),
+      awakeBuffs: 0,
+      bookWasActive: false,
+      barrierWasActive: false,
       rerollCharges: permLv('reroll'),
+      skipCharges: permLv('skip'),
+      banishCharges: permLv('banish'),
+      usedBox: 0, usedNandemoya: 0, usedSkip: 0, usedBanish: 0, usedReroll: 0,
+      questionShownAt: 0,
+      banished: {},
+      banishMode: false,
+      banishArmedId: null,
+      currentChoices: [],
       curseLv: save.curseActive,
       coinsEarned: 0,
+      chestCoins: 0,
+      limitCoins: 0,
+      skipCoins: 0,
+      endless: selectedEndless,
+      speed: selectedSpeed,
+      limitAuto: false,
+      trump: trumpFeatureUnlocked() ? selectedTrump : null,
+      endlessAnnounced: false,
+      limit: {},
+      chestOpen: false,
+      potsBroken: 0,
       evolutions: 0,
       lastCardIds: [],
       player: (function () { var hp = 100 + permLv('hp') * 10 + (currentChar().hpAdd || 0); return { x: 0, y: 0, r: 17, hp: hp, maxHp: hp, angle: 0, invuln: 0, walk: 0, moving: false }; })(),
-      weapons: (function () { var w = {}; w[currentChar().weapon] = { lv: 1, gauge: 0 }; return w; })(),
+      weapons: (function () { var w = {}; if (!currentChar().boxStart) w[currentChar().weapon] = { lv: 1, gauge: 0 }; return w; })(),
       items: {},
       enemies: [],
       pots: [],
@@ -1769,11 +2347,34 @@
 
   function difficulty() { return DIFFICULTIES[selectedDifficulty]; }
   function itemLv(id) { return game.items[id] || 0; }
-  function damageMul() { return (1 + itemLv('pencil') * 0.10) * (1 + permLv('power') * 0.05) * (currentChar().dmgMul || 1); }
-  function areaMul() { return (1 + itemLv('notebook') * 0.12) * (1 + permLv('area') * 0.05) * (currentChar().areaMul || 1); }
+  // きんの貯金箱: +20% coins per level (Lv5 = double).
+  // よくばりクローバー: growth/luck/greed/curse all share one multiplier.
+  // +1% every 2 levels, doubled for 10s in every 30s cycle (from 0:20).
+  function cloverMul() {
+    if (!trumpIs('clover7')) return 1;
+    var fever = game.time >= 20 && (game.time % 30) >= 20;
+    return (1 + Math.floor(game.level / 2) * 0.01) * (fever ? 2 : 1);
+  }
+  function awakeMul() { return 1 + (game.awakeBuffs || 0) * 0.05; }
+  function durationMul() { return awakeMul(); }
+  function piggyMul() { return (1 + itemLv('piggybank') * 0.2) * cloverMul(); }
+  // Coin rate: the difficulty/stage bonus is discounted by calculation
+  // level, so farming low-level problems on oni/volcano no longer beats
+  // playing at a higher calculation level. Score keeps the raw bonus.
+  // L1 oni+volcano: 1.0*(1+1.85/6)=1.31, L6: unchanged.
+  function coinRateMul() {
+    var gradeMul = 1 + (selectedGrade - 1) * 0.2;
+    var bonus = difficulty().score * stage().coinMul;
+    return gradeMul * (1 + (bonus - 1) * selectedGrade / 6);
+  }
+  function damageMul() {
+    var pinchMul = trumpIs('pinch') ? 1 + (1 - clamp(game.player.hp / game.player.maxHp, 0, 1)) * 0.8 : 1;
+    return pinchMul * awakeMul() * (1 + itemLv('pencil') * 0.10) * (1 + permLv('power') * 0.05) * (currentChar().dmgMul || 1) * (1 + (game.limit.power || 0) * 0.02);
+  }
+  function areaMul() { return awakeMul() * (1 + itemLv('notebook') * 0.12) * (1 + permLv('area') * 0.05) * (currentChar().areaMul || 1) * (1 + (game.limit.area || 0) * 0.02); }
   function extraShots() { return Math.min(2, itemLv('twins')); }
   function weaponCost(id) {
-    return WEAPONS[id].cost * (1 - itemLv('speedbook') * 0.07);
+    return WEAPONS[id].cost * (1 - itemLv('speedbook') * 0.07) * (currentChar().costMul || 1);
   }
   function xpNextFor(level) {
     if (level <= 1) return 3;
@@ -1786,6 +2387,15 @@
     banner.textContent = text;
     banner.classList.add('show');
     bannerUntil = performance.now() + (seconds || 1.8) * 1000;
+  }
+  var toastTimer = null;
+  function showToast(text) {
+    var toast = document.getElementById('toast');
+    if (!toast) return;
+    toast.textContent = text;
+    toast.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2200);
   }
   function beep(freq, duration, type, volume, delay) {
     if (!soundOn) return;
@@ -1807,6 +2417,16 @@
   function soundWrong() { beep(180, 0.18, 'sawtooth', 0.035); }
   function soundHit() { beep(110, 0.16, 'sawtooth', 0.045); }
   function soundLevel() { [660, 880, 1100, 1320].forEach(function (f, i) { beep(f, 0.14, 'square', 0.03, i * 0.09); }); }
+  // Chest fanfare (only when sound is on; beep() checks soundOn).
+  function soundChest(count) {
+    if (count === 1) { beep(784, 0.12, 'square', 0.03); beep(1047, 0.18, 'square', 0.03, 0.1); return; }
+    var notes = count === 5
+      ? [523, 659, 784, 1047, 784, 1047, 1319, 1568]
+      : [523, 659, 784, 1047, 1319];
+    notes.forEach(function (f, i) { beep(f, 0.16, 'square', 0.032, i * 0.11); });
+    beep(262, 0.5, 'triangle', 0.04, 0);
+    if (count === 5) beep(2093, 0.4, 'square', 0.025, notes.length * 0.11);
+  }
 
   function resizeCanvas() {
     var rect = stageWrap.getBoundingClientRect();
@@ -1845,6 +2465,25 @@
         gradeBox.appendChild(b);
       })(g);
     }
+    var stageBox = document.getElementById('stageChoices');
+    stageBox.innerHTML = '';
+    STAGES.forEach(function (stg, i) {
+      var locked = (i === 1 && !(save.clears > 0)) || (i === 2 && !(save.stats && save.stats.snowClear > 0));
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.disabled = locked;
+      b.className = 'choiceButton' + (i === selectedStage ? ' selected' : '');
+      b.textContent = locked ? '🔒 ' + stg.name : stg.name;
+      b.setAttribute('aria-pressed', i === selectedStage ? 'true' : 'false');
+      b.addEventListener('pointerdown', function (ev) {
+        ev.preventDefault();
+        if (locked) return;
+        selectedStage = i;
+        buildChoiceButtons();
+        updateRanking();
+      });
+      stageBox.appendChild(b);
+    });
     diffBox.innerHTML = '';
     DIFFICULTIES.forEach(function (d, i) {
       var b = document.createElement('button');
@@ -1860,13 +2499,262 @@
       });
       diffBox.appendChild(b);
     });
+    var endlessBtn = document.getElementById('endlessToggle');
+    endlessBtn.textContent = '♾️ エンドレス ' + (selectedEndless ? 'ON' : 'OFF');
+    endlessBtn.className = 'setupToggle' + (selectedEndless ? ' on' : '');
+    endlessBtn.setAttribute('aria-pressed', selectedEndless ? 'true' : 'false');
+    endlessBtn.title = '倒れるまで生き残るモード';
+    endlessBtn.onpointerdown = function (ev) {
+      ev.preventDefault();
+      selectedEndless = !selectedEndless;
+      buildChoiceButtons();
+      updateRanking();
+    };
+    checkTrophies();
+    var trumpBtn = document.getElementById('trumpToggle');
+    trumpBtn.style.display = trumpFeatureUnlocked() ? '' : 'none';
+    trumpBtn.textContent = '🃏 トランプ ' + (selectedTrumpOn ? 'ON' : 'OFF');
+    trumpBtn.className = 'setupToggle' + (selectedTrumpOn ? ' on' : '');
+    trumpBtn.setAttribute('aria-pressed', selectedTrumpOn ? 'true' : 'false');
+    trumpBtn.title = 'その回だけの特別ルール（開始前に1枚選ぶ）';
+    trumpBtn.onpointerdown = function (ev) {
+      ev.preventDefault();
+      selectedTrumpOn = !selectedTrumpOn;
+      buildChoiceButtons();
+      updateRanking();
+    };
+    var speedBtn = document.getElementById('speedToggle');
+    speedBtn.textContent = '⏩ 倍速 ' + (selectedSpeed ? 'ON' : 'OFF');
+    speedBtn.className = 'setupToggle' + (selectedSpeed ? ' on' : '');
+    speedBtn.setAttribute('aria-pressed', selectedSpeed ? 'true' : 'false');
+    speedBtn.title = '1.5倍速でプレイする';
+    speedBtn.onpointerdown = function (ev) {
+      ev.preventDefault();
+      selectedSpeed = !selectedSpeed;
+      buildChoiceButtons();
+      updateRanking();
+    };
   }
-  function bestKey() { return selectedGrade + '-' + difficulty().id; }
+  // Dot-art trump card, drawn pixel by pixel on a tiny canvas and scaled
+  // up with image-rendering: pixelated, like the VS arcana select screen.
+  var TRUMP_FONT = {
+    'A': ['010','101','111','101','101'], '2': ['110','001','010','100','111'],
+    '3': ['110','001','010','001','110'], '7': ['111','001','010','010','010'],
+    '9': ['111','101','111','001','110'], '?': ['110','001','010','000','010']
+  };
+  var TRUMP_SUITS = {
+    '♥': ['0110110','1111111','1111111','0111110','0011100','0001000'],
+    '♦': ['0001000','0011100','0111110','1111111','0111110','0011100','0001000'],
+    '♠': ['0001000','0011100','0111110','1111111','1111111','0001000','0011100'],
+    '♣': ['0011100','0111110','0011100','1111111','1111111','0001000','0011100']
+  };
+  function drawTrumpArt(t, unlocked) {
+    var cv = document.createElement('canvas');
+    cv.width = 56; cv.height = 78;
+    cv.className = 'trumpArt';
+    var g = cv.getContext('2d');
+    function px(x, y, w, h, c) { g.fillStyle = c; g.fillRect(x, y, w, h); }
+    function pattern(rows, ox, oy, c) {
+      rows.forEach(function (row, y) {
+        for (var x = 0; x < row.length; x++) if (row.charAt(x) === '1') px(ox + x, oy + y, 1, 1, c);
+      });
+    }
+    var red = (t.suit === '♥' || t.suit === '♦');
+    var ink = red ? '#d92b3a' : '#1b2340';
+    if (!unlocked) {
+      // Card back: navy field, diamond lattice, gold frame.
+      px(2, 0, 52, 78, '#ffd700'); px(0, 2, 56, 74, '#ffd700');
+      px(3, 1, 50, 76, '#24306e'); px(1, 3, 54, 72, '#24306e');
+      for (var ly = 6; ly < 72; ly += 8) for (var lx = 6; lx < 50; lx += 8) {
+        pattern(['00100','01110','11111','01110','00100'], lx, ly, ((lx + ly) / 8) % 2 ? '#3d55c4' : '#8fb7ff');
+      }
+      px(20, 30, 16, 18, '#16204a');
+      pattern(TRUMP_FONT['?'].map(function (r) { return r.split('').map(function (ch) { return ch + ch; }).join(''); })
+        .reduce(function (a, r) { return a.concat([r, r, r]); }, []), 25, 32, '#ffd700');
+      return cv;
+    }
+    // Card face: stepped corners, white field, inner frame.
+    px(2, 0, 52, 78, '#8a93a8'); px(0, 2, 56, 74, '#8a93a8');
+    px(3, 1, 50, 76, '#ffffff'); px(1, 3, 54, 72, '#ffffff');
+    px(4, 4, 48, 1, ink); px(4, 73, 48, 1, ink); px(4, 4, 1, 70, ink); px(51, 4, 1, 70, ink);
+    // Rank + suit in both corners (bottom one flipped).
+    pattern(TRUMP_FONT[t.rank], 7, 7, ink);
+    pattern(TRUMP_SUITS[t.suit], 6, 14, ink);
+    pattern(TRUMP_FONT[t.rank].slice().reverse(), 44, 66, ink);
+    pattern(TRUMP_SUITS[t.suit].slice().reverse(), 43, 58, ink);
+    // Center emblem, one per card.
+    var cx = 28, cy = 39;
+    function big(rows, c) {
+      rows.forEach(function (row, y) {
+        for (var x = 0; x < row.length; x++) if (row.charAt(x) === '1') px(cx - Math.round(row.length * 1.5) + x * 3, cy - Math.round(rows.length * 1.5) + y * 3, 3, 3, c);
+      });
+    }
+    if (t.id === 'heart') {
+      big(['01100110','11111111','11111111','01111110','00111100','00011000'], '#e63946');
+      px(cx - 6, cy - 8, 3, 3, '#ffb3ba');
+    } else if (t.id === 'choices') {
+      big(TRUMP_SUITS['♦'], '#38b6ff');
+      px(cx - 14, cy - 2, 6, 3, '#ffd700'); px(cx + 8, cy - 2, 6, 3, '#ffd700');
+      px(cx - 12, cy - 6, 3, 3, '#ffd700'); px(cx + 9, cy - 6, 3, 3, '#ffd700');
+    } else if (t.id === 'hop') {
+      big(TRUMP_SUITS['♠'], '#1b2340');
+      px(cx - 16, cy + 8, 4, 2, '#38b6ff'); px(cx - 11, cy + 4, 4, 2, '#38b6ff');
+      px(cx + 7, cy + 4, 4, 2, '#38b6ff'); px(cx + 12, cy + 8, 4, 2, '#38b6ff');
+    } else if (t.id === 'pinch') {
+      big(['00010000','00011000','00111100','01111110','11111111','11111111','01111110'], '#ff922b');
+      big(['00011000','00111100','00111100','00011000'], '#ffd43b');
+    } else if (t.id === 'burst') {
+      big(['10011001','01011010','00111100','11111111','11111111','00111100','01011010','10011001'], '#ff9f1a');
+      px(cx - 3, cy - 3, 6, 6, '#ffe45e');
+    } else if (t.id === 'awake') {
+      big(TRUMP_SUITS['♣'], '#26913f');
+      px(cx - 16, cy - 10, 8, 3, '#9ee0ff'); px(cx + 8, cy - 10, 8, 3, '#9ee0ff');
+      px(cx - 14, cy - 6, 6, 3, '#9ee0ff'); px(cx + 8, cy - 6, 6, 3, '#9ee0ff');
+    } else if (t.id === 'bounce') {
+      big(TRUMP_SUITS['♦'], '#8a2be2');
+      px(cx - 16, cy + 10, 5, 2, '#38b6ff'); px(cx - 10, cy + 5, 5, 2, '#38b6ff');
+      px(cx + 5, cy + 5, 5, 2, '#38b6ff'); px(cx + 11, cy + 10, 5, 2, '#38b6ff');
+    } else if (t.id === 'clover7') {
+      big(TRUMP_SUITS['♣'], '#2fbf71');
+      px(cx - 3, cy - 14, 6, 6, '#ffd700'); px(cx - 2, cy - 13, 2, 2, '#fff3a1');
+      px(cx - 15, cy + 6, 5, 5, '#ffd700'); px(cx + 10, cy + 6, 5, 5, '#ffd700');
+    } else if (t.id === 'freeze') {
+      big(TRUMP_SUITS['♠'], '#1767b8');
+      px(cx - 1, cy - 16, 2, 32, '#9ee0ff'); px(cx - 16, cy - 1, 32, 2, '#9ee0ff');
+      for (var d = 4; d <= 12; d += 4) {
+        px(cx - d, cy - d, 2, 2, '#9ee0ff'); px(cx + d - 2, cy - d, 2, 2, '#9ee0ff');
+        px(cx - d, cy + d - 2, 2, 2, '#9ee0ff'); px(cx + d - 2, cy + d - 2, 2, 2, '#9ee0ff');
+      }
+    }
+    return cv;
+  }
+  function renderTrumps() {
+    armChoiceGuard();
+    checkTrophies();
+    var grid = document.getElementById('trumpGrid');
+    grid.innerHTML = '';
+    TRUMPS.forEach(function (t) {
+      var unlocked = trumpUnlocked(t);
+      var card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'trumpCard' + (unlocked ? '' : ' locked') + (selectedTrump === t.id ? ' selected' : '');
+      card.innerHTML = '<div class="trumpName"></div><div class="trumpDesc"></div><div class="trumpCond"></div>';
+      card.insertBefore(drawTrumpArt(t, unlocked), card.firstChild);
+      card.querySelector('.trumpName').textContent = unlocked ? t.name : '？？？';
+      card.querySelector('.trumpDesc').textContent = unlocked ? t.desc : 'まだ開いていないトランプ';
+      var trophy = null;
+      if (t.unlock) TROPHIES.forEach(function (tr) { if (tr.id === t.unlock) trophy = tr; });
+      card.querySelector('.trumpCond').textContent = unlocked
+        ? (selectedTrump === t.id ? '選択中（タップでこのカードで始める）' : 'タップでこのカードで始める')
+        : 'トロフィー「' + (trophy ? trophy.name : '') + '」で開放';
+      if (unlocked) card.addEventListener('pointerdown', function (ev) {
+        ev.preventDefault();
+        if (choiceTapBlocked(ev)) return;
+        selectedTrump = t.id;
+        Array.prototype.forEach.call(grid.children, function (c) { c.classList.remove('selected'); });
+        card.classList.add('selected');
+        document.getElementById('trumpOverlay').classList.remove('show');
+        startGame();
+      });
+      grid.appendChild(card);
+    });
+  }
+  // High-score categories: grade x difficulty x stage x endless x
+  // trump-used-or-not. Speed mode does not split categories.
+  function setupTrumpOn() { return selectedTrumpOn && trumpFeatureUnlocked(); }
+  function bestKey(endless, trump) {
+    return selectedGrade + '-' + difficulty().id + '-' + stage().id
+      + (endless ? '-endless' : '') + (trump ? '-trump' : '');
+  }
+  function ownBest(endless, trump) {
+    var best = save.best[bestKey(endless, trump)] || 0;
+    if (!trump) {
+      // Legacy keys from before the trump split (and the old speed
+      // split) count toward the no-trump category.
+      var base = selectedGrade + '-' + difficulty().id + '-' + stage().id + (endless ? '-endless' : '');
+      best = Math.max(best, save.best[base] || 0, save.best[base + '-speed'] || 0);
+      if (!endless && stage().id === 'grass') {
+        best = Math.max(best, save.best[selectedGrade + '-' + difficulty().id] || 0);
+      }
+    }
+    return best;
+  }
+  function comboLabel(endless, trump) {
+    return (endless ? '・エンドレス' : '')
+      + (trumpFeatureUnlocked() ? (trump ? '・トランプあり' : '・トランプなし') : '');
+  }
+  function updateRanking() {
+    var box = document.getElementById('rankingBox');
+    if (!box) return;
+    var own = ownBest(selectedEndless, setupTrumpOn());
+    box.textContent = 'レベル' + selectedGrade + '・' + difficulty().name + '・' + stage().name
+      + comboLabel(selectedEndless, setupTrumpOn())
+      + '　自分のハイスコア：' + (own > 0 ? own.toLocaleString('ja-JP') + '点' : 'まだない');
+  }
+  // Existing all-user high score for a combo, from play records and
+  // high-score records in the sheet. Resolves null when the sheet
+  // cannot be read, so we never ask for a listing name by mistake.
+  function fetchHighScore(grade, difficultyName, stageName, endless, trump) {
+    return fetchSheetRows().then(function (rows) {
+      var top = 0;
+      rows.forEach(function (cells) {
+        if (cells[1] === 'ハイスコア') {
+          var hs = String(cells[5] || '').match(/^HS:レベル(\d)\/([^\/]+)\/([^\/]+)\/スコア(\d+)\//);
+          // Stage field carries suffixes: エンドレス / トランプ, plus
+          // 倍速 on older records (ignored: speed does not split).
+          var hsStage = hs ? hs[3].replace(/倍速/g, '') : '';
+          var hsEndless = hsStage.indexOf('エンドレス') >= 0;
+          var hsTrump = hsStage.indexOf('トランプ') >= 0;
+          hsStage = hsStage.replace(/エンドレス/g, '').replace(/トランプ/g, '');
+          if (hs && Number(hs[1]) === grade && hs[2] === difficultyName && hsStage === stageName && hsEndless === !!endless && hsTrump === !!trump) {
+            top = Math.max(top, Number(hs[4]));
+          }
+          return;
+        }
+        if (cells[1] !== 'プレイ') return;
+        var result = cells[4] || '';
+        var m = result.match(/レベル(\d) \/ ([^\/]+) \/ (草原|雪原|火山) \/.*スコア(\d+)/);
+        if (m) {
+          var rowEndless = result.indexOf(' / エンドレス / ') >= 0;
+          var rowTrump = result.indexOf(' / トランプ「') >= 0;
+          if (Number(m[1]) === grade && m[2].trim() === difficultyName && m[3] === stageName && rowEndless === !!endless && rowTrump === !!trump) {
+            top = Math.max(top, Number(m[4]));
+          }
+          return;
+        }
+        var old = result.match(/レベル(\d) \/ ([^\/]+) \/.*スコア(\d+)/);
+        if (old && !endless && !trump && Number(old[1]) === grade && old[2].trim() === difficultyName && stageName === '草原') {
+          top = Math.max(top, Number(old[3]));
+        }
+      });
+      return top;
+    }).catch(function () { return null; });
+  }
+  var pendingHighscore = null;
+  function maybeAskHighscore(score) {
+    var box = document.getElementById('highscoreBox');
+    box.style.display = 'none';
+    pendingHighscore = null;
+    var grade = selectedGrade, difficultyName = difficulty().name, stageName = stage().name;
+    var endless = !!game.endless;
+    var trump = !!game.trump;
+    fetchHighScore(grade, difficultyName, stageName, endless, trump).then(function (top) {
+      if (top == null || score <= top) return;
+      if (game.state !== 'result') return;
+      pendingHighscore = { grade: grade, difficulty: difficultyName, stage: stageName + (endless ? 'エンドレス' : '') + (trump ? 'トランプ' : ''), score: score, sent: false };
+      var input = document.getElementById('highscoreName');
+      input.value = currentUser ? currentUser.name : '';
+      document.getElementById('highscoreInputPart').style.display = '';
+      document.getElementById('highscoreConfirmPart').style.display = 'none';
+      box.style.display = '';
+    });
+  }
   function updateBestText() {
+    updateRanking();
     document.getElementById('titleCoins').textContent = 'コイン ' + save.coins.toLocaleString('ja-JP') + '枚';
-    var best = save.best[bestKey()] || 0;
+    var best = ownBest(selectedEndless, setupTrumpOn());
     var lines = [];
-    if (best > 0) lines.push('自己ベスト（レベル' + selectedGrade + '・' + difficulty().name + '）：' + best.toLocaleString('ja-JP') + '点');
+    if (best > 0) lines.push('自己ベスト（レベル' + selectedGrade + '・' + difficulty().name + '・' + stage().name + comboLabel(selectedEndless, setupTrumpOn()) + '）：' + best.toLocaleString('ja-JP') + '点');
     if (save.plays > 0) lines.push('プレイ ' + save.plays + '回　クリア ' + save.clears + '回');
     if (save.curseActive > 0) lines.push('挑発の旗 有効Lv' + save.curseActive + '（敵の湧き・HP +' + save.curseActive * 10 + '%）');
     document.getElementById('bestScore').innerHTML = lines.map(function (line) {
@@ -1887,11 +2775,12 @@
       card.dataset.permId = def.id;
       var pips = '';
       for (var i = 0; i < def.max; i++) {
+        // (10-rank items use smaller pips so they stay on one line)
         pips += '<span class="' + (i < lv ? 'on' : 'off') + '">' + (i < lv ? '●' : '○') + '</span>';
       }
       card.innerHTML =
         '<div class="shopHead"><span class="shopIcon"></span><div>' +
-        '<div class="shopName"></div><div class="shopPips">' + pips + '</div></div></div>' +
+        '<div class="shopName"></div><div class="shopPips' + (def.max > 5 ? ' many' : '') + '">' + pips + '</div></div></div>' +
         '<div class="shopDesc"></div>';
       card.querySelector('.shopIcon').innerHTML = iconImg(def.icon);
       card.querySelector('.shopName').textContent = def.name + ' Lv' + lv;
@@ -1909,7 +2798,7 @@
           btn.addEventListener('pointerdown', function (ev) {
             ev.preventDefault();
             save.curseActive = clamp(save.curseActive + Number(btn.dataset.curseDelta), 0, permLv('curse'));
-            persistSave();
+            persistSave(); cloudSave();
             renderShop();
             updateBestText();
             beep(880, 0.07, 'square', 0.025);
@@ -1946,7 +2835,7 @@
     save.spent += cost;
     save.perm[def.id] = permLv(def.id) + 1;
     if (def.id === 'curse') save.curseActive = save.perm.curse;
-    persistSave();
+    persistSave(); cloudSave();
     renderShop();
     beep(1046, 0.1, 'square', 0.03);
     beep(1568, 0.14, 'square', 0.026, 0.08);
@@ -1959,7 +2848,7 @@
     save.perm = {};
     save.curseActive = 0;
     save.spent = 0;
-    persistSave();
+    persistSave(); cloudSave();
     renderShop();
     return back;
   }
@@ -1987,6 +2876,7 @@
   function nextQuestion() {
     game.questionStage = questionStage();
     game.question = generateQuestion(selectedGrade, game.questionStage);
+    game.questionShownAt = game.time;
     renderQuestion();
   }
   // Render "3/4" as a stacked fraction; integers/decimals/operators pass
@@ -2050,8 +2940,9 @@
     if (game.time < game.answerLockUntil) return;
     var q = game.question;
     game.attempts++;
-    if (!game.stats[q.category]) game.stats[q.category] = { asked: 0, correct: 0 };
+    if (!game.stats[q.category]) game.stats[q.category] = { asked: 0, correct: 0, timeSum: 0 };
     game.stats[q.category].asked++;
+    game.stats[q.category].timeSum += Math.min(60, Math.max(0, game.time - (game.questionShownAt || game.time)));
     if (choice === q.answer) {
       game.correct++;
       game.stats[q.category].correct++;
@@ -2060,6 +2951,7 @@
       game.correctStreak++;
       game.wrongStreak = 0;
       if (button) button.classList.add('correct');
+      if (trumpIs('heart')) game.player.hp = Math.min(game.player.maxHp, game.player.hp + 2);
       var gain = gaugeGain();
       quizFeedback.textContent = '正解！ ゲージ +' + Math.round(gain);
       soundCorrect();
@@ -2078,7 +2970,7 @@
       game.answerLockUntil = game.time + 0.8;
       game.nextQuestionAt = game.time + 0.8;
       quiz.classList.add('locked');
-      quizFeedback.innerHTML = (eraserUsed ? '消しゴムでコンボを守った！ 正解は ' : 'ざんねん。正解は ') + mathHTML(q.answer);
+      quizFeedback.innerHTML = (eraserUsed ? '消しゴムでコンボを守った！ 正解は ' : 'ざんねん。正解は ') + '' + mathHTML(q.answer);
       if (eraserUsed) renderInventory();
       soundWrong();
       Array.prototype.forEach.call(answersEl.children, function (b) {
@@ -2094,7 +2986,7 @@
     var stageBonus = [0, 2, 5][game.questionStage] || 0;
     var comboBonus = Math.min(5, Math.floor(game.combo / 5));
     var charMul = (currentChar().gaugeMul || 1) * (currentChar().comboGauge ? (1 + Math.min(0.5, game.combo * 0.01)) : 1);
-    return (base + stageBonus + comboBonus) * (1 + itemLv('abacus') * 0.15) * (1 + permLv('gauge') * 0.05) * charMul;
+    return (base + stageBonus + comboBonus) * (1 + itemLv('abacus') * 0.15) * (1 + permLv('gauge') * 0.05) * charMul * (1 + (game.limit.gauge || 0) * 0.02);
   }
   function addGauge(amount) {
     Object.keys(game.weapons).forEach(function (id) {
@@ -2136,13 +3028,18 @@
     });
     return angleTo(p.x, p.y, best.x, best.y);
   }
+  var TRUMP_PROJ_KINDS = { magic: 1, dagger: 1, ice: 1, flame: 1 };
   function addProjectile(opts) {
+    var spd = awakeMul(); // ふっかつのクローバー: projectile speed +5% per revive
+    var kind = opts.kind || 'magic';
     game.projectiles.push({
-      x: opts.x, y: opts.y, vx: opts.vx, vy: opts.vy,
+      x: opts.x, y: opts.y, vx: opts.vx * spd, vy: opts.vy * spd,
       r: opts.r || 8, damage: opts.damage, life: opts.life || 1.2,
-      pierce: opts.pierce || 0, kind: opts.kind || 'magic', color: opts.color || '#8df5ff',
+      pierce: (trumpIs('bounce') && TRUMP_PROJ_KINDS[kind]) ? 99 : (opts.pierce || 0),
+      kind: kind, color: opts.color || '#8df5ff',
       hitIds: {}, age: 0, returnAt: opts.returnAt || 0, returning: false, angle: opts.angle || 0,
-      curve: opts.curve || 0, speed: opts.speed || 0, slow: opts.slow || 0, homing: !!opts.homing
+      curve: opts.curve || 0, speed: (opts.speed || 0) * spd, slow: opts.slow || 0, homing: !!opts.homing,
+      hopped: !!opts.hopped, bounces: 0
     });
   }
   function fireWeapon(id) {
@@ -2201,7 +3098,7 @@
       return true;
     }
     if (baseId === 'book') {
-      game.bookUntil = Math.max(game.bookUntil, game.time) + (3.6 + lv * 0.65) * (evolved ? 1.8 : 1);
+      game.bookUntil = Math.max(game.bookUntil, game.time) + (3.6 + lv * 0.65) * (evolved ? 1.8 : 1) * durationMul();
       beep(620, 0.12, 'triangle', 0.02);
       return true;
     }
@@ -2219,7 +3116,7 @@
       return true;
     }
     if (baseId === 'barrier') {
-      game.barrierUntil = Math.max(game.barrierUntil, game.time) + (3.8 + lv * 0.7) * (evolved ? 1.7 : 1);
+      game.barrierUntil = Math.max(game.barrierUntil, game.time) + (3.8 + lv * 0.7) * (evolved ? 1.7 : 1) * durationMul();
       beep(520, 0.18, 'sine', 0.03);
       return true;
     }
@@ -2281,7 +3178,7 @@
         game.circles.push({
           x: p.x + Math.cos(ca) * 165, y: p.y + Math.sin(ca) * 165,
           radius: (92 + lv * 9) * area, damage: (13 + lv * 4.5) * dmgMul,
-          until: game.time + 4.2 + lv * 0.55, tickAt: game.time
+          until: game.time + (4.2 + lv * 0.55) * durationMul(), tickAt: game.time
         });
       }
       beep(440, 0.18, 'sine', 0.025);
@@ -2313,7 +3210,10 @@
 
   function spawnEnemy(type, x, y) {
     var d = difficulty();
-    var scale = (1 + game.time / 230) * d.hp * (1 + game.curseLv * 0.10) * (1 + itemLv('flag') * 0.10);
+    // Endless: past 5:00 enemy HP compounds +18% per minute on top of the
+    // usual time scaling, damage +6%/min, speed +2%/min (capped +35%).
+    var endlessMin = game.endless ? Math.max(0, (game.time - GROW_TIME) / 60) : 0;
+    var scale = (1 + game.time / 230) * Math.pow(1.18, endlessMin) * d.hp * stage().hpMul * (1 + game.curseLv * 0.10) * (1 + itemLv('flag') * 0.10) * (1 + (cloverMul() - 1) * 0.25);
     var xpMul = 1 + Math.floor(game.time / 120) * 0.6;
     var base = {
       slime: { hp: 17, speed: 56, damage: 6, r: 17, xp: 1, score: 10 },
@@ -2327,8 +3227,8 @@
       id: Math.random().toString(36).slice(2),
       type: type, x: x, y: y, vx: 0, vy: 0,
       hp: base.hp * scale, maxHp: base.hp * scale,
-      speed: base.speed * d.speed * (1 + itemLv('flag') * 0.06) * rand(0.9, 1.1),
-      damage: base.damage * d.damage, r: base.r, xp: Math.max(1, Math.round(base.xp * xpMul)), score: base.score,
+      speed: base.speed * d.speed * stage().speedMul * (1 + itemLv('flag') * 0.06) * (1 + Math.min(0.35, endlessMin * 0.02)) * rand(0.9, 1.1),
+      damage: base.damage * d.damage * (1 + endlessMin * 0.06), r: base.r, xp: Math.max(1, Math.round(base.xp * xpMul)), score: base.score,
       shootTimer: rand(1.4, 2.8), dashState: 'chase', dashTimer: rand(2.2, 3.4), dashAngle: 0,
       hitFlash: 0, bookCd: 0, barrierCd: 0, slowUntil: 0, dead: false, wobble: rand(0, Math.PI * 2)
     };
@@ -2355,7 +3255,12 @@
     return r < 0.22 ? 'slime' : (r < 0.47 ? 'bat' : (r < 0.75 ? 'skeleton' : 'mage'));
   }
   function updateSpawning(dt) {
-    if (game.time >= GROW_TIME && !game.bossSpawned) {
+    if (game.endless && game.time >= GROW_TIME && !game.endlessAnnounced) {
+      game.endlessAnnounced = true;
+      showBanner('エンドレス突入！ 敵がどんどん強くなる', 2.4);
+      beep(196, 0.4, 'sawtooth', 0.045);
+    }
+    if (!game.endless && game.time >= GROW_TIME && !game.bossSpawned) {
       game.bossSpawned = true;
       game.bossSpawnedAt = game.time;
       game.bossDeadline = game.time + BOSS_TIME;
@@ -2364,14 +3269,15 @@
       // Fixed boss HP tuned so steady answering (about one correct answer
       // every 5 seconds with a grown build) kills it well inside 90s,
       // even when positioning is rough.
-      game.boss.hp = game.boss.maxHp = Math.round(7600 * difficulty().hp * (1 + game.curseLv * 0.10) * (1 + itemLv('flag') * 0.10));
+      game.boss.hp = game.boss.maxHp = Math.round(7600 * difficulty().hp * (1 + game.curseLv * 0.10) * (1 + itemLv('flag') * 0.10) * (1 + (cloverMul() - 1) * 0.25));
       bossBarWrap.classList.add('show');
       showBanner('ボス出現！ 90秒以内に倒そう', 2.4);
       beep(130, 0.5, 'sawtooth', 0.05);
       beep(98, 0.6, 'sawtooth', 0.05, 0.25);
     }
     game.spawnTimer -= dt;
-    var cap = game.bossSpawned ? 30 : 105 + game.curseLv * 10;
+    var cap = game.bossSpawned ? 30 : 105 + game.curseLv * 10
+      + (game.endless ? Math.min(75, Math.floor(Math.max(0, game.time - GROW_TIME) / 60) * 5) : 0);
     if (game.spawnTimer <= 0 && game.enemies.length < cap) {
       var t = game.time;
       var interval = t < 60 ? 1.12 - t * 0.0035
@@ -2379,12 +3285,15 @@
         : t < 180 ? 0.74 - (t - 120) * 0.002
         : t < 240 ? 0.62 - (t - 180) * 0.0017
         : 0.52 - Math.min(60, t - 240) * 0.0015;
-      interval = clamp(interval, 0.42, 1.15) / difficulty().spawn / (1 + itemLv('flag') * 0.18) / (1 + game.curseLv * 0.10);
+      if (game.endless && t > GROW_TIME) interval = Math.max(0.24, 0.43 - (t - GROW_TIME) * 0.0006);
+      interval = clamp(interval, game.endless ? 0.24 : 0.42, 1.15) / difficulty().spawn / (1 + itemLv('flag') * 0.18) / (1 + game.curseLv * 0.10) / cloverMul();
       if (game.bossSpawned) interval *= 2.6;
       game.spawnTimer = interval;
       var batch = 1;
       if (t > 150 && Math.random() < 0.5) batch = 2;
       if (t > 235 && Math.random() < 0.35) batch = 3;
+      if (game.endless && t > GROW_TIME && Math.random() < 0.6) batch = 3;
+      if (game.endless && t > GROW_TIME + 180 && Math.random() < 0.4) batch = 4;
       if (game.bossSpawned) batch = 1;
       for (var i = 0; i < batch; i++) {
         var p = spawnPosition();
@@ -2395,7 +3304,8 @@
       // A ring-shaped crowd wave every 45s in the second half.
       if (game.time >= game.waveTimer) {
         game.waveTimer += 45;
-        var waveCount = Math.round((game.time > 240 ? 26 : 20) * (1 + game.curseLv * 0.10));
+        var waveCount = Math.round((game.time > 240 ? 26 : 20) * (1 + game.curseLv * 0.10)
+          * (game.endless ? 1 + Math.min(1, Math.max(0, game.time - GROW_TIME) / 300) : 1));
         for (var wi = 0; wi < waveCount && game.enemies.length < cap; wi++) {
           var wa = wi / waveCount * Math.PI * 2 + rand(-0.08, 0.08);
           var wd = Math.hypot(viewW, viewH) / 2 + rand(40, 130);
@@ -2405,7 +3315,7 @@
         beep(196, 0.3, 'sawtooth', 0.035);
       }
       game.eliteTimer -= dt;
-      if (game.eliteTimer <= 0 && game.time < GROW_TIME - 5) {
+      if (game.eliteTimer <= 0 && (game.endless || game.time < GROW_TIME - 5)) {
         game.eliteTimer = 60;
         var ep = spawnPosition();
         spawnEnemy('elite', ep.x, ep.y);
@@ -2490,7 +3400,7 @@
       return dist2(p.x, p.y, pot.x, pot.y) < far * far;
     });
     var guard = 0;
-    while (game.pots.length < 4 && guard++ < 10) {
+    while (game.pots.length < 4 && guard++ < 14) {
       var pot = potSpawnPoint();
       if (!pot) break;
       game.pots.push(pot);
@@ -2500,6 +3410,7 @@
     var idx = game.pots.indexOf(pot);
     if (idx < 0) return;
     game.pots.splice(idx, 1);
+    game.potsBroken = (game.potsBroken || 0) + 1;
     for (var i = 0; i < 14; i++) {
       game.particles.push({
         x: pot.x, y: pot.y, vx: rand(-150, 150), vy: rand(-190, 30),
@@ -2514,7 +3425,7 @@
     // share first; the cap keeps compass and magnet reachable.
     var hpRatio = game.player.hp / game.player.maxHp;
     var breadChance = Math.min(0.6,
-      0.30 + itemLv('clover') * 0.04 + (hpRatio < 0.35 ? 0.28 : hpRatio < 0.6 ? 0.13 : 0));
+      0.30 + itemLv('clover') * 0.04 + (cloverMul() - 1) * 0.10 + (hpRatio < 0.35 ? 0.28 : hpRatio < 0.6 ? 0.13 : 0));
     var roll = Math.random();
     if (roll < breadChance) {
       game.drops.push({ kind: 'bread', x: pot.x, y: pot.y, bob: rand(0, 6), readyAt: game.time + 0.8 });
@@ -2547,6 +3458,10 @@
       // Single-use magnet: every XP gem on the map flies to the player.
       // Gems normally stay where they fell; only this pickup vacuums them.
       var count = game.gems.length;
+      // Drops on the ground are vacuumed in too, same as gems.
+      game.drops.forEach(function (other) {
+        if (other !== dr) { other.vacuum = true; other.vspeed = 260; other.readyAt = 0; }
+      });
       if (count) {
         game.gems.forEach(function (g) { g.vacuum = true; g.vspeed = 260; });
         showBanner('磁石！ 宝石を全部回収', 1.4);
@@ -2582,12 +3497,39 @@
     game.pots.slice().forEach(function (pot) {
       if (dist2(p.x, p.y, pot.x, pot.y) < Math.pow(pot.r + p.r - 2, 2)) breakPot(pot);
     });
+  }
+  // Drops (bread / compass / vacuum magnet) behave like XP gems: inside
+  // the magnet radius they fly to the player, and a vacuum magnet pulls
+  // them in from anywhere. Attraction starts after the brief readyAt
+  // delay so a pot broken by touch is not instantly consumed.
+  function updateDrops(dt) {
+    var p = game.player;
+    var magnetR = magnetRadius();
     var far = Math.hypot(viewW, viewH) / 2 * 2.4 + 200;
     game.drops = game.drops.filter(function (dr) {
-      if (dist2(p.x, p.y, dr.x, dr.y) > far * far) return false;
-      // Brief delay so breaking a pot by touch does not instantly consume
-      // the drop; the player can walk away and save it for later.
-      if (game.time >= dr.readyAt && dist2(p.x, p.y, dr.x, dr.y) < 34 * 34) { collectDrop(dr); return false; }
+      var d = Math.hypot(p.x - dr.x, p.y - dr.y);
+      if (!dr.vacuum && d > far) return false;
+      if (dr.vacuum) {
+        dr.vspeed = Math.min(1700, (dr.vspeed || 260) + 1900 * dt);
+        var vang = angleTo(dr.x, dr.y, p.x, p.y);
+        var step = Math.min(d, dr.vspeed * dt);
+        dr.x += Math.cos(vang) * step;
+        dr.y += Math.sin(vang) * step;
+        if (Math.random() < 0.4) {
+          game.particles.push({
+            x: dr.x, y: dr.y, vx: rand(-24, 24), vy: rand(-24, 24),
+            life: 0.3, color: pick(['#ff9de2', '#53d8ff', '#ffffff']), size: 3
+          });
+        }
+        d = Math.hypot(p.x - dr.x, p.y - dr.y);
+      } else if (game.state === 'playing' && game.time >= dr.readyAt && d < magnetR) {
+        var ang = angleTo(dr.x, dr.y, p.x, p.y);
+        var speed = 260 + (magnetR - d) * 4;
+        dr.x += Math.cos(ang) * speed * dt;
+        dr.y += Math.sin(ang) * speed * dt;
+        d = Math.hypot(p.x - dr.x, p.y - dr.y);
+      }
+      if (game.time >= dr.readyAt && d < 34) { collectDrop(dr); return false; }
       return true;
     });
   }
@@ -2595,7 +3537,7 @@
   function hurtPlayer(amount, angle) {
     var p = game.player;
     if (p.invuln > 0 || game.state !== 'playing') return;
-    amount = amount * (1 - itemLv('coat') * 0.08) * (1 - permLv('armor') * 0.04);
+    amount = Math.max(1, amount * (1 - itemLv('coat') * 0.08) * (1 - permLv('armor') * 0.04) * (currentChar().armorMul || 1) - (game.awakeBuffs || 0));
     p.hp -= amount;
     p.invuln = [1.3, 1.1, 0.9, 0.75][selectedDifficulty] || 1.1;
     game.shake = 7;
@@ -2606,6 +3548,12 @@
     if (p.hp <= 0) {
       if (game.reviveCharges > 0) {
         game.reviveCharges--;
+        if (trumpIs('awake')) {
+          // ふっかつのクローバー: each revive permanently (this run) adds
+          // max HP +10%, armor +1, and +5% damage/area/duration/proj speed.
+          game.awakeBuffs = (game.awakeBuffs || 0) + 1;
+          p.maxHp = Math.round(p.maxHp * 1.10);
+        }
         p.hp = Math.round(p.maxHp / 2);
         p.invuln = 2.5;
         game.shake = 9;
@@ -2634,7 +3582,7 @@
   }
 
   function gainXp(value) {
-    game.xp += value * (1 + itemLv('dictionary') * 0.15) * (1 + permLv('xp') * 0.05);
+    game.xp += value * stage().xpMul * (currentChar().xpMul || 1) * (1 + itemLv('dictionary') * 0.15) * (1 + permLv('xp') * 0.05) * cloverMul();
     while (game.xp >= game.xpNext) {
       game.xp -= game.xpNext;
       game.level++;
@@ -2648,11 +3596,39 @@
     var list = [];
     Object.keys(EVOLUTIONS).forEach(function (base) {
       var evo = EVOLUTIONS[base];
-      if (game.weapons[base] && game.weapons[base].lv >= 5 && itemLv(evo.item) > 0 && !game.weapons[evo.to]) {
+      if (game.weapons[base] && game.weapons[base].lv >= 5 && itemLv(evo.item) > 0 && !game.weapons[evo.to] && !game.banished[evo.to] && !game.banished[base]) {
         list.push({ kind: 'evolve', id: evo.to, fromId: base, nextLv: 5, weight: 6 });
       }
     });
     return list;
+  }
+  // Limit break: small stacking boosts offered only once all four
+  // weapons and all four items are owned and at max level, so late
+  // level-ups still grow the build.
+  var LIMIT_DEFS = {
+    power: { name: 'ちからの限界突破', icon: 'pencil', desc: '全武器の威力が2%上がる（何回でも重なる）' },
+    area: { name: 'はんいの限界突破', icon: 'notebook', desc: '攻撃の範囲が2%広くなる（何回でも重なる）' },
+    gauge: { name: 'ゲージの限界突破', icon: 'abacus', desc: '正解でたまるゲージが2%増える（何回でも重なる）' },
+    hp: { name: 'たいりょくの限界突破', icon: 'backpack', desc: '最大HPが10増えて、10回復する' },
+    coin: { name: 'コインの限界突破', icon: 'piggybank', desc: 'コインをその場でもらえる' }
+  };
+  function allMaxed() {
+    var weaponIds = Object.keys(game.weapons);
+    var itemIds = Object.keys(game.items);
+    if (weaponIds.length < 4 || itemIds.length < 4) return false;
+    for (var i = 0; i < weaponIds.length; i++) {
+      var w = game.weapons[weaponIds[i]];
+      if (!WEAPONS[weaponIds[i]].evolved && w.lv < 5) return false;
+    }
+    for (var j = 0; j < itemIds.length; j++) {
+      if (itemLv(itemIds[j]) < (ITEMS[itemIds[j]].maxLv || 5)) return false;
+    }
+    return true;
+  }
+  function limitChoices() {
+    return Object.keys(LIMIT_DEFS).map(function (id) {
+      return { kind: 'limit', id: id, nextLv: (game.limit[id] || 0) + 1, weight: 3 };
+    });
   }
   function choicePool() {
     var pool = evolutionChoices();
@@ -2661,50 +3637,201 @@
       return lastIds.indexOf(kind + ':' + id) >= 0 ? weight * 0.35 : weight;
     }
     Object.keys(WEAPONS).forEach(function (id) {
-      if (WEAPONS[id].evolved) return;
+      if (WEAPONS[id].evolved || game.banished[id]) return;
       var owned = game.weapons[id];
       if (owned && owned.lv < 5) pool.push({ kind: 'weapon', id: id, nextLv: owned.lv + 1, weight: variety('weapon', id, 4) });
       else if (!owned && Object.keys(game.weapons).length < 4) pool.push({ kind: 'weapon', id: id, nextLv: 1, weight: variety('weapon', id, 2.2) });
     });
     Object.keys(ITEMS).forEach(function (id) {
+      if (game.banished[id]) return;
       var lv = itemLv(id);
       var maxLv = ITEMS[id].maxLv || 5;
       if (lv > 0 && lv < maxLv) pool.push({ kind: 'item', id: id, nextLv: lv + 1, weight: variety('item', id, 4) });
       else if (lv === 0 && Object.keys(game.items).length < 4) pool.push({ kind: 'item', id: id, nextLv: 1, weight: variety('item', id, 2.2) });
     });
+    if (allMaxed()) {
+      limitChoices().forEach(function (c) {
+        c.weight = variety('limit', c.id, 3);
+        pool.push(c);
+      });
+    }
     return pool;
   }
+  // Arma-Dio style free pick: owned below max = upgrade, and unowned
+  // weapons/items can always be taken new -- even past the usual
+  // 4-weapon / 4-item slot limit, so a box found with full slots adds
+  // a 5th (or more). Evolved weapons are never offered, and a base
+  // weapon whose evolved form is owned is skipped too.
+  function freeChoiceOptions(kind) {
+    var list = [];
+    if (kind !== 'item') Object.keys(WEAPONS).forEach(function (id) {
+      if (WEAPONS[id].evolved || game.banished[id]) return;
+      var owned = game.weapons[id];
+      if (owned && owned.lv < 5) list.push({ kind: 'weapon', id: id, curLv: owned.lv, nextLv: owned.lv + 1 });
+      else if (!owned && !(EVOLUTIONS[id] && game.weapons[EVOLUTIONS[id].to])) {
+        list.push({ kind: 'weapon', id: id, curLv: 0, nextLv: 1 });
+      }
+    });
+    if (kind !== 'weapon') Object.keys(ITEMS).forEach(function (id) {
+      if (game.banished[id]) return;
+      var lv = itemLv(id);
+      var maxLv = ITEMS[id].maxLv || 5;
+      if (lv > 0 && lv < maxLv) list.push({ kind: 'item', id: id, curLv: lv, nextLv: lv + 1 });
+      else if (lv === 0) list.push({ kind: 'item', id: id, curLv: 0, nextLv: 1 });
+    });
+    return list;
+  }
+  function openFreeChoice(freeId) {
+    clearChestFx();
+    armChoiceGuard();
+    var kind = freeId === 'nandemoya' ? 'item' : 'weapon';
+    var options = freeChoiceOptions(kind);
+    if (!options.length) { applyChoice({ kind: 'bonus', id: 'freebonus' }); return; }
+    document.querySelector('#levelOverlay h2').textContent = kind === 'weapon' ? '好きな武器を選ぼう！' : '好きな道具を選ぼう！';
+    var slotFull = kind === 'weapon' ? Object.keys(game.weapons).length >= 4 : Object.keys(game.items).length >= 4;
+    document.querySelector('#levelOverlay .panelLead').textContent = (kind === 'weapon' ? '武器' : '道具') + 'を1つ選んでね' +
+      (slotFull ? '（枠を超えて増やせるよ！）' : '');
+    document.getElementById('choiceTools').style.display = 'none';
+    document.getElementById('limitAutoButton').style.display = 'none';
+    cardRow.className = 'freeMode';
+    cardRow.innerHTML = '';
+    options.forEach(function (opt) {
+      var meta = opt.kind === 'weapon' ? WEAPONS[opt.id] : ITEMS[opt.id];
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'freeChoice';
+      btn.innerHTML = iconImg(meta.icon) + '<span><span class="fName"></span><br><span class="fLv"></span></span>';
+      btn.querySelector('.fName').textContent = meta.name;
+      btn.querySelector('.fLv').textContent = (opt.kind === 'weapon' ? '武器' : '道具') + '　' +
+        (opt.curLv === 0 ? '新しく手に入れる' : 'Lv' + opt.curLv + ' → Lv' + opt.nextLv);
+      btn.addEventListener('pointerdown', function (ev) {
+        ev.preventDefault();
+        if (choiceTapBlocked(ev)) return;
+        cardRow.className = '';
+        applyChoice(opt);
+      });
+      cardRow.appendChild(btn);
+    });
+  }
+  // Limit-break auto pick (VS style): once switched on, limit-break
+  // level-ups resolve randomly without stopping the game.
+  function limitAutoReady() {
+    return !!(game.limitAuto && allMaxed() && evolutionChoices().length === 0);
+  }
+  function autoLimitPicks() {
+    var names = [];
+    while (game.pendingLevels > 0 && limitAutoReady()) {
+      var limits = limitChoices();
+      var info = grantChoice(limits[Math.floor(Math.random() * limits.length)], true);
+      names.push(info.name + ' ' + info.lvText);
+      game.pendingLevels--;
+    }
+    if (names.length) showToast('🎲 限界突破：' + names.join('、'));
+    renderInventory();
+    updateHud();
+    levelOverlay.classList.remove('show');
+    if (game.pendingLevels > 0) openLevelUp('level');
+    else if (game.chestQueue > 0) openChest();
+    else game.state = 'playing';
+  }
   function openLevelUp(source) {
+    if (source === 'chest') { openChest(); return; }
+    if (limitAutoReady() && game.pendingLevels > 0) { autoLimitPicks(); return; }
     game.state = 'levelup';
-    game.choiceSource = source || 'level';
+    game.choiceSource = 'level';
+    clearChestFx();
+    armChoiceGuard();
+    document.getElementById('chestCloseButton').style.display = 'none';
     soundLevel();
     var pool = choicePool();
     var choices = [];
-    if (game.choiceSource === 'chest') {
-      var evos = evolutionChoices();
-      if (evos.length) {
-        choices.push(evos[0]);
-        pool = pool.filter(function (c) { return !(c.kind === 'evolve' && c.id === evos[0].id); });
-      }
-    }
-    while (choices.length < 3 && pool.length) {
+    var wantChoices = trumpIs('choices') ? 4 : 3;
+    while (choices.length < wantChoices && pool.length) {
       var total = pool.reduce(function (s, c) { return s + c.weight; }, 0);
       var roll = Math.random() * total;
       var idx = 0;
       while (idx < pool.length - 1 && roll > pool[idx].weight) { roll -= pool[idx].weight; idx++; }
       choices.push(pool.splice(idx, 1)[0]);
     }
-    while (choices.length < 3) choices.push({ kind: 'bonus', id: choices.length % 2 ? 'heal' : 'score', nextLv: 1 });
-    game.lastCardIds = choices.map(function (c) { return c.kind + ':' + c.id; });
-    var heading = document.querySelector('#levelOverlay h2');
-    var lead = document.querySelector('#levelOverlay .panelLead');
-    if (game.choiceSource === 'chest') {
-      heading.textContent = '宝箱を開けた！';
-      lead.textContent = '強化カードを1つ選ぼう';
-    } else {
-      heading.textContent = 'レベルアップ！';
-      lead.textContent = '武器か道具を1つ選ぼう';
+    while (choices.length < wantChoices) choices.push({ kind: 'bonus', id: choices.length % 2 ? 'heal' : 'score', nextLv: 1 });
+    // Free-pick cards on level-up only: えらべる箱 2% / なんでも屋 1.5%.
+    // Rare, but they can break the 4-slot limit, so they stay possible
+    // even once everything is maxed (adding a 5th weapon/item).
+    var freeRoll = Math.random();
+    if (freeRoll < 0.02) {
+      choices[choices.length - 1] = { kind: 'free', id: 'choicebox', nextLv: 1 };
+    } else if (freeRoll < 0.035) {
+      choices[choices.length - 1] = { kind: 'free', id: 'nandemoya', nextLv: 1 };
     }
+    game.currentChoices = choices;
+    game.banishMode = false;
+    game.banishArmedId = null;
+    game.lastCardIds = choices.map(function (c) { return c.kind + ':' + c.id; });
+    document.querySelector('#levelOverlay h2').textContent = 'レベルアップ！';
+    renderChoiceCards();
+    levelOverlay.classList.add('show');
+  }
+  function banishable(choice) {
+    return choice.kind === 'weapon' || choice.kind === 'item' || choice.kind === 'evolve';
+  }
+  function updateChoiceTools() {
+    document.getElementById('choiceTools').style.display = '';
+    var rerollBtn = document.getElementById('rerollButton');
+    rerollBtn.textContent = '引き直す（残り' + game.rerollCharges + '回）';
+    rerollBtn.disabled = game.rerollCharges <= 0 || game.banishMode;
+    rerollBtn.style.display = permLv('reroll') > 0 ? '' : 'none';
+    var skipBtn = document.getElementById('skipButton');
+    skipBtn.textContent = 'スキップ（残り' + game.skipCharges + '回）';
+    skipBtn.disabled = game.skipCharges <= 0 || game.banishMode;
+    skipBtn.style.display = permLv('skip') > 0 ? '' : 'none';
+    var banishBtn = document.getElementById('banishButton');
+    banishBtn.textContent = game.banishMode ? 'やめる' : '選択肢を消す（残り' + game.banishCharges + '回）';
+    banishBtn.disabled = !game.banishMode &&
+      (game.banishCharges <= 0 || !game.currentChoices.some(banishable));
+    banishBtn.style.display = permLv('banish') > 0 ? '' : 'none';
+    banishBtn.classList.toggle('armed', !!game.banishMode);
+  }
+  // Banish: tap a card to arm it, tap again to confirm. The banished
+  // weapon/item never appears again this run; the card is replaced by
+  // a fresh draw so the player still picks from a full set.
+  function banishTap(choice) {
+    if (!banishable(choice) || game.banishCharges <= 0) return;
+    var key = choice.kind + ':' + choice.id;
+    if (game.banishArmedId !== key) {
+      game.banishArmedId = key;
+      beep(520, 0.07, 'square', 0.025);
+      renderChoiceCards();
+      return;
+    }
+    game.banishCharges--;
+    game.usedBanish++;
+    game.banished[choice.id] = 1;
+    game.banishMode = false;
+    game.banishArmedId = null;
+    var idx = game.currentChoices.indexOf(choice);
+    var taken = game.currentChoices.map(function (c) { return c.kind + ':' + c.id; });
+    var pool = choicePool().filter(function (c) { return taken.indexOf(c.kind + ':' + c.id) < 0; });
+    var replacement;
+    if (pool.length) {
+      var total = pool.reduce(function (sum, c) { return sum + c.weight; }, 0);
+      var roll = Math.random() * total;
+      var pi = 0;
+      while (pi < pool.length - 1 && roll > pool[pi].weight) { roll -= pool[pi].weight; pi++; }
+      replacement = pool[pi];
+    } else {
+      replacement = { kind: 'bonus', id: 'heal', nextLv: 1 };
+    }
+    if (idx >= 0) game.currentChoices[idx] = replacement;
+    var meta = choice.kind === 'item' ? ITEMS[choice.id] : WEAPONS[choice.id];
+    quizFeedback.textContent = '「' + meta.name + '」を消した！この回はもう出ないよ';
+    beep(330, 0.1, 'sawtooth', 0.03);
+    beep(196, 0.16, 'sawtooth', 0.026, 0.08);
+    renderChoiceCards();
+  }
+  function renderChoiceCards() {
+    var choices = game.currentChoices;
+    cardRow.className = choices.length === 4 ? 'four' : '';
+    var lead = document.querySelector('#levelOverlay .panelLead');
     cardRow.innerHTML = '';
     choices.forEach(function (choice) {
       var meta, kindText, desc;
@@ -2736,6 +3863,15 @@
             partner = { icon: WEAPONS[base].icon, name: WEAPONS[base].name, to: WEAPONS[EVOLUTIONS[base].to].name };
           }
         });
+      } else if (choice.kind === 'limit') {
+        meta = LIMIT_DEFS[choice.id]; kindText = '限界突破！';
+        desc = meta.desc;
+      } else if (choice.kind === 'free' && choice.id === 'nandemoya') {
+        meta = { name: 'なんでも屋', icon: 'nandemoya' }; kindText = 'えらべる！';
+        desc = 'なんでも屋が来た！好きな道具を1つ選んで手に入れる（枠が埋まっていても増やせる）';
+      } else if (choice.kind === 'free') {
+        meta = { name: 'えらべる箱', icon: 'choicebox' }; kindText = 'えらべる！';
+        desc = '好きな武器を1つ選んで手に入れる（枠が埋まっていても増やせる）';
       } else if (choice.id === 'heal') {
         meta = { name: '給食パン', icon: 'bread' }; kindText = 'ボーナス'; desc = 'HPを40回復する';
       } else {
@@ -2743,12 +3879,12 @@
       }
       var card = document.createElement('button');
       card.type = 'button';
-      card.className = 'levelCard' + (choice.kind === 'evolve' ? ' evolution' : '') + (partner ? ' evoPartner' : '');
+      card.className = 'levelCard' + (choice.kind === 'evolve' || choice.kind === 'free' || choice.kind === 'limit' ? ' evolution' : '') + (partner ? ' evoPartner' : '');
       card.innerHTML = '<div class="cardKind"></div><div class="cardIcon"></div><div><div class="cardName"></div><div class="cardLevel"></div><div class="cardDesc"></div></div>';
       card.querySelector('.cardKind').textContent = kindText;
       card.querySelector('.cardIcon').innerHTML = iconImg(meta.icon);
       card.querySelector('.cardName').textContent = meta.name;
-      card.querySelector('.cardLevel').textContent = choice.kind === 'bonus' ? '' : (choice.kind === 'evolve' ? '進化' : 'Lv ' + choice.nextLv);
+      card.querySelector('.cardLevel').textContent = (choice.kind === 'bonus' || choice.kind === 'free') ? '' : (choice.kind === 'evolve' ? '進化' : (choice.kind === 'limit' ? '×' + choice.nextLv : 'Lv ' + choice.nextLv));
       card.querySelector('.cardDesc').textContent = desc;
       if (partner) {
         var badge = document.createElement('div');
@@ -2757,57 +3893,263 @@
         badge.querySelector('span').textContent = '進化の相手！「' + partner.name + '」と合わせて「' + partner.to + '」';
         card.appendChild(badge);
       }
+      if (game.banishMode) {
+        if (banishable(choice)) {
+          card.classList.add('banishTarget');
+          var hint = document.createElement('div');
+          hint.className = 'banishHint';
+          hint.textContent = game.banishArmedId === choice.kind + ':' + choice.id
+            ? 'もう一度タップで消す！' : 'タップで消す候補にする';
+          card.appendChild(hint);
+        } else {
+          card.classList.add('banishDim');
+        }
+      }
       card.addEventListener('pointerdown', function (ev) {
         ev.preventDefault();
+        if (choiceTapBlocked(ev)) return;
+        if (game.banishMode) { banishTap(choice); return; }
         applyChoice(choice);
       });
       cardRow.appendChild(card);
     });
-    var rerollBtn = document.getElementById('rerollButton');
-    rerollBtn.textContent = '引き直す（残り' + game.rerollCharges + '回）';
-    rerollBtn.disabled = game.rerollCharges <= 0;
-    rerollBtn.style.display = permLv('reroll') > 0 ? '' : 'none';
-    levelOverlay.classList.add('show');
+    var isLimitScreen = choices.length > 0 && choices.every(function (c) { return c.kind === 'limit'; });
+    document.getElementById('limitAutoButton').style.display = isLimitScreen && !game.banishMode ? '' : 'none';
+    if (game.banishMode) lead.textContent = '消したいカードをタップしてね（消した武器・道具はこの回出なくなるよ）';
+    else if (isLimitScreen) lead.textContent = '限界突破！選ぶか、ランダムで自動にできるよ';
+    else lead.textContent = '武器か道具を1つ選ぼう';
+    updateChoiceTools();
   }
-  function applyChoice(choice) {
-    if (game.state !== 'levelup') return;
+  // Grant one weapon/item/evolution/bonus right away (no queue handling).
+  // Returns display info {icon, name, kindText, lvText} for chest rewards.
+  function grantChoice(choice, quiet) {
+    var info = null;
     if (choice.kind === 'evolve') {
       var gaugeKeep = game.weapons[choice.fromId] ? game.weapons[choice.fromId].gauge : 0;
       delete game.weapons[choice.fromId];
       game.weapons[choice.id] = { lv: 5, gauge: Math.max(gaugeKeep, weaponCost(choice.id) / 2) };
       game.evolutions++;
-      quizFeedback.textContent = WEAPONS[choice.id].name + 'に進化した！';
-      showBanner('進化！ ' + WEAPONS[choice.id].name, 1.8);
-      soundLevel();
+      if (!quiet) {
+        quizFeedback.textContent = WEAPONS[choice.id].name + 'に進化した！';
+        showBanner('進化！ ' + WEAPONS[choice.id].name, 1.8);
+        soundLevel();
+      }
+      info = { icon: WEAPONS[choice.id].icon, name: WEAPONS[choice.id].name, kindText: '進化！', lvText: '進化' };
     } else if (choice.kind === 'weapon') {
       if (!game.weapons[choice.id]) game.weapons[choice.id] = { lv: 1, gauge: weaponCost(choice.id) / 2 };
       else game.weapons[choice.id].lv = Math.min(5, game.weapons[choice.id].lv + 1);
-      quizFeedback.textContent = WEAPONS[choice.id].name + ' Lv' + game.weapons[choice.id].lv + '！';
+      if (!quiet) quizFeedback.textContent = WEAPONS[choice.id].name + ' Lv' + game.weapons[choice.id].lv + '！';
+      info = { icon: WEAPONS[choice.id].icon, name: WEAPONS[choice.id].name,
+        kindText: choice.nextLv === 1 ? '新しい武器' : '武器強化', lvText: 'Lv ' + game.weapons[choice.id].lv };
     } else if (choice.kind === 'item') {
-      game.items[choice.id] = Math.min(5, itemLv(choice.id) + 1);
+      game.items[choice.id] = Math.min(ITEMS[choice.id].maxLv || 5, itemLv(choice.id) + 1);
       if (choice.id === 'backpack') {
         game.player.maxHp += 20;
         game.player.hp = Math.min(game.player.maxHp, game.player.hp + 30);
       }
       if (choice.id === 'eraser') game.eraserCharges++;
       if (choice.id === 'omamori') game.reviveCharges++;
-      quizFeedback.textContent = ITEMS[choice.id].name + ' Lv' + game.items[choice.id] + '！';
+      if (!quiet) quizFeedback.textContent = ITEMS[choice.id].name + ' Lv' + game.items[choice.id] + '！';
+      info = { icon: ITEMS[choice.id].icon, name: ITEMS[choice.id].name,
+        kindText: choice.nextLv === 1 ? '新しい道具' : '道具強化', lvText: 'Lv ' + game.items[choice.id] };
+    } else if (choice.kind === 'limit') {
+      game.limit[choice.id] = (game.limit[choice.id] || 0) + 1;
+      var lvText = '×' + game.limit[choice.id];
+      if (choice.id === 'hp') {
+        game.player.maxHp += 10;
+        game.player.hp = Math.min(game.player.maxHp, game.player.hp + 10);
+      } else if (choice.id === 'coin') {
+        var gained = Math.max(1, Math.round(30 * coinRateMul() * piggyMul()));
+        save.coins += gained;
+        if (save.stats) save.stats.coinsEarned = (save.stats.coinsEarned || 0) + gained;
+        game.limitCoins += gained;
+        persistSave(); cloudSave();
+        lvText = 'コイン +' + gained + '枚';
+      }
+      if (!quiet) quizFeedback.textContent = LIMIT_DEFS[choice.id].name + '！';
+      info = { icon: LIMIT_DEFS[choice.id].icon, name: LIMIT_DEFS[choice.id].name,
+        kindText: '限界突破！', lvText: lvText };
+    } else if (choice.id === 'freebonus') {
+      game.player.hp = Math.min(game.player.maxHp, game.player.hp + 40);
+      game.scoreBonus += 500;
+      if (!quiet) quizFeedback.textContent = '選べるものがなかったので、回復とスコアをもらった！';
+      info = { icon: 'bread', name: '給食パン＋星のかけら', kindText: 'ボーナス', lvText: 'HP+40／スコア+500' };
     } else if (choice.id === 'heal') {
       game.player.hp = Math.min(game.player.maxHp, game.player.hp + 40);
+      info = { icon: 'bread', name: '給食パン', kindText: 'ボーナス', lvText: 'HP+40' };
     } else {
       game.scoreBonus += 500;
+      info = { icon: 'star', name: '星のかけら', kindText: 'ボーナス', lvText: 'スコア+500' };
     }
-    if (game.choiceSource === 'chest') game.chestQueue = Math.max(0, game.chestQueue - 1);
-    else game.pendingLevels = Math.max(0, game.pendingLevels - 1);
-    levelOverlay.classList.remove('show');
+    return info;
+  }
+  function advanceChoiceQueue() {
     renderInventory();
     updateHud();
     if (game.pendingLevels > 0) openLevelUp('level');
-    else if (game.chestQueue > 0) openLevelUp('chest');
+    else if (game.chestQueue > 0) openChest();
     else game.state = 'playing';
+  }
+  function applyChoice(choice) {
+    if (game.state !== 'levelup') return;
+    if (choice.kind === 'free') { if (choice.id === 'nandemoya') game.usedNandemoya++; else game.usedBox++; openFreeChoice(choice.id); return; }
+    grantChoice(choice);
+    if (game.choiceSource === 'chest') game.chestQueue = Math.max(0, game.chestQueue - 1);
+    else game.pendingLevels = Math.max(0, game.pendingLevels - 1);
+    levelOverlay.classList.remove('show');
+    advanceChoiceQueue();
+  }
+  // Chest opening show state: timers drive shake -> flash -> cards
+  // popping out one by one. Tapping skips to the end.
+  var chestFxTimers = [];
+  var chestFxDone = true;
+  function clearChestFx() {
+    chestFxTimers.forEach(function (t) { clearTimeout(t); });
+    chestFxTimers = [];
+    chestFxDone = true;
+    var fx = document.getElementById('chestFx');
+    fx.className = '';
+    Array.prototype.slice.call(fx.querySelectorAll('.confetti')).forEach(function (el) { el.remove(); });
+  }
+  function finishChestFx(count, coins) {
+    if (chestFxDone) return;
+    chestFxTimers.forEach(function (t) { clearTimeout(t); });
+    chestFxTimers = [];
+    chestFxDone = true;
+    var fx = document.getElementById('chestFx');
+    fx.classList.remove('shaking');
+    fx.classList.add('open');
+    Array.prototype.forEach.call(cardRow.children, function (card) { card.classList.add('revealed'); });
+    var heading = document.querySelector('#levelOverlay h2');
+    var lead = document.querySelector('#levelOverlay .panelLead');
+    heading.textContent = count === 5 ? '大当たり！宝箱から5個！'
+      : (count === 3 ? '当たり！宝箱から3個！' : '宝箱を開けた！');
+    lead.textContent = 'コイン +' + coins.toLocaleString('ja-JP') + '枚';
+    document.getElementById('chestCloseButton').style.display = '';
+    if (count >= 3) showBanner(count === 5 ? '大当たり！5個出た！' : '当たり！3個出た！', 1.8);
+  }
+  // Treasure chest, VS style: coins plus random upgrades of things you
+  // already own. Usually 1 upgrade, sometimes 3 (15%), rarely 5 (3%);
+  // more upgrades means more coins. Evolutions are included first when
+  // available. (なんでも屋 / えらべる箱 only appear on level-up cards.)
+  function openChest() {
+    game.state = 'levelup';
+    game.choiceSource = 'chest';
+    armChoiceGuard();
+    game.chestOpen = true;
+    soundLevel();
+    var roll = Math.random();
+    var luck = cloverMul();
+    var count = roll < 0.03 * luck ? 5 : (roll < 0.18 * luck ? 3 : 1);
+    if (count === 5 && save.stats) save.stats.chest5Count = (save.stats.chest5Count || 0) + 1;
+    var coinBase = count === 5 ? 150 : (count === 3 ? 80 : 30);
+    var coins = Math.max(1, Math.round(coinBase * coinRateMul() * piggyMul()));
+    save.coins += coins;
+    if (save.stats) save.stats.coinsEarned = (save.stats.coinsEarned || 0) + coins;
+    game.chestCoins += coins;
+    persistSave(); cloudSave();
+    var rewards = [];
+    for (var i = 0; i < count; i++) {
+      var evos = evolutionChoices();
+      if (evos.length) { rewards.push(grantChoice(evos[0], true)); continue; }
+      var pool = [];
+      Object.keys(game.weapons).forEach(function (id) {
+        if (!WEAPONS[id].evolved && game.weapons[id].lv < 5 && !game.banished[id]) {
+          pool.push({ kind: 'weapon', id: id, nextLv: game.weapons[id].lv + 1 });
+        }
+      });
+      Object.keys(game.items).forEach(function (id) {
+        var lv = itemLv(id);
+        if (lv > 0 && lv < (ITEMS[id].maxLv || 5) && !game.banished[id]) pool.push({ kind: 'item', id: id, nextLv: lv + 1 });
+      });
+      if (pool.length) rewards.push(grantChoice(pool[Math.floor(Math.random() * pool.length)], true));
+      else if (allMaxed()) {
+        var limits = limitChoices();
+        rewards.push(grantChoice(limits[Math.floor(Math.random() * limits.length)], true));
+      } else {
+        rewards.push(grantChoice({ kind: 'bonus', id: i % 2 ? 'score' : 'heal', nextLv: 1 }, true));
+      }
+    }
+    renderInventory();
+    updateHud();
+    var heading = document.querySelector('#levelOverlay h2');
+    var lead = document.querySelector('#levelOverlay .panelLead');
+    heading.textContent = '宝箱を開けている…';
+    lead.textContent = 'タップで飛ばせるよ';
+    cardRow.className = 'chestMode' + (count >= 3 ? ' lucky' : '') + (count === 5 ? ' superLucky' : '');
+    cardRow.innerHTML = '';
+    rewards.forEach(function (r) {
+      var card = document.createElement('div');
+      card.className = 'levelCard';
+      card.innerHTML = '<div class="cardKind"></div><div class="cardIcon"></div><div><div class="cardName"></div><div class="cardLevel"></div></div>';
+      card.querySelector('.cardKind').textContent = r.kindText;
+      card.querySelector('.cardIcon').innerHTML = iconImg(r.icon);
+      card.querySelector('.cardName').textContent = r.name;
+      card.querySelector('.cardLevel').textContent = r.lvText;
+      cardRow.appendChild(card);
+    });
+    document.getElementById('choiceTools').style.display = 'none';
+    document.getElementById('limitAutoButton').style.display = 'none';
+    document.getElementById('chestCloseButton').style.display = 'none';
+    levelOverlay.classList.add('show');
+    // Opening show: the chest glows and shakes (longer when lucky),
+    // then bursts open with rays and the rewards pop out one by one.
+    clearChestFx();
+    chestFxDone = false;
+    var fx = document.getElementById('chestFx');
+    fx.className = 'show shaking' + (count === 5 ? ' super' : '');
+    var shakeMs = count === 5 ? 1500 : (count === 3 ? 1100 : 550);
+    var stepMs = count === 5 ? 340 : (count === 3 ? 300 : 200);
+    chestFxTimers.push(setTimeout(function () {
+      fx.classList.remove('shaking');
+      fx.classList.add('open');
+      soundChest(count);
+      if (count === 5) {
+        var colors = ['#ff6b6b', '#ffd43b', '#51e07a', '#53d8ff', '#bf80ff', '#ff922b'];
+        for (var ci = 0; ci < 60; ci++) {
+          var piece = document.createElement('span');
+          piece.className = 'confetti';
+          piece.style.left = Math.random() * 100 + '%';
+          piece.style.background = colors[ci % colors.length];
+          piece.style.animationDuration = (1.1 + Math.random() * 1.1) + 's';
+          piece.style.animationDelay = (Math.random() * 0.5) + 's';
+          fx.appendChild(piece);
+        }
+      }
+      rewards.forEach(function (r, ri) {
+        chestFxTimers.push(setTimeout(function () {
+          var card = cardRow.children[ri];
+          if (card) card.classList.add('revealed');
+          beep(880 + ri * 160, 0.1, 'square', 0.028);
+        }, 180 + ri * stepMs));
+      });
+      chestFxTimers.push(setTimeout(function () {
+        finishChestFx(count, coins);
+      }, 220 + rewards.length * stepMs));
+    }, shakeMs));
+    // Tap anywhere on the panel to skip the show (mis-tap guard applies).
+    game.chestFxSkip = function () { finishChestFx(count, coins); };
+  }
+  function closeChest() {
+    if (!game.chestOpen) return;
+    clearChestFx();
+    game.chestOpen = false;
+    document.getElementById('chestCloseButton').style.display = 'none';
+    cardRow.className = '';
+    game.chestQueue = Math.max(0, game.chestQueue - 1);
+    levelOverlay.classList.remove('show');
+    advanceChoiceQueue();
   }
 
   function renderInventory() {
+    // Slots can exceed 4 via えらべる箱 / なんでも屋: widen the grid
+    // (and shrink icons via .many) so 5+ slots still fit the panel.
+    var wCount = Object.keys(game.weapons).length;
+    weaponSlots.style.gridTemplateColumns = 'repeat(' + Math.max(4, Math.min(wCount, 8)) + ', minmax(0, 1fr))';
+    weaponSlots.classList.toggle('many', wCount > 4);
+    var iCount = Object.keys(game.items).length;
+    itemSlots.style.gridTemplateColumns = 'repeat(' + Math.max(4, Math.min(iCount, 8)) + ', minmax(0, 1fr))';
+    itemSlots.classList.toggle('many', iCount > 4);
     weaponSlots.innerHTML = '';
     Object.keys(game.weapons).forEach(function (id) {
       var w = game.weapons[id];
@@ -2862,7 +4204,7 @@
       bossTimer.textContent = formatTime(Math.ceil(left));
       bossTimer.classList.toggle('urgent', left <= 15);
     } else {
-      timerChip.textContent = formatTime(game.time) + ' / 5:00';
+      timerChip.textContent = game.endless ? formatTime(game.time) + ' エンドレス' : formatTime(game.time) + ' / 5:00';
       timerChip.style.color = '#ffe45e';
     }
     scoreChip.textContent = 'スコア ' + currentScore().toLocaleString('ja-JP');
@@ -2904,6 +4246,13 @@
     return { x: 0, y: 0, strength: 0 };
   }
 
+  function trumpExplode(x, y, radius) {
+    game.effects.push({
+      kind: 'meteor', x: x, y: y, at: game.time, until: game.time + 0.34,
+      radius: radius * areaMul(), damage: 65 * damageMul(), done: false
+    });
+    beep(180, 0.2, 'sawtooth', 0.035);
+  }
   function updateGame(dt) {
     game.time += dt;
     var p = game.player;
@@ -2929,14 +4278,26 @@
       finishGame(false, 'timeout');
       return;
     }
-    // Chest pickup opens the upgrade cards.
+    // Chest pickup opens the chest rewards (coins + random upgrades).
     for (var chi = game.chests.length - 1; chi >= 0; chi--) {
       var chest = game.chests[chi];
       if (dist2(p.x, p.y, chest.x, chest.y) < 40 * 40) {
         game.chests.splice(chi, 1);
         game.chestQueue++;
-        if (game.state === 'playing' && !game.cleared) openLevelUp('chest');
+        if (game.state === 'playing' && !game.cleared) openChest();
       }
+    }
+    // はじけるハート: timed weapons explode when their duration runs out.
+    if (trumpIs('burst')) {
+      var bookActiveNow = game.time < game.bookUntil && !!activeBook();
+      var barrierActiveNow = game.time < game.barrierUntil && !!activeBarrier();
+      if (game.bookWasActive && !bookActiveNow) trumpExplode(p.x, p.y, 170);
+      if (game.barrierWasActive && !barrierActiveNow) trumpExplode(p.x, p.y, 190);
+      game.bookWasActive = bookActiveNow;
+      game.barrierWasActive = barrierActiveNow;
+      game.circles.forEach(function (c) {
+        if (game.time >= c.until && !c.boomed) { c.boomed = true; trumpExplode(c.x, c.y, c.radius + 40); }
+      });
     }
     // Magic circles tick damage on enemies standing in them.
     game.circles = game.circles.filter(function (c) { return game.time < c.until; });
@@ -2983,6 +4344,7 @@
     updateProjectiles(dt);
     updateEffects(dt);
     updateGems(dt);
+    updateDrops(dt);
     updateParticles(dt);
     game.floaters = game.floaters.filter(function (f) { f.y -= dt * 34; return game.time < f.until; });
     game.enemies = game.enemies.filter(function (e) { return !e.dead; });
@@ -3007,6 +4369,15 @@
       var dist = Math.hypot(p.x - e.x, p.y - e.y);
       if (frozen) {
         // Weapons still work on frozen enemies; movement/shots/contact do not.
+        if (barrierActive && dist < barrierRadius + e.r && e.barrierCd <= 0) {
+          e.barrierCd = 0.55;
+          damageEnemy(e, (7 + barrierLv * 3) * damageMul() * (barrierInfo.evolved ? 1.8 : 1), angleTo(p.x, p.y, e.x, e.y), 0);
+        }
+        return;
+      }
+      if (game.time < (e.frozenUntil || 0)) {
+        // こおりのスペード: frozen solid; barrier/book still tick via
+        // their own checks below the movement code is skipped entirely.
         if (barrierActive && dist < barrierRadius + e.r && e.barrierCd <= 0) {
           e.barrierCd = 0.55;
           damageEnemy(e, (7 + barrierLv * 3) * damageMul() * (barrierInfo.evolved ? 1.8 : 1), angleTo(p.x, p.y, e.x, e.y), 0);
@@ -3164,7 +4535,32 @@
         if (dist2(pr.x, pr.y, e.x, e.y) < Math.pow(pr.r + e.r, 2)) {
           pr.hitIds[e.id] = true;
           if (pr.slow) e.slowUntil = Math.max(e.slowUntil, game.time + pr.slow);
+          if (trumpIs('freeze') && TRUMP_PROJ_KINDS[pr.kind] && e.type !== 'boss' && Math.random() < 0.12) {
+            e.frozenUntil = Math.max(e.frozenUntil || 0, game.time + (e.type === 'elite' ? 0.5 : 1.3));
+          }
           damageEnemy(e, pr.damage, pr.angle, pr.kind === 'flame' ? 45 : 80);
+          // とびはねスペード: the shot hops once to another nearby enemy.
+          if (trumpIs('hop') && !pr.hopped && TRUMP_PROJ_KINDS[pr.kind]) {
+            var hopTo = nearestEnemies(e.x, e.y, 6, 380).filter(function (o) { return !pr.hitIds[o.id]; })[0];
+            if (hopTo) {
+              var hopAng = angleTo(pr.x, pr.y, hopTo.x, hopTo.y);
+              var hopSpd = Math.hypot(pr.vx, pr.vy) || 560;
+              addProjectile({ x: pr.x, y: pr.y, vx: Math.cos(hopAng) * hopSpd / awakeMul(), vy: Math.sin(hopAng) * hopSpd / awakeMul(),
+                r: pr.r, damage: pr.damage * 0.8, life: 0.9, pierce: 0, kind: pr.kind, color: pr.color, angle: hopAng, hopped: true });
+            }
+          }
+          // 跳ね返りのダイヤ: redirect toward the next enemy, up to 3 times.
+          if (trumpIs('bounce') && TRUMP_PROJ_KINDS[pr.kind] && pr.bounces < 3) {
+            var bounceTo = nearestEnemies(pr.x, pr.y, 6, 460).filter(function (o) { return !pr.hitIds[o.id]; })[0];
+            if (bounceTo) {
+              var bAng = angleTo(pr.x, pr.y, bounceTo.x, bounceTo.y);
+              var bSpd = Math.hypot(pr.vx, pr.vy) || 560;
+              pr.vx = Math.cos(bAng) * bSpd; pr.vy = Math.sin(bAng) * bSpd; pr.angle = bAng;
+              pr.bounces++;
+              pr.life = Math.max(pr.life, 0.7);
+              continue;
+            }
+          }
           if (pr.pierce > 0) pr.pierce--;
           else return false;
         }
@@ -3217,9 +4613,12 @@
       return pt.life > 0;
     });
   }
+  function magnetRadius() {
+    return (165 + itemLv('magnet') * 72) * (1 + permLv('magnet') * 0.20) * (currentChar().magnetMul || 1);
+  }
   function updateGems(dt) {
     var p = game.player;
-    var magnetRadius = (165 + itemLv('magnet') * 72) * (1 + permLv('magnet') * 0.20);
+    var magnetR = magnetRadius();
     var collected = 0;
     game.gems = game.gems.filter(function (g) {
       var d = Math.hypot(p.x - g.x, p.y - g.y);
@@ -3238,9 +4637,9 @@
           });
         }
         d = Math.hypot(p.x - g.x, p.y - g.y);
-      } else if (game.state === 'playing' && d < magnetRadius) {
+      } else if (game.state === 'playing' && d < magnetR) {
         var ang = angleTo(g.x, g.y, p.x, p.y);
-        var speed = 260 + (magnetRadius - d) * 4;
+        var speed = 260 + (magnetR - d) * 4;
         g.x += Math.cos(ang) * speed * dt;
         g.y += Math.sin(ang) * speed * dt;
       }
@@ -3628,38 +5027,485 @@
     }
     SPRITES[name] = { canvas: render(false), flash: render(true), w: w, h: h };
   });
-  // Character sprite variants (recolors of the base sprites). CHARACTERS
-  // is defined later, so the variant list is spelled out here.
-  [['healer','mage',{}],['knight','skeleton',{}],
-   ['archer','player',{c:'#ffd43b',C:'#fff3a1',u:'#e8590c'}],
-   ['dancer','mage',{l:'#8a2be2',L:'#bf80ff',m:'#5f3dc4'}],
-   ['witch','player',{c:'#e63946',C:'#ff922b',u:'#911926'}],
-   ['scholar','mage',{l:'#38b6ff',L:'#9ee0ff',m:'#1767b8'}],
-   ['ninja','player',{c:'#343a40',C:'#868e96',u:'#212529'}],
-   ['oni','skeleton',{g:'#e63946',s:'#911926',y:'#ffd43b'}],
-   ['dragon','player',{c:'#8a2be2',C:'#ffd43b',u:'#5f3dc4'}]
-  ].forEach(function (spec) {
+  // Playable characters: each has its own hand-drawn sprite (not a
+  // recolor). The B frame spreads the feet for the walk cycle.
+  var CHAR_SPRITES = {
+    ice: [
+      ".......kk.......",
+      "......kCCk......",
+      ".....kCccck..k..",
+      "....kCccccckkCk.",
+      "...kkkkkkkkkkwk.",
+      "...kcfffffck.k..",
+      "...kckfkkfckkbk.",
+      "...kcfffffckkbk.",
+      "...kccccccckkbk.",
+      "..kccCwwwCcckbk.",
+      "..kcCwwwwwCckbk.",
+      "..kccuuuuucckbk.",
+      "...kccccccck.k..",
+      "...kccckccck....",
+      "...kck...kck....",
+      "...kkk...kkk....",
+      "................",
+      "................",
+    ],
+    healer: [
+      ".....kkkkkk.....",
+      "....kLLLLLLk....",
+      "...kLffffffLk...",
+      "...kLfkffkfkL...",
+      "...kLffffffLk...",
+      "....kLLLLLLk..k.",
+      "..kkllllllkk.kwk",
+      ".kllkwwwwkllkkwk",
+      ".kllkwrrwklk.kwk",
+      ".kflkwwwwkLk.kbk",
+      "..kkllllllk..kbk",
+      "...kllllllk..kbk",
+      "...kllllllk..kbk",
+      "...kllllllk..k..",
+      "..kllllllllk....",
+      "..kkkkkkkkkk....",
+      "................",
+      "................",
+    ],
+    knight: [
+      ".......rr.......",
+      "......krrk......",
+      ".....kgggggk....",
+      "....kggggggk....",
+      "....kgkkkkgk....",
+      "....kggggggk....",
+      ".....kffffk..k..",
+      "..kkksssssskkwk.",
+      ".kgggkssssk.kwk.",
+      ".kgwggssssk.kbk.",
+      ".kggggssssk.kbk.",
+      ".kgggkssssk.kbk.",
+      "..kkksssssskkbk.",
+      "...ksskkssk..k..",
+      "...ksk..ksk.....",
+      "...kkk..kkk.....",
+      "................",
+      "................",
+    ],
+    archer: [
+      ".....kkkkk...k..",
+      "....kyyyyyk.kbk.",
+      "...kyfffffykbk..",
+      "...kyfkfkfykbk..",
+      "...kyfffffykbk..",
+      "....kyyyyyk.kbk.",
+      "..kkyyyyyykkbk..",
+      ".kyykbbbbkykbk..",
+      ".kykbbbbbbbk.bk.",
+      "..kkbbbbbkk.bk..",
+      "...kbbbbbbk.bk..",
+      "...kbbbbbbk.bk..",
+      "...kbk.bkbk.bk..",
+      "...kbk.bkbk.....",
+      "..kbbk.kbbk.....",
+      "..kkk...kkk.....",
+      "................",
+      "................",
+    ],
+    dancer: [
+      "......kk..yy....",
+      ".....kppk.yy....",
+      "....kpffffpk....",
+      "....kpfkfkpk....",
+      "....kpffffpk....",
+      "...kppkkkkppk...",
+      "..kpPppppppPk...",
+      ".kfpPpwwppPpfk..",
+      "..kkppppppkk....",
+      "....kpppppk.....",
+      "...kPpppppPk....",
+      "..kPPpppppPPk...",
+      ".kPPPpppppPPPk..",
+      ".kkkkkkkkkkkkk..",
+      "....kfk.kfk.....",
+      "...kffk.kffk....",
+      "................",
+      "................",
+    ],
+    witch: [
+      ".......kk.......",
+      "......krrk......",
+      ".....krrrrk.....",
+      "....krrrrrrk....",
+      ".kkkkkkkkkkkkk..",
+      "...krfffffrk.k..",
+      "...krfkfkrk.kBk.",
+      "...krfffffrkkBk.",
+      "...krrrrrrrk.Bk.",
+      "..krrkrrrkrrkBk.",
+      "..krkrrrrrkrkBk.",
+      "..krrrrrrrrrkBk.",
+      "...krrrrrrrk.Bk.",
+      "...krkrrkrk..Bk.",
+      "...krk..krk..Bk.",
+      "...kkk..kkk..kk.",
+      ".............yy.",
+      "................",
+    ],
+    scholar: [
+      "....kkkkkkkk....",
+      "...kttttttttk...",
+      "...kfffffffk....",
+      "...kfkkfkkfk....",
+      "...kfkgkgkfk....",
+      "...kfffffffk....",
+      "....kbbbbbk.....",
+      "..kkbbbbbbbkk...",
+      ".kbkbeeeebkbk...",
+      ".kfkbeekeebkfk..",
+      "..kkbeeeebkk....",
+      "...kbbbbbbbk....",
+      "...kbbbbbbbk....",
+      "...kbkbbkbk.....",
+      "...kbk..kbk.....",
+      "...kkk..kkk.....",
+      "................",
+      "................",
+    ],
+    ninja: [
+      "..kkkkkkkkkk....",
+      ".krrrrrrrrrrk...",
+      "..kttttttttk....",
+      "....kffffffk....",
+      "....kfkffkfk....",
+      "....kttttttk....",
+      "...kttttttttk...",
+      "..kttkttttkttk..",
+      ".kttkttttttktgk.",
+      ".kfktttttttk.gk.",
+      "..kkttttttkk....",
+      "...kttttttk.....",
+      "...ktkttktk.....",
+      "...ktk..ktk.....",
+      "..kttk..kttk....",
+      "..kkk....kkk....",
+      "................",
+      "................",
+    ],
+    oni: [
+      "..ee........ee..",
+      ".keek.kkkk.keek.",
+      "..kk.krrrrk.kk..",
+      "....krffffrk....",
+      "....krfkfkrk....",
+      "....krffffrk....",
+      ".....krrrrk..k..",
+      "..kkrrrrrrrrkbk.",
+      ".krrkrrrrrrkkBk.",
+      ".krkrrkkrrrk.Bk.",
+      ".kfkrrrrrrrk.Bk.",
+      "..kkrrrrrrkk.Bk.",
+      "...krrrrrrk..Bk.",
+      "...krkrrkrk..k..",
+      "...krk..krk.....",
+      "...kkk..kkk.....",
+      "................",
+      "................",
+    ],
+    dragon: [
+      "..kk........kk..",
+      ".kppk.kkkk.kppk.",
+      ".kpppkppppkpppk.",
+      "..kkkppffffppkk.",
+      "....kpfkfkpk....",
+      "....kpffffpk....",
+      "...kppppppppk...",
+      "..kpPkppppkPpk..",
+      ".kpPpkppppkpPpk.",
+      ".kppkpyyyypkppk.",
+      "..kkkppppppkkk..",
+      "....kppppppk.k..",
+      "....kpkkkpk.kpk.",
+      "....kpk.kpk.kpk.",
+      "...kppk.kppk.k..",
+      "...kkk...kkk....",
+      "................",
+      "................",
+    ],
+    snowqueen: [
+      "...y..y..y..y...",
+      "...kykykykyk....",
+      "....kwwwwwwk....",
+      "...kwffffffwk...",
+      "...kwfkffkfwk...",
+      "...kwffffffwk...",
+      "..kwwkkkkkkwwk..",
+      ".kwwkwwwwwwkwwk.",
+      ".kwkwwCCCCwwkwk.",
+      ".kfkwwCCCCwwkfk.",
+      "..kkwwCCCCwwkk..",
+      "...kwwwwwwwwk...",
+      "..kwwwwwwwwwwk..",
+      ".kwwwwwwwwwwwwk.",
+      ".kwwwwwwwwwwwwk.",
+      ".kkkkkkkkkkkkkk.",
+      "................",
+      "................",
+    ],
+    lavaknight: [
+      "..k..kkkkkk..k..",
+      ".kqkkttttttkkqk.",
+      ".kqkttttttttkqk.",
+      "..kkttkkkkttkk..",
+      "....ktfffftk....",
+      "....ktfkfktk....",
+      "..kkttttttttkk..",
+      ".kttktqqqqtkttk.",
+      ".ktktoqqqotktk..",
+      ".kfkttqqqqttkfk.",
+      "..kkttttttttkk..",
+      "...kttkttkttk...",
+      "...ktk.tt.ktk...",
+      "...ktk....ktk...",
+      "..kttk....kttk..",
+      "..kkk......kkk..",
+      "................",
+      "................",
+    ],
+    guardian: [
+      ".....yyyyyy.....",
+      "....y......y....",
+      "....kkkkkkkk....",
+      "...kLffffffLk...",
+      "...kLfkffkfLk...",
+      "...kLffffffLk...",
+      "..kkmmmmmmmmkk.k",
+      ".kmmkmmmmmmkmmkw",
+      ".kmkmmLLLLmmkmkw",
+      ".kfkmmLwwLmmkfbk",
+      "..kkmmLLLLmmkkbk",
+      "...kmmmmmmmmkbk.",
+      "...kmmmmmmmmkbk.",
+      "...kmkmmmmkmk.k.",
+      "...kmk....kmk...",
+      "...kkk....kkk...",
+      "................",
+      "................",
+    ],
+    berserk: [
+      "....k.kkk.k.....",
+      "...ktktktktk....",
+      "...ktttttttk....",
+      "...ktffffftk....",
+      "...ktfkkftk.....",
+      "...ktfffftk..k..",
+      "..kkttttttkk.gk.",
+      ".kttkttttkttkgk.",
+      ".ktkttttttkt.gk.",
+      ".kfkttttttk..gk.",
+      "..kkttttttkk.gk.",
+      "...ktkttktk..gk.",
+      "...ktk..ktk..gk.",
+      "...ktk..ktk..k..",
+      "..kttk..kttk....",
+      "..kkk....kkk....",
+      "................",
+      "................",
+    ],
+    glasscannon: [
+      ".....kkkkkk.....",
+      "....kCCCCCCk....",
+      "....kCffffCk....",
+      "....kCfkfkCk....",
+      "....kCffffCk....",
+      ".....kCCCCk.kkk.",
+      "..kkkcccccckttt.",
+      ".kcckccccccktttk",
+      ".kckccwwwwcck.k.",
+      ".kfkccwwwwcckfk.",
+      "..kkccccccckkk..",
+      "...kccccccck....",
+      "...kcckcckck....",
+      "...kck..kck.....",
+      "..kcck..kcck....",
+      "..kkk....kkk....",
+      "................",
+      "................",
+    ],
+    ironwall: [
+      ".....kkkkkk.....",
+      "....kggggggk....",
+      "....kgkkkkgk....",
+      "....kggggggk....",
+      "...kksssssskk...",
+      "..kggggggggggk..",
+      ".kggksssssskggk.",
+      ".kggkggggggkggk.",
+      ".kggkgkwwkgkggk.",
+      ".kggkggggggkggk.",
+      ".kggksssssskggk.",
+      "..kggggggggggk..",
+      "...kksssssskk...",
+      "....ksk..ksk....",
+      "....ksk..ksk....",
+      "....kkk..kkk....",
+      "................",
+      "................",
+    ],
+    windrunner: [
+      "....kkkkkkkk....",
+      "...kllllllllk...",
+      "...klfffffflk...",
+      "...klgkgkglk....",
+      "...klfffffflk...",
+      "..kllllllllllk..",
+      ".kLLkllllllkLLk.",
+      "kLLLkllllllkLLLk",
+      ".kkklllllllk.kk.",
+      "...klllllllk....",
+      "...klllllllk....",
+      "...klklllklk....",
+      "...klk..klk.....",
+      "...klk..klk.....",
+      "..kllk..kllk....",
+      "..kkk....kkk....",
+      "................",
+      "................",
+    ],
+    magnetprof: [
+      "....kkkkkkkk..kk",
+      "...kbbbbbbbbkrrk",
+      "...kbffffffbkrwk",
+      "...kbfkkfkkbk.wk",
+      "...kbfwkkwfbkrrk",
+      "...kbffffffbk.kk",
+      "....kbbbbbbk....",
+      "..kkbbbbbbbbkk..",
+      ".kbkbwwwwwwbkbk.",
+      ".kbkbwbbbbwbkbk.",
+      ".kfkbbwwwwbbkfk.",
+      "..kkbbbbbbbbkk..",
+      "...kbbbbbbbbk...",
+      "...kbkbbbbkbk...",
+      "...kbk....kbk...",
+      "...kkk....kkk...",
+      "................",
+      "................",
+    ],
+    oneshot: [
+      ".......yy.......",
+      "......kyyk......",
+      ".....koooook....",
+      "....koooooook...",
+      "...kkkkkkkkkk...",
+      "...koffffffok...",
+      "...kofkffkofk...",
+      "...koffffffok...",
+      "..kkoooooooookk.",
+      ".kookoooooookook",
+      ".kokoooooooookok",
+      ".kfkottttttokfk.",
+      "..kkottttttokk..",
+      "...koooooooook..",
+      "...kok....kok...",
+      "...kkk....kkk...",
+      "................",
+      "................",
+    ],
+    phoenix: [
+      "..o...kkkk...o..",
+      ".kookkoooookkook",
+      ".koookofffookook",
+      "..kkoofkfkfoookk",
+      "...koofffffoook.",
+      "...koooooooook..",
+      "..kookooooookook",
+      ".koookoyyyookook",
+      ".kookooyyyookook",
+      "..kkoooooooookk.",
+      "...koooooooook..",
+      "...kookookook...",
+      "...kok....kok...",
+      "...kok....kok...",
+      "..kook....kook..",
+      "..kkk......kkk..",
+      "................",
+      "................",
+    ],
+    boxmaster: [
+      "...kk....kk.....",
+      "..kBBk..kBBk....",
+      "..kBBBBBBBBk....",
+      "...kkkkkkkk.....",
+      "....kffffk......",
+      "...kfkffkfk.....",
+      "...kffffffk..kk.",
+      "....kkkkkk..kBBk",
+      "..kkmmmmmmkkkBBk",
+      ".kmmkwwwwkmmkBBk",
+      ".kmmkweewkmmkkk.",
+      ".kfmkwwwwkmfk...",
+      "..kmmmmmmmmk....",
+      "...kmmkkmmk.....",
+      "...kdk..kdk.....",
+      "...kkk..kkk.....",
+      "................",
+      "................"
+    ],
+    starheir: [
+      ".y...y..y...y...",
+      "..y.kykkyk.y....",
+      "...kyyyyyyk.....",
+      "....kffffk...y..",
+      "...kfkffkfk.kyk.",
+      "...kffffffk.kpk.",
+      "....kkkkkk..kpk.",
+      "..kkppppppkkypk.",
+      ".kppkPyyPpkpk...",
+      ".kppkywwykppk...",
+      ".kfppPyyPppfk...",
+      "..kppppppppk....",
+      ".kppkppppkppk...",
+      ".kppkppppkppk...",
+      "..kkkppppkkk....",
+      "...kkkkkkkk.....",
+      "................",
+      "................"
+    ]
+  };
+  Object.keys(CHAR_SPRITES).forEach(function (id) {
+    var rows = CHAR_SPRITES[id];
     ['', 'B'].forEach(function (suffix) {
-      var rows = SPRITE_DEFS[spec[1] + suffix] || SPRITE_DEFS[spec[1]];
-      if (!rows) return;
-      var w = 0;
-      rows.forEach(function (row) { w = Math.max(w, row.length); });
+      var use = rows;
+      if (suffix === 'B') {
+        use = rows.map(function (row, y) {
+          if (y < 14 || y > 15) return row;
+          var out = row.split('');
+          for (var x = 0; x < 16; x++) out[x] = '.';
+          for (var x2 = 0; x2 < 16; x2++) {
+            var ch = row.charAt(x2);
+            if (ch === '.') continue;
+            var nx = x2;
+            if (x2 >= 2 && x2 < 8) nx = x2 - 1;
+            if (x2 >= 8 && x2 <= 12) nx = x2 + 1;
+            if (nx >= 0 && nx < 16) out[nx] = ch;
+          }
+          return out.join('');
+        });
+      }
       var c = document.createElement('canvas');
-      c.width = w; c.height = rows.length;
+      c.width = 16; c.height = use.length;
       var g = c.getContext('2d');
-      rows.forEach(function (row, y) {
+      use.forEach(function (row, y) {
         for (var x = 0; x < row.length; x++) {
           var ch = row.charAt(x);
           if (ch === '.' || !PAL[ch]) continue;
-          g.fillStyle = spec[2][ch] || PAL[ch];
+          g.fillStyle = PAL[ch];
           g.fillRect(x, y, 1, 1);
         }
       });
-      SPRITES['char_' + spec[0] + suffix] = { canvas: c, flash: c, w: w, h: rows.length };
+      SPRITES['char_' + id + suffix] = { canvas: c, flash: c, w: 16, h: use.length };
     });
   });
-  SPRITES['char_ice'] = SPRITES['player'];
-  SPRITES['char_iceB'] = SPRITES['playerB'];
+
   // Weapon/item icons: 16x16 pixel maps in the same palette, rendered once
   // to data URLs for the HUD slots and level-up cards.
   var ICON_DEFS = {
@@ -3932,6 +5778,78 @@
       "................",
       "................",
       "................"
+    ],
+    choicebox: [
+      "..y...kkkk...y..",
+      "....kkrrrrkk....",
+      "...krrwwwwrrk...",
+      "..krwwkrrkwwrk..",
+      "..kkkkkrrkkkkk..",
+      ".kbbbbkrrkbbbbk.",
+      ".kbBBbkrrkbBBbk.",
+      ".kbBBbkrrkbBBbk.",
+      ".kbbbbkrrkbbbbk.",
+      ".kbBBbkrrkbBBbk.",
+      ".kbBBbkrrkbBBbk.",
+      ".kbbbbkrrkbbbbk.",
+      "..kkkkkrrkkkkk..",
+      "................",
+      "................",
+      "................"
+    ],
+    nandemoya: [
+      "................",
+      ".....kk..kk.....",
+      "....kllkkllk....",
+      ".....kllllk.....",
+      "....kkkllkkk....",
+      "...kllllllllk...",
+      "..kllwwllwwllk..",
+      ".kllllllllllllk.",
+      ".klwwllllllwwlk.",
+      ".kllllllllllllk.",
+      "..kllwwllwwllk..",
+      "...kmmmmmmmmk...",
+      "....kkkkkkkk....",
+      "................",
+      "................",
+      "................"
+    ],
+    skip: [
+      "................",
+      "..kk....kk......",
+      "..kck...kck.....",
+      "..kcck..kcck....",
+      "..kccck.kccck...",
+      "..kccccckcccck..",
+      "..kccccckcccck..",
+      "..kccccckcccck..",
+      "..kccccckcccck..",
+      "..kccck.kccck...",
+      "..kcck..kcck....",
+      "..kck...kck.....",
+      "..kk....kk......",
+      "................",
+      "................",
+      "................"
+    ],
+    banish: [
+      ".....kkkkkk.....",
+      "...kkrrrrrrkk...",
+      "..krwwrrrrwwrk..",
+      ".krwwwrrrrwwwrk.",
+      ".krwwwwrrwwwwrk.",
+      "krwwwwwwrrwwwwrk",
+      "krwwwwwwrrwwwwrk",
+      "krrrrrrrrrrrrrrk",
+      "krrrrrrrrrrrrrrk",
+      "krwwwwwwrrwwwwrk",
+      "krwwwwwwrrwwwwrk",
+      ".krwwwwrrwwwwrk.",
+      ".krwwwrrrrwwwrk.",
+      "..krwwrrrrwwrk..",
+      "...kkrrrrrrkk...",
+      ".....kkkkkk....."
     ],
     star: [
       ".......kk.......",
@@ -4328,6 +6246,24 @@
       "................",
       "................",
       "................"
+    ],
+    piggybank: [
+      "......kkkk......",
+      ".....kyyyyk.....",
+      ".....kyYYyk.....",
+      "......kkkk......",
+      "...kkkkkkkkkk...",
+      "..kyyyyyyyyyykk.",
+      ".kyyyyykkkyyykyk",
+      "kyYyyyyyyyyykyRk",
+      "kyyyyyyyyyyyykRk",
+      ".kyyyyyyyyyyykk.",
+      "..kyyyyyyyyyk...",
+      "..kyyyyyyyyyk...",
+      "...kk.kk..kk....",
+      "...kk.kk..kk....",
+      "................",
+      "................"
     ]
   };
   var ICON_URLS = {};
@@ -4380,13 +6316,13 @@
     for (var wx = startX; wx < camX + viewW + tile; wx += tile) {
       for (var wy = startY; wy < camY + viewH + tile; wy += tile) {
         var tx = Math.floor(wx / tile), ty = Math.floor(wy / tile);
-        ctx.fillStyle = ((tx + ty) % 2 === 0) ? '#2a4636' : '#243d2f';
+        ctx.fillStyle = ((tx + ty) % 2 === 0) ? stage().tileA : stage().tileB;
         ctx.fillRect(Math.round(wx - camX), Math.round(wy - camY), tile, tile);
         var h = hash2(tx, ty);
         var ox = Math.round(wx - camX), oy = Math.round(wy - camY);
         if (h > 0.45) {
           // grass tuft: three short blades
-          ctx.fillStyle = 'rgba(120,200,140,0.5)';
+          ctx.fillStyle = stage().decor;
           var gx = ox + 14 + Math.floor(h * 70), gy = oy + 20 + Math.floor(h * 60);
           ctx.fillRect(gx, gy, 3, 9);
           ctx.fillRect(gx + 5, gy + 3, 3, 7);
@@ -4401,7 +6337,7 @@
         }
         if (h > 0.9) {
           // tiny flower dot
-          ctx.fillStyle = 'rgba(255,220,120,0.65)';
+          ctx.fillStyle = stage().dot;
           ctx.fillRect(ox + 30 + Math.floor(h * 40), oy + 34 + Math.floor(h * 30), 4, 4);
         }
       }
@@ -4433,6 +6369,12 @@
     if (!SPRITES[frame]) frame = 'player';
     drawSprite(frame, x, y + bob, 3.4, Math.cos(p.angle) < 0, false);
     ctx.globalAlpha = 1;
+    // HP bar above the head, like the elite bar (green, turns red when low).
+    var hpRate = clamp(p.hp / p.maxHp, 0, 1);
+    var bw = 54;
+    var barY = y + bob - 42;
+    drawPixelRect(x - bw / 2, barY, bw, 7, 'rgba(0,0,0,.65)');
+    drawPixelRect(x - bw / 2 + 1, barY + 1, (bw - 2) * hpRate, 5, hpRate > 0.3 ? '#2ed573' : '#ff4757');
     // Facing arrow.
     var ax = x + Math.cos(p.angle) * 46;
     var ay = y + Math.sin(p.angle) * 46;
@@ -4458,7 +6400,7 @@
     var halfH = sp ? sp.h * scale / 2 : e.r;
     drawShadow(x, y + halfH - 4, Math.max(14, e.r));
     drawSprite(name, x, y + lift, scale, flip, flash, 1);
-    if (game.time < e.slowUntil) {
+    if (game.time < e.slowUntil || game.time < (e.frozenUntil || 0)) {
       ctx.save();
       ctx.fillStyle = 'rgba(158,224,255,0.4)';
       ctx.beginPath(); ctx.arc(x, y + lift, e.r + 6, 0, Math.PI * 2); ctx.fill();
@@ -4770,7 +6712,9 @@
 
   function startGame() {
     game = newGameState();
+    selectedTrump = null;
     game.state = 'playing';
+    document.getElementById('trumpOverlay').classList.remove('show');
     titleOverlay.classList.remove('show');
     resultOverlay.classList.remove('show');
     pauseOverlay.classList.remove('show');
@@ -4791,7 +6735,15 @@
     renderInventory();
     updateHud();
     nextQuestion();
-    showBanner('5分育ててボスを倒そう！', 1.8);
+    showBanner((game.speed ? '⏩ 倍速！ ' : '') + (game.trump ? 'トランプ「' + trumpById(game.trump).name + '」！ ' : '') + (game.endless ? 'エンドレス！ 倒れるまで生き残ろう' : '5分育ててボスを倒そう！'), 1.8);
+    if (currentChar().boxStart) {
+      // なんでも屋の弟子: pick any starting weapon before the run begins.
+      game.state = 'levelup';
+      game.choiceSource = 'start';
+      document.getElementById('chestCloseButton').style.display = 'none';
+      openFreeChoice('choicebox');
+      levelOverlay.classList.add('show');
+    }
     if (soundOn) beep(660, 0.12, 'square', 0.03);
   }
   function goTitle() {
@@ -4819,7 +6771,17 @@
     game.state = 'paused';
     quitArmed = false;
     document.getElementById('pauseTitleButton').textContent = '中断して終わる';
+    var pt = game.trump ? trumpById(game.trump) : null;
+    document.getElementById('pauseTrump').textContent = pt ? 'トランプ：' + pt.suit + pt.rank + ' ' + pt.name + '（' + pt.desc + '）' : '';
+    updatePauseLimitAutoButton();
     pauseOverlay.classList.add('show');
+  }
+  function updatePauseLimitAutoButton() {
+    var btn = document.getElementById('pauseLimitAutoButton');
+    if (!btn) return;
+    var show = !!(game && (game.limitAuto || allMaxed()));
+    btn.style.display = show ? '' : 'none';
+    btn.textContent = '限界突破ランダム選択 ' + (game && game.limitAuto ? 'ON' : 'OFF');
   }
   function resumeGame() {
     if (game.state !== 'paused') return;
@@ -4844,24 +6806,48 @@
     { id: 'lv6', tier: 'gold', name: 'レベル6クリア', desc: '計算レベル6でクリアする', metric: 'levelClear6', target: 1, unlock: true },
     { id: 'hard', tier: 'silver', name: 'むずかしい制覇', desc: '敵の強さ「むずかしい」でクリアする', metric: 'hardClear', target: 1 },
     { id: 'oni', tier: 'gold', name: 'おに退治', desc: '敵の強さ「おに」でクリアする', metric: 'oniClear', target: 1, unlock: true },
+    { id: 'snow', tier: 'silver', name: '雪原クリア', desc: 'ステージ「雪原」でクリアする', metric: 'snowClear', target: 1, unlock: true },
+    { id: 'volcano', tier: 'silver', name: '火山クリア', desc: 'ステージ「火山」でクリアする', metric: 'volcanoClear', target: 1, unlock: true },
+    { id: 'grassScore', tier: 'silver', name: '草原のスコア40000', desc: '草原をスコア40000以上でクリアする', metric: 'grassScore', target: 40000 },
+    { id: 'snowScore', tier: 'silver', name: '雪原のスコア40000', desc: '雪原をスコア40000以上でクリアする', metric: 'snowScore', target: 40000 },
+    { id: 'volcanoScore', tier: 'gold', name: '火山のスコア40000', desc: '火山をスコア40000以上でクリアする', metric: 'volcanoScore', target: 40000 },
+    { id: 'grassFast', tier: 'silver', name: '草原の速攻', desc: '草原でボスを残り45秒以上で倒す', metric: 'grassFast', target: 1 },
+    { id: 'snowFast', tier: 'silver', name: '雪原の速攻', desc: '雪原でボスを残り45秒以上で倒す', metric: 'snowFast', target: 1 },
+    { id: 'volcanoFast', tier: 'gold', name: '火山の速攻', desc: '火山でボスを残り45秒以上で倒す', metric: 'volcanoFast', target: 1 },
+    { id: 'hp50', tier: 'bronze', name: '元気にクリア', desc: 'HPが半分以上残った状態でクリアする', metric: 'hp50Clear', target: 1 },
+    { id: 'hp80', tier: 'gold', name: '無傷に近いクリア', desc: 'HPが8割以上残った状態でクリアする', metric: 'hp80Clear', target: 1, unlock: true },
+    { id: 'hp20', tier: 'silver', name: 'ギリギリクリア', desc: 'HPが2割以下でクリアする', metric: 'hp20Clear', target: 1 },
+    { id: 'hp10', tier: 'gold', name: '瀕死のクリア', desc: 'HPが1割以下でクリアする', metric: 'hp10Clear', target: 1, unlock: true },
     { id: 'fastboss', tier: 'silver', name: '速攻討伐', desc: 'ボスを残り60秒以上で倒す', metric: 'fastBossClear', target: 1 },
     { id: 'nomiss', tier: 'silver', name: 'ノーミス', desc: '間違えずにクリアする', metric: 'noMissClear', target: 1 },
     { id: 'combo10', tier: 'bronze', name: 'れんぞく正解10', desc: '10問連続で正解する', metric: 'bestCombo', target: 10 },
-    { id: 'combo25', tier: 'silver', name: 'れんぞく正解25', desc: '25問連続で正解する', metric: 'bestCombo', target: 25 },
+    { id: 'combo25', tier: 'silver', name: 'れんぞく正解25', desc: '25問連続で正解する', metric: 'bestCombo', target: 25, unlock: true },
     { id: 'combo50', tier: 'gold', name: 'れんぞく正解50', desc: '50問連続で正解する', metric: 'bestCombo', target: 50, unlock: true },
     { id: 'correct100', tier: 'bronze', name: '正解100問', desc: '合計100問正解する', metric: 'totalCorrect', target: 100 },
     { id: 'correct500', tier: 'silver', name: '正解500問', desc: '合計500問正解する', metric: 'totalCorrect', target: 500 },
-    { id: 'correct2000', tier: 'gold', name: '正解2000問', desc: '合計2000問正解する', metric: 'totalCorrect', target: 2000 },
+    { id: 'correct2000', tier: 'gold', name: '正解2000問', desc: '合計2000問正解する', metric: 'totalCorrect', target: 2000, unlock: true },
     { id: 'score10000', tier: 'bronze', name: 'スコア10000', desc: '1プレイで10000点を取る', metric: 'bestScore', target: 10000 },
     { id: 'score30000', tier: 'silver', name: 'スコア30000', desc: '1プレイで30000点を取る', metric: 'bestScore', target: 30000 },
-    { id: 'score60000', tier: 'gold', name: 'スコア60000', desc: '1プレイで60000点を取る', metric: 'bestScore', target: 60000 },
+    { id: 'score60000', tier: 'gold', name: 'スコア60000', desc: '1プレイで60000点を取る', metric: 'bestScore', target: 60000, unlock: true },
     { id: 'kills1000', tier: 'bronze', name: '敵1000体', desc: '合計1000体の敵を倒す', metric: 'totalKills', target: 1000 },
-    { id: 'kills10000', tier: 'silver', name: '敵10000体', desc: '合計10000体の敵を倒す', metric: 'totalKills', target: 10000 },
+    { id: 'kills10000', tier: 'silver', name: '敵10000体', desc: '合計10000体の敵を倒す', metric: 'totalKills', target: 10000, unlock: true },
     { id: 'level20', tier: 'silver', name: 'レベル20到達', desc: '1プレイでレベル20になる', metric: 'bestLevel', target: 20 },
     { id: 'evo1', tier: 'bronze', name: 'はじめての進化', desc: '武器を進化させる', metric: 'evolutions', target: 1 },
-    { id: 'evo10', tier: 'gold', name: '進化コレクター', desc: '合計10回進化させる', metric: 'evolutions', target: 10 },
+    { id: 'evo10', tier: 'gold', name: '進化コレクター', desc: '合計10回進化させる', metric: 'evolutions', target: 10, unlock: true },
     { id: 'coins5000', tier: 'silver', name: 'お金持ち', desc: 'コインを合計5000枚ためる', metric: 'coinsEarned', target: 5000 },
-    { id: 'plays10', tier: 'bronze', name: '常連さん', desc: '10回プレイする', metric: 'plays', target: 10 }
+    { id: 'plays10', tier: 'bronze', name: '常連さん', desc: '10回プレイする', metric: 'plays', target: 10, unlock: true },
+    { id: 'secretPots', tier: 'silver', name: 'ツボ割り名人', desc: 'ツボを合計100個割る', metric: 'potsBroken', target: 100, unlock: true, hidden: true },
+    { id: 'secretTrump', tier: 'bronze', name: 'トランプ使い', desc: 'トランプを使ってクリアする', metric: 'trumpClear', target: 1, hidden: true },
+    { id: 'secretEndless', tier: 'gold', name: 'エンドレス10分', desc: 'エンドレスで10分生き残る', metric: 'endlessBestSec', target: 600, hidden: true },
+    { id: 'secretHp1', tier: 'gold', name: 'HP1の奇跡', desc: 'HPが1の状態でクリアする', metric: 'hp1Clear', target: 1, unlock: true, hidden: true },
+    { id: 'trumpEvo2', tier: 'gold', name: '進化の二重奏', desc: '1回のプレイで武器を2つ進化させる', metric: 'bestEvolutionsRun', target: 2 },
+    { id: 'trumpCombo100', tier: 'gold', name: 'コンボ100', desc: '100問連続で正解する', metric: 'bestCombo', target: 100 },
+    { id: 'trumpFullHp', tier: 'gold', name: '完全無傷', desc: 'HPが満タンの状態でクリアする', metric: 'fullHpClear', target: 1 },
+    { id: 'trumpChest5', tier: 'gold', name: '大当たり3回', desc: '宝箱で強化5個を合計3回引く', metric: 'chest5Count', target: 3 },
+    { id: 'trumpOni', tier: 'gold', name: 'トランプでおに退治', desc: 'トランプを使って、敵の強さ「おに」でクリアする', metric: 'trumpOniClear', target: 1 },
+    { id: 'trumpSolo', tier: 'gold', name: '一本槍', desc: '武器を増やさず、最初の武器だけでクリアする', metric: 'soloWeaponClear', target: 1 },
+    { id: 'trumpCurse', tier: 'gold', name: '挑発の極み', desc: '挑発の旗を最大まで上げた状態でクリアする', metric: 'curseMaxClear', target: 1 },
+    { id: 'trumpNoMiss6', tier: 'gold', name: '完璧な計算士', desc: '計算レベル6を間違えずにクリアする', metric: 'noMissLv6Clear', target: 1 }
   ];
   function trophyMetric(metric) {
     var st = save.stats || {};
@@ -4895,13 +6881,23 @@
     var tierName = { bronze: '銅', silver: '銀', gold: '金' };
     TROPHIES.forEach(function (t) {
       var has = !!save.trophies[t.id];
+      var secret = t.hidden && !has;
       var card = document.createElement('div');
-      card.className = 'trophyCard ' + t.tier + (has ? '' : ' locked');
+      card.className = 'trophyCard ' + (secret ? 'locked' : t.tier + (has ? '' : ' locked'));
       var prog = Math.min(trophyMetric(t.metric), t.target);
       card.innerHTML = '<div class="tName"></div><div class="tDesc"></div><div class="tProg"></div>';
-      card.querySelector('.tName').textContent = (has ? '🏆 ' : '🔒 ') + t.name + '（' + tierName[t.tier] + '）';
-      card.querySelector('.tDesc').textContent = t.desc + (t.unlock ? '。取ると新しいキャラが使えるようになる' : '');
-      card.querySelector('.tProg').textContent = has ? '達成！' : prog.toLocaleString('ja-JP') + ' / ' + t.target.toLocaleString('ja-JP');
+      if (secret) {
+        card.querySelector('.tName').textContent = '❓ ？？？';
+        card.querySelector('.tDesc').textContent = '秘密のトロフィー。条件は秘密だよ';
+        card.querySelector('.tProg').textContent = '？？？';
+      } else {
+        card.querySelector('.tName').textContent = (has ? '🏆 ' : '🔒 ') + t.name + '（' + tierName[t.tier] + '）';
+        var trumpNote = '';
+        TRUMPS.forEach(function (tp) { if (tp.unlock === t.id) trumpNote = '。取るとトランプ「' + tp.name + '」が使えるようになる'; });
+        if (t.id === 'plays10') trumpNote = '。取ると「トランプ」が使えるようになる';
+        card.querySelector('.tDesc').textContent = t.desc + (t.unlock ? '。取ると新しいキャラが使えるようになる' : '') + trumpNote;
+        card.querySelector('.tProg').textContent = has ? '達成！' : prog.toLocaleString('ja-JP') + ' / ' + t.target.toLocaleString('ja-JP');
+      }
       grid.appendChild(card);
     });
   }
@@ -4917,26 +6913,41 @@
 
   // ---- Characters ----
   var CHARACTERS = [
-    { id: 'ice', name: '氷の魔法使い', weapon: 'wand', sprite: 'player', recolor: {}, desc: '魔法の杖。バランス型', cond: '最初から使える' },
-    { id: 'healer', name: '回復のヒーラー', weapon: 'book', sprite: 'mage', recolor: {}, unlock: 'lv1', desc: '回転する本。HPが少しずつ回復する', cond: 'レベル1クリアで開放', regen: 0.5 },
-    { id: 'knight', name: '盾の騎士', weapon: 'barrier', sprite: 'skeleton', recolor: {}, unlock: 'lv2', desc: 'ひかりの結界。HPが多いけど足が少し遅い', cond: 'レベル2クリアで開放', hpAdd: 40, speedMul: 0.92 },
-    { id: 'archer', name: '雷の射手', weapon: 'thunder', sprite: 'player', recolor: { c: '#ffd43b', C: '#fff3a1', u: '#e8590c' }, unlock: 'lv3', desc: '雷の指輪。攻撃の範囲が少し広い', cond: 'レベル3クリアで開放', areaMul: 1.15 },
-    { id: 'dancer', name: '月の踊り子', weapon: 'boomerang', sprite: 'mage', recolor: { l: '#8a2be2', L: '#bf80ff', m: '#5f3dc4' }, unlock: 'lv4', desc: 'ひかりのブーメラン。足が少し速い', cond: 'レベル4クリアで開放', speedMul: 1.1 },
-    { id: 'witch', name: '炎の魔女', weapon: 'flame', sprite: 'player', recolor: { c: '#e63946', C: '#ff922b', u: '#911926' }, unlock: 'lv5', desc: 'ほのおの扇。攻撃が強いけどHPが少ない', cond: 'レベル5クリアで開放', dmgMul: 1.15, hpAdd: -20 },
-    { id: 'scholar', name: '星読み学者', weapon: 'rune', sprite: 'mage', recolor: { l: '#38b6ff', L: '#9ee0ff', m: '#1767b8' }, unlock: 'lv6', desc: '追尾ルーン。正解のゲージが多いけどHPが少ない', cond: 'レベル6クリアで開放', gaugeMul: 1.15, hpAdd: -20 },
-    { id: 'ninja', name: 'そろばん忍者', weapon: 'dagger', sprite: 'player', recolor: { c: '#343a40', C: '#868e96', u: '#212529' }, unlock: 'combo50', desc: 'かげの短剣。コンボが伸びるほどゲージが増える', cond: 'れんぞく正解50で開放', comboGauge: true },
-    { id: 'oni', name: 'おにの武者', weapon: 'axe', sprite: 'skeleton', recolor: { g: '#e63946', s: '#911926', y: '#ffd43b' }, unlock: 'oni', desc: 'おおきな斧。HPと攻撃が高いけど足が遅い', cond: 'おに退治で開放', hpAdd: 30, dmgMul: 1.1, speedMul: 0.9 },
-    { id: 'dragon', name: 'ドラゴン使い', weapon: 'meteor', sprite: 'player', recolor: { c: '#8a2be2', C: '#ffd43b', u: '#5f3dc4' }, unlock: 'clear30', desc: 'メテオ。攻撃が一番強いけどHPが一番少ない', cond: '伝説の計算士で開放', dmgMul: 1.25, hpAdd: -30 }
+    { id: 'ice', name: '氷の魔法使い', weapon: 'wand', sprite: 'player', recolor: {}, price: 0, desc: '魔法の杖。バランス型', cond: '最初から使える' },
+    { id: 'healer', name: '回復のヒーラー', weapon: 'book', sprite: 'mage', recolor: {}, unlock: 'lv1', price: 300, desc: '回転する本。HPが少しずつ回復する', cond: 'レベル1クリアで開放', regen: 0.5 },
+    { id: 'knight', name: '盾の騎士', weapon: 'barrier', sprite: 'skeleton', recolor: {}, unlock: 'lv2', price: 400, desc: 'ひかりの結界。HPが多いけど足が少し遅い', cond: 'レベル2クリアで開放', hpAdd: 40, speedMul: 0.92 },
+    { id: 'archer', name: '雷の射手', weapon: 'thunder', sprite: 'player', recolor: { c: '#ffd43b', C: '#fff3a1', u: '#e8590c' }, unlock: 'lv3', price: 500, desc: '雷の指輪。攻撃の範囲が少し広い', cond: 'レベル3クリアで開放', areaMul: 1.15 },
+    { id: 'dancer', name: '月の踊り子', weapon: 'boomerang', sprite: 'mage', recolor: { l: '#8a2be2', L: '#bf80ff', m: '#5f3dc4' }, unlock: 'lv4', price: 600, desc: 'ひかりのブーメラン。足が少し速い', cond: 'レベル4クリアで開放', speedMul: 1.1 },
+    { id: 'witch', name: '炎の魔女', weapon: 'flame', sprite: 'player', recolor: { c: '#e63946', C: '#ff922b', u: '#911926' }, unlock: 'lv5', price: 700, desc: 'ほのおの扇。攻撃が強いけどHPが少ない', cond: 'レベル5クリアで開放', dmgMul: 1.15, hpAdd: -20 },
+    { id: 'scholar', name: '星読み学者', weapon: 'rune', sprite: 'mage', recolor: { l: '#38b6ff', L: '#9ee0ff', m: '#1767b8' }, unlock: 'lv6', price: 800, desc: '追尾ルーン。正解のゲージが多いけどHPが少ない', cond: 'レベル6クリアで開放', gaugeMul: 1.15, hpAdd: -20 },
+    { id: 'ninja', name: 'そろばん忍者', weapon: 'dagger', sprite: 'player', recolor: { c: '#343a40', C: '#868e96', u: '#212529' }, unlock: 'combo50', price: 800, desc: 'かげの短剣。コンボが伸びるほどゲージが増える', cond: 'れんぞく正解50で開放', comboGauge: true },
+    { id: 'oni', name: 'おにの武者', weapon: 'axe', sprite: 'skeleton', recolor: { g: '#e63946', s: '#911926', y: '#ffd43b' }, unlock: 'oni', price: 1000, desc: 'おおきな斧。HPと攻撃が高いけど足が遅い', cond: 'おに退治で開放', hpAdd: 30, dmgMul: 1.1, speedMul: 0.9 },
+    { id: 'dragon', name: 'ドラゴン使い', weapon: 'meteor', sprite: 'player', recolor: { c: '#8a2be2', C: '#ffd43b', u: '#5f3dc4' }, unlock: 'clear30', price: 2200, desc: 'メテオ。攻撃が一番強いけどHPが一番少ない', cond: '伝説の計算士で開放', dmgMul: 1.25, hpAdd: -30 },
+    { id: 'snowqueen', name: '雪の女王', weapon: 'ice', sprite: 'mage', recolor: { l: '#e7f5ff', L: '#ffffff', m: '#74c0fc' }, unlock: 'snow', price: 800, desc: '氷の結晶。攻撃の範囲が少し広い', cond: '雪原クリアで開放', areaMul: 1.15 },
+    { id: 'lavaknight', name: '溶岩の騎士', weapon: 'circle', sprite: 'skeleton', recolor: { g: '#e8590c', s: '#7a2d00', y: '#ffd43b' }, unlock: 'volcano', price: 1000, desc: '魔法陣。HPが多く攻撃も少し強いけど足が少し遅い', cond: '火山クリアで開放', hpAdd: 30, dmgMul: 1.1, speedMul: 0.94 },
+    { id: 'guardian', name: '命の守り手', weapon: 'barrier', sprite: 'mage', recolor: { l: '#2f9e44', L: '#8ce99a', m: '#1b5e20' }, unlock: 'hp80', price: 1000, desc: 'ひかりの結界。HPが少しずつ回復し、HPも多い', cond: '無傷に近いクリアで開放', regen: 0.8, hpAdd: 20 },
+    { id: 'berserk', name: '瀕死の剣士', weapon: 'dagger', sprite: 'skeleton', recolor: { g: '#343a40', s: '#e63946', y: '#ffffff' }, unlock: 'hp10', price: 1100, desc: 'かげの短剣。攻撃が強いけどHPが少ない', cond: '瀕死のクリアで開放', dmgMul: 1.2, hpAdd: -30, speedMul: 1.05 },
+    { id: 'glasscannon', name: 'ガラスの大砲', weapon: 'meteor', sprite: 'player', recolor: { c: '#a5d8ff', C: '#ffffff', u: '#1971c2' }, unlock: 'score60000', price: 1100, desc: 'メテオ。攻撃がとても強いけどHPがとても少なく足も遅い', cond: 'スコア60000で開放', dmgMul: 1.6, hpAdd: -60, speedMul: 0.9 },
+    { id: 'ironwall', name: '鉄壁の巨人', weapon: 'barrier', sprite: 'skeleton', recolor: { g: '#868e96', s: '#343a40', y: '#ffd43b' }, unlock: 'kills10000', price: 900, desc: 'ひかりの結界。HPがとても多く打たれ強いけど足がとても遅く攻撃も弱い', cond: '敵10000体で開放', hpAdd: 120, armorMul: 0.8, speedMul: 0.75, dmgMul: 0.8 },
+    { id: 'windrunner', name: '疾風の旅人', weapon: 'boomerang', sprite: 'player', recolor: { c: '#20c997', C: '#96f2d7', u: '#087f5b' }, unlock: 'combo25', price: 800, desc: 'ひかりのブーメラン。足がとても速くゲージも多いけどHPが少ない', cond: 'れんぞく正解25で開放', speedMul: 1.3, gaugeMul: 1.2, hpAdd: -40 },
+    { id: 'magnetprof', name: '磁石博士', weapon: 'rune', sprite: 'mage', recolor: { l: '#e8590c', L: '#ffa94d', m: '#1971c2' }, unlock: 'correct2000', price: 900, desc: '追尾ルーン。宝石が遠くから寄ってきて経験値も多いけど攻撃が弱い', cond: '正解2000問で開放', magnetMul: 2, xpMul: 1.3, dmgMul: 0.75 },
+    { id: 'oneshot', name: '一発屋の砲手', weapon: 'axe', sprite: 'player', recolor: { c: '#f08c00', C: '#ffe066', u: '#7a2d00' }, unlock: 'evo10', price: 1100, desc: 'おおきな斧。攻撃の範囲がとても広く強いけど、ゲージがたまりにくい', cond: '進化コレクターで開放', areaMul: 1.4, dmgMul: 1.3, costMul: 1.5 },
+    { id: 'boxmaster', name: 'なんでも屋の弟子', weapon: 'wand', sprite: 'player', recolor: {}, unlock: 'secretPots', hidden: true, boxStart: true, price: 2200, desc: '冒険の前に、好きな武器を1つ選んで始められる', cond: '秘密のトロフィーで開放' },
+    { id: 'starheir', name: '星屑の継承者', weapon: 'starwand', sprite: 'player', recolor: {}, unlock: 'secretHp1', hidden: true, price: 2600, desc: '星屑の杖。最初から進化武器を持っているけど、HPが少なく足も遅い', cond: '秘密のトロフィーで開放', hpAdd: -50, speedMul: 0.85 },
+    { id: 'phoenix', name: '不死鳥の子', weapon: 'flame', sprite: 'mage', recolor: { l: '#e63946', L: '#ffb703', m: '#911926' }, unlock: 'plays10', price: 700, desc: 'ほのおの扇。1回復活できるけどHPと攻撃が少し低い', cond: '常連さんで開放', reviveAdd: 1, hpAdd: -20, dmgMul: 0.9 }
   ];
   function charById(id) {
     for (var i = 0; i < CHARACTERS.length; i++) if (CHARACTERS[i].id === id) return CHARACTERS[i];
     return CHARACTERS[0];
   }
   function charUnlocked(ch) { return !ch.unlock || !!save.trophies[ch.unlock]; }
+  function charOwned(ch) { return ch.id === 'ice' || !!(save.ownedChars && save.ownedChars[ch.id]) || save.selectedChar === ch.id; }
+  var pendingCharBuy = null;
+  var charBuyMsg = '';
   function currentChar() {
     if (typeof CHARACTERS === 'undefined' || !CHARACTERS) return { id: 'ice', weapon: 'wand', hpAdd: 0 };
     var ch = charById(save.selectedChar);
-    return charUnlocked(ch) ? ch : CHARACTERS[0];
+    return (charUnlocked(ch) && charOwned(ch)) ? ch : CHARACTERS[0];
   }
   function renderChars() {
     checkTrophies();
@@ -4944,19 +6955,53 @@
     grid.innerHTML = '';
     CHARACTERS.forEach(function (ch) {
       var unlocked = charUnlocked(ch);
+      var owned = charOwned(ch);
       var card = document.createElement('button');
       card.type = 'button';
-      card.className = 'charCard' + (unlocked ? '' : ' locked') + (currentChar().id === ch.id ? ' selected' : '');
+      card.className = 'charCard' + (unlocked ? '' : ' locked') + (unlocked && !owned ? ' unowned' : '') + (currentChar().id === ch.id ? ' selected' : '');
       var sp = SPRITES['char_' + ch.id];
-      card.innerHTML = (sp ? '<img alt="" draggable="false">' : '') + '<div class="cName"></div><div class="cDesc"></div><div class="cCond"></div>';
+      card.innerHTML = (sp ? '<img alt="" draggable="false">' : '') + '<div class="cName"></div><div class="cWeapon"></div><div class="cDesc"></div><div class="cCond"></div>';
       if (sp) card.querySelector('img').src = sp.canvas.toDataURL();
-      card.querySelector('.cName').textContent = (unlocked ? '' : '🔒 ') + ch.name;
-      card.querySelector('.cDesc').textContent = ch.desc;
-      card.querySelector('.cCond').textContent = unlocked ? (currentChar().id === ch.id ? '使用中' : 'タップで使う') : ch.cond;
+      if (ch.hidden && !unlocked) {
+        var img = card.querySelector('img');
+        if (img) img.style.filter = 'brightness(0) opacity(.55)';
+        card.querySelector('.cWeapon').textContent = '最初の武器：？？？';
+        card.querySelector('.cName').textContent = '？？？';
+        card.querySelector('.cDesc').textContent = '秘密のキャラ';
+        card.querySelector('.cCond').textContent = '？？？';
+      } else {
+        card.querySelector('.cWeapon').innerHTML = iconImg(ch.boxStart ? 'choicebox' : WEAPONS[ch.weapon].icon) + '<span></span>';
+        card.querySelector('.cWeapon span').textContent = '最初の武器：' + (ch.boxStart ? 'えらべる箱' : WEAPONS[ch.weapon].name);
+        card.querySelector('.cName').textContent = (unlocked ? '' : '🔒 ') + ch.name;
+        card.querySelector('.cDesc').textContent = ch.desc;
+        if (!unlocked) card.querySelector('.cCond').textContent = ch.cond;
+        else if (!owned) {
+          card.querySelector('.cCond').textContent = pendingCharBuy === ch.id
+            ? (charBuyMsg || (ch.price.toLocaleString('ja-JP') + 'コインで買う？（持っているコイン ' + save.coins.toLocaleString('ja-JP') + '枚）もう一度タップで買う'))
+            : ('🪙 ' + ch.price.toLocaleString('ja-JP') + 'コインで買う');
+        }
+        else card.querySelector('.cCond').textContent = currentChar().id === ch.id ? '使用中' : 'タップで使う';
+      }
       if (unlocked) card.addEventListener('pointerdown', function (ev) {
         ev.preventDefault();
+        if (!owned) {
+          if (pendingCharBuy !== ch.id) {
+            pendingCharBuy = ch.id; charBuyMsg = '';
+            renderChars();
+            return;
+          }
+          if (save.coins < ch.price) {
+            charBuyMsg = 'コインが足りないよ（' + ch.price.toLocaleString('ja-JP') + 'コイン必要、持っているのは ' + save.coins.toLocaleString('ja-JP') + '枚）';
+            renderChars();
+            return;
+          }
+          save.coins -= ch.price;
+          if (!save.ownedChars) save.ownedChars = { ice: 1 };
+          save.ownedChars[ch.id] = 1;
+          pendingCharBuy = null; charBuyMsg = '';
+        }
         save.selectedChar = ch.id;
-        persistSave();
+        persistSave(); cloudSave();
         renderChars();
         if (typeof openSetup === 'function' && document.getElementById('setupOverlay').classList.contains('show')) openSetup();
         updateBestText();
@@ -4976,6 +7021,7 @@
   function finishGame(cleared, reason) {
     if (game.state === 'result') return;
     game.state = 'result';
+    if (game.endless) cleared = false;
     game.cleared = cleared;
     game.finishReason = reason || (cleared ? 'clear' : 'down');
     var score = currentScore();
@@ -4986,44 +7032,113 @@
     // more enemies simply means more kills to earn from. A clear lands around
     // 200-400 coins on ふつう; an early wipe still pays a little.
     var coinBase = game.kills * 0.3 + game.correct * 1.0 + game.level * 2
-      + (cleared ? 100 : (game.bossSpawned ? 30 : 0));
-    var coins = Math.max(1, Math.round(coinBase * difficulty().score));
-    game.coinsEarned = coins;
+      + (cleared ? 100 : (game.bossSpawned ? 30 : 0))
+      + (game.endless ? Math.max(0, Math.floor((game.time - GROW_TIME) / 60)) * 20 : 0);
+    var coins = Math.max(1, Math.round(coinBase * coinRateMul() * piggyMul()));
+    game.coinsEarned = coins + (game.chestCoins || 0) + (game.limitCoins || 0) + (game.skipCoins || 0);
     save.coins += coins;
     save.plays++;
     if (cleared) save.clears++;
-    if (score > (save.best[bestKey()] || 0)) save.best[bestKey()] = score;
+    if (score > ownBest(!!game.endless, !!game.trump)) save.best[bestKey(!!game.endless, !!game.trump)] = score;
     var st = save.stats;
     st.totalCorrect += game.correct;
     st.totalKills += game.kills;
     st.evolutions += game.evolutions || 0;
+    st.bestEvolutionsRun = Math.max(st.bestEvolutionsRun || 0, game.evolutions || 0);
     st.coinsEarned += coins;
     st.bestCombo = Math.max(st.bestCombo, game.maxCombo);
     st.bestLevel = Math.max(st.bestLevel, game.level);
+    st.potsBroken = (st.potsBroken || 0) + (game.potsBroken || 0);
+    if (game.endless) st.endlessBestSec = Math.max(st.endlessBestSec || 0, Math.floor(game.time));
     if (cleared) {
       st.levelClears[selectedGrade] = (st.levelClears[selectedGrade] || 0) + 1;
       if (difficulty().id === 'hard' || difficulty().id === 'oni') st.hardClear = 1;
       if (difficulty().id === 'oni') st.oniClear = 1;
+      if (stage().id === 'snow') st.snowClear = 1;
+      if (stage().id === 'volcano') st.volcanoClear = 1;
+      var hpRatio = game.player.maxHp > 0 ? game.player.hp / game.player.maxHp : 0;
+      if (hpRatio >= 0.8) st.hp80Clear = 1;
+      if (hpRatio >= 0.5) st.hp50Clear = 1;
+      if (hpRatio <= 0.2) st.hp20Clear = 1;
+      if (hpRatio <= 0.1) st.hp10Clear = 1;
+      if (stage().id === 'grass') st.grassScore = Math.max(st.grassScore || 0, score);
+      if (stage().id === 'snow') st.snowScore = Math.max(st.snowScore || 0, score);
+      if (stage().id === 'volcano') st.volcanoScore = Math.max(st.volcanoScore || 0, score);
+      if (game.bossTimeLeftAtEnd != null && game.bossTimeLeftAtEnd >= 45) {
+        if (stage().id === 'grass') st.grassFast = 1;
+        if (stage().id === 'snow') st.snowFast = 1;
+        if (stage().id === 'volcano') st.volcanoFast = 1;
+      }
       if (game.attempts > 0 && game.correct === game.attempts) st.noMissClear = 1;
       if (game.bossTimeLeftAtEnd != null && game.bossTimeLeftAtEnd >= 60) st.fastBossClear = 1;
+      if (game.trump) st.trumpClear = 1;
+      if (game.player.hp <= 1) st.hp1Clear = 1;
+      if (game.player.hp >= game.player.maxHp) st.fullHpClear = 1;
+      if (Object.keys(game.weapons).length <= 1) st.soloWeaponClear = 1;
+      if ((game.curseLv || 0) >= 5 || itemLv('flag') >= 5) st.curseMaxClear = 1;
+      if (selectedGrade === 6 && game.attempts > 0 && game.correct === game.attempts) st.noMissLv6Clear = 1;
+      if (game.trump && difficulty().id === 'oni') st.trumpOniClear = 1;
     }
-    sendLog({ type: 'play', grade: selectedGrade, difficulty: difficulty().name,
+    var freshTrophies = checkTrophies();
+    // Analysis payload appended to the play record (after the usual
+    // fields, so high-score parsing of the head is unaffected):
+    // [カテゴリ:id=出題/正解/平均秒,...][武器:名前Lv,..][道具:名前Lv,..]
+    // [進化:名前,..][使用:箱n,屋n,スキップn,削除n,引直n][終了:...]
+    var analysis = (function () {
+      var cats = Object.keys(CATEGORY_NAMES).filter(function (cat) {
+        return game.stats[cat] && game.stats[cat].asked > 0;
+      }).map(function (cat) {
+        var cs = game.stats[cat];
+        return cat + '=' + cs.asked + '/' + cs.correct + '/' + (cs.timeSum / cs.asked).toFixed(1);
+      });
+      var weapons = Object.keys(game.weapons).map(function (id) {
+        return WEAPONS[id].name + 'Lv' + game.weapons[id].lv;
+      });
+      var items = Object.keys(game.items).map(function (id) {
+        return ITEMS[id].name + 'Lv' + game.items[id];
+      });
+      var evolved = Object.keys(game.weapons).filter(function (id) {
+        return WEAPONS[id].evolved;
+      }).map(function (id) { return WEAPONS[id].name; });
+      var end;
+      if (game.endless) end = 'エンドレス生存' + Math.round(game.time) + '秒';
+      else if (cleared) end = 'クリア' + Math.round(game.time) + '秒,ボス残り' +
+        (game.bossTimeLeftAtEnd != null ? Math.ceil(game.bossTimeLeftAtEnd) : '-') + '秒';
+      else if (game.bossSpawned && game.boss) end = '失敗' + Math.round(game.time) +
+        '秒,ボス残りHP' + Math.max(0, Math.ceil(game.boss.hp / game.boss.maxHp * 100)) + '%';
+      else if (game.bossSpawned) end = '失敗' + Math.round(game.time) + '秒,ボス到達';
+      else end = '失敗' + Math.round(game.time) + '秒,ボス未到達';
+      return '[カテゴリ:' + cats.join(',') + '][武器:' + weapons.join(',') +
+        '][道具:' + items.join(',') + '][進化:' + evolved.join(',') +
+        '][使用:箱' + (game.usedBox || 0) + ',屋' + (game.usedNandemoya || 0) +
+        ',スキップ' + (game.usedSkip || 0) + ',削除' + (game.usedBanish || 0) +
+        ',引直' + (game.usedReroll || 0) + '][終了:' + end + ']';
+    })();
+    sendLog({ type: 'play', analysis: analysis, grade: selectedGrade, difficulty: difficulty().name, stage: stage().name,
       char: currentChar().name, cleared: cleared, score: score,
       correct: game.correct, attempts: game.attempts,
       accuracy: game.attempts ? Math.round(game.correct / game.attempts * 100) : null,
       maxCombo: game.maxCombo, kills: game.kills, level: game.level,
-      seconds: Math.round(game.time), coins: coins });
-    var freshTrophies = checkTrophies();
+      seconds: Math.round(game.time), endless: !!game.endless, speed: !!game.speed, trump: game.trump ? trumpById(game.trump).name : null,
+      coins: coins + (game.chestCoins || 0) + (game.limitCoins || 0) + (game.skipCoins || 0) });
     persistSave();
-    document.getElementById('resultTrophies').textContent = freshTrophies.length
+    document.getElementById('resultTrophies').textContent = (freshTrophies.length
       ? '🏆 トロフィーを取ったよ：' + freshTrophies.map(function (t) { return t.name; }).join('、')
-      : '';
+      : '')
+      + (freshTrophies.some(function (t) { return t.id === 'plays10'; })
+        ? '　🃏 トランプが使えるようになった！次の冒険から、準備画面の隅のボタンで選べるよ'
+        : '');
     document.getElementById('resultCoins').textContent =
       'コイン +' + coins.toLocaleString('ja-JP') + '枚'
+      + (game.chestCoins > 0 ? '（宝箱 +' + game.chestCoins.toLocaleString('ja-JP') + '枚）' : '')
+      + (game.limitCoins > 0 ? '（限界突破 +' + game.limitCoins.toLocaleString('ja-JP') + '枚）' : '')
+      + (game.skipCoins > 0 ? '（スキップ +' + game.skipCoins.toLocaleString('ja-JP') + '枚）' : '')
       + '　所持コイン ' + save.coins.toLocaleString('ja-JP') + '枚';
-    setResultHeading(cleared ? 'クリア！' : (game.finishReason === 'timeout' ? '時間切れ…' : 'ゲームオーバー'));
+    setResultHeading(game.endless ? 'エンドレス終了！' : (cleared ? 'クリア！' : (game.finishReason === 'timeout' ? '時間切れ…' : 'ゲームオーバー')));
     var bossInfo = document.getElementById('resultBossInfo');
-    if (cleared && game.bossTimeLeftAtEnd != null) {
+    if (game.endless) {
+      bossInfo.textContent = 'エンドレスで ' + formatTime(game.time) + ' 生き残った！';
+    } else if (cleared && game.bossTimeLeftAtEnd != null) {
       bossInfo.textContent = 'ボスを残り' + formatTime(Math.ceil(game.bossTimeLeftAtEnd)) + 'で倒した！';
     } else if (game.bossSpawned && game.boss) {
       var bossPct = Math.max(0, Math.ceil(game.boss.hp / game.boss.maxHp * 100));
@@ -5037,7 +7152,10 @@
     document.getElementById('resultCombo').textContent = game.maxCombo;
     document.getElementById('resultKills').textContent = game.kills;
     var title = 'けいさん見習い';
-    if (cleared && game.maxCombo >= 25) title = '伝説のけいさん勇者';
+    if (game.endless && game.time >= 900) title = '伝説のエンドレス勇者';
+    else if (game.endless && game.time >= 600) title = 'エンドレスの達人';
+    else if (game.endless && game.time >= 360) title = 'ねばり強いサバイバー';
+    else if (cleared && game.maxCombo >= 25) title = '伝説のけいさん勇者';
     else if (cleared) title = 'ボスを倒したけいさん勇者';
     else if (game.bossSpawned) title = 'あと少しのサバイバー';
     else if (game.correct >= 70) title = '高速けいさん魔法使い';
@@ -5063,9 +7181,43 @@
       diagnosis.textContent = '計算に答えると、苦手な種類がここに出るよ。';
     }
     resultOverlay.classList.add('show');
+    maybeAskHighscore(score);
     if (cleared) soundLevel(); else soundWrong();
   }
 
+  document.getElementById('highscoreYesButton').addEventListener('pointerdown', function (ev) {
+    ev.preventDefault();
+    if (!pendingHighscore || pendingHighscore.sent) return;
+    var name = document.getElementById('highscoreName').value.replace(/[\/\r\n]/g, '').trim().slice(0, 12);
+    if (!name) name = currentUser ? currentUser.name : 'ゲスト';
+    pendingHighscore.name = name;
+    document.getElementById('highscoreConfirmText').textContent =
+      '「' + name + '」という名前はインターネット上に公開されるよ。あとから取り消せないよ。本当にいい？';
+    document.getElementById('highscoreInputPart').style.display = 'none';
+    document.getElementById('highscoreConfirmPart').style.display = '';
+  });
+  document.getElementById('highscoreConfirmButton').addEventListener('pointerdown', function (ev) {
+    ev.preventDefault();
+    if (!pendingHighscore || pendingHighscore.sent) return;
+    pendingHighscore.sent = true;
+    var name = pendingHighscore.name || (currentUser ? currentUser.name : 'ゲスト');
+    sendLog({ type: 'highscore', deviceName: name,
+      other: 'HS:レベル' + pendingHighscore.grade + '/' + pendingHighscore.difficulty + '/'
+        + pendingHighscore.stage + '/スコア' + pendingHighscore.score + '/' + name });
+    document.getElementById('highscoreBox').style.display = 'none';
+    pendingHighscore = null;
+  });
+  document.getElementById('highscoreCancelButton').addEventListener('pointerdown', function (ev) {
+    ev.preventDefault();
+    if (!pendingHighscore || pendingHighscore.sent) return;
+    document.getElementById('highscoreConfirmPart').style.display = 'none';
+    document.getElementById('highscoreInputPart').style.display = '';
+  });
+  document.getElementById('highscoreNoButton').addEventListener('pointerdown', function (ev) {
+    ev.preventDefault();
+    document.getElementById('highscoreBox').style.display = 'none';
+    pendingHighscore = null;
+  });
   function canvasPoint(ev) {
     var rect = canvas.getBoundingClientRect();
     return { x: ev.clientX - rect.left, y: ev.clientY - rect.top };
@@ -5092,7 +7244,7 @@
   document.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
   document.addEventListener('gesturestart', function (ev) { ev.preventDefault(); });
   document.addEventListener('touchmove', function (ev) {
-    if (ev.target && ev.target.closest && ev.target.closest('#shopGrid, #trophyGrid, #charGrid, #historyList, #evoList')) return;
+    if (ev.target && ev.target.closest && ev.target.closest('#shopGrid, #trophyGrid, #charGrid, #historyList, #evoList, #trumpGrid, #cardRow.freeMode')) return;
     ev.preventDefault();
   }, { passive: false });
 
@@ -5121,12 +7273,32 @@
     var sp = SPRITES['char_' + ch.id];
     if (sp) document.getElementById('setupCharImg').src = sp.canvas.toDataURL();
     document.getElementById('setupOverlay').classList.add('show');
+    updateRanking();
   }
   document.getElementById('startButton').addEventListener('pointerdown', function (ev) { ev.preventDefault(); openSetup(); });
   document.getElementById('setupStartButton').addEventListener('pointerdown', function (ev) {
     ev.preventDefault();
     document.getElementById('setupOverlay').classList.remove('show');
+    if (selectedTrumpOn && trumpFeatureUnlocked()) {
+      renderTrumps();
+      document.getElementById('trumpOverlay').classList.add('show');
+    } else {
+      selectedTrump = null;
+      startGame();
+    }
+  });
+  document.getElementById('trumpSkipButton').addEventListener('pointerdown', function (ev) {
+    ev.preventDefault();
+    if (choiceTapBlocked(ev)) return;
+    selectedTrump = null;
+    document.getElementById('trumpOverlay').classList.remove('show');
     startGame();
+  });
+  document.getElementById('trumpBackButton').addEventListener('pointerdown', function (ev) {
+    ev.preventDefault();
+    if (choiceTapBlocked(ev)) return;
+    document.getElementById('trumpOverlay').classList.remove('show');
+    openSetup();
   });
   document.getElementById('setupBackButton').addEventListener('pointerdown', function (ev) {
     ev.preventDefault();
@@ -5177,8 +7349,13 @@
       Object.keys(data.trophies).forEach(function (key) { if (data.trophies[key]) out.trophies[key] = 1; });
     }
     if (typeof data.selectedChar === 'string') out.selectedChar = data.selectedChar;
+    if (data.ownedChars && typeof data.ownedChars === 'object') {
+      Object.keys(data.ownedChars).forEach(function (key) { if (data.ownedChars[key]) out.ownedChars[key] = 1; });
+    }
+    out.ownedChars.ice = 1;
+    if (out.selectedChar) out.ownedChars[out.selectedChar] = 1;
     if (data.stats && typeof data.stats === 'object') {
-      ['totalCorrect','totalKills','evolutions','coinsEarned','bestCombo','bestLevel','hardClear','oniClear','noMissClear','fastBossClear'].forEach(function (key) {
+      ['totalCorrect','totalKills','evolutions','coinsEarned','bestCombo','bestLevel','hardClear','oniClear','noMissClear','fastBossClear','snowClear','volcanoClear','grassScore','snowScore','volcanoScore','grassFast','snowFast','volcanoFast','hp80Clear','hp50Clear','hp20Clear','hp10Clear','potsBroken','trumpClear','endlessBestSec','hp1Clear','bestEvolutionsRun','chest5Count','fullHpClear','soloWeaponClear','curseMaxClear','noMissLv6Clear','trumpOniClear'].forEach(function (key) {
         out.stats[key] = Math.max(0, Math.floor(Number(data.stats[key]) || 0));
       });
       if (data.stats.levelClears && typeof data.stats.levelClears === 'object') {
@@ -5208,7 +7385,97 @@
       return sanitizeSave(data);
     } catch (e) { return null; }
   }
+  function userKey(name, pass) {
+    var text = name + '\u0001' + pass;
+    if (window.crypto && crypto.subtle && crypto.subtle.digest) {
+      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (buf) {
+        return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+          return ('0' + b.toString(16)).slice(-2);
+        }).join('').slice(0, 32);
+      });
+    }
+    var h = 5381;
+    for (var i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) >>> 0;
+    return Promise.resolve('h' + h.toString(36));
+  }
+  function fetchSheetRows() {
+    if (!SHEET_ID) return Promise.reject(new Error('no-sheet'));
+    var url = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID +
+      '/gviz/tq?tqx=out:json&rand=' + Math.floor(Math.random() * 1e9);
+    return fetch(url).then(function (res) { return res.text(); }).then(function (text) {
+      var start = text.indexOf('{');
+      var data = JSON.parse(text.slice(start, text.lastIndexOf('}') + 1));
+      return (data.table.rows || []).map(function (r) {
+        return (r.c || []).map(function (c) { return c && c.v != null ? String(c.v) : ''; });
+      });
+    });
+  }
+  function latestSaveCode(rows, key) {
+    var prefix = 'SAVE:' + key + ':';
+    var found = null;
+    rows.forEach(function (row) {
+      row.forEach(function (cell) {
+        if (cell.indexOf(prefix) === 0) found = cell.slice(prefix.length);
+      });
+    });
+    return found;
+  }
+  function loginMsg(text) { document.getElementById('loginMsg').textContent = text; }
+  function closeLogin(label) {
+    document.getElementById('loginOverlay').classList.remove('show');
+    document.getElementById('loginUserLabel').textContent = label || '';
+    document.getElementById('titleCoins').textContent = 'コイン ' + save.coins.toLocaleString('ja-JP') + '枚';
+  }
+  function readLoginInputs() {
+    var name = document.getElementById('loginName').value.trim();
+    var pass = document.getElementById('loginPass').value.trim();
+    if (!name || !pass) { loginMsg('なまえと あいことばを入れてね'); return null; }
+    return { name: name, pass: pass };
+  }
+  document.getElementById('guestButton').addEventListener('pointerdown', function (ev) {
+    ev.preventDefault(); currentUser = null; closeLogin('ゲストであそんでいるよ（記録は残らないよ）');
+  });
+  document.getElementById('registerButton').addEventListener('pointerdown', function (ev) {
+    ev.preventDefault();
+    var input = readLoginInputs(); if (!input) return;
+    loginMsg('登録しているよ…');
+    userKey(input.name, input.pass).then(function (key) {
+      return fetchSheetRows().then(function (rows) {
+        if (latestSaveCode(rows, key)) {
+          loginMsg('その なまえ＋あいことば はもうあるよ。ログインしてね');
+          return;
+        }
+        currentUser = { name: input.name, pass: input.pass, key: key };
+        return encryptSave(input.name, input.pass).then(function (enc) {
+          sendLog({ type: 'save', other: 'SAVE:' + key + ':' + enc });
+          closeLogin(input.name + ' さん、登録したよ');
+        });
+      });
+    }).catch(function () { loginMsg('登録できなかった。先生に聞いてね'); });
+  });
+  document.getElementById('loginButton').addEventListener('pointerdown', function (ev) {
+    ev.preventDefault();
+    var input = readLoginInputs(); if (!input) return;
+    loginMsg('読み込んでいるよ…');
+    userKey(input.name, input.pass).then(function (key) {
+      return fetchSheetRows().then(function (rows) {
+        var code = latestSaveCode(rows, key);
+        if (!code) { loginMsg('見つからなかった。なまえと あいことばを確かめてね'); return; }
+        return decryptSave(input.name, input.pass, code).then(function (data) {
+          if (!data) { loginMsg('データが読めなかった。先生に聞いてね'); return; }
+          save = data;
+          currentUser = { name: input.name, pass: input.pass, key: key };
+          persistSave(); renderShop();
+          closeLogin(input.name + ' さん、おかえり！');
+        }).catch(function () { loginMsg('データが読めなかった。先生に聞いてね'); });
+      });
+    }).catch(function () { loginMsg('読み込めなかった。先生に聞いてね'); });
+  });
   var pendingImport = null;
+  document.getElementById('loginTransferButton').addEventListener('pointerdown', function (ev) {
+    ev.preventDefault();
+    document.getElementById('transferOverlay').classList.add('show');
+  });
   document.getElementById('transferButton').addEventListener('pointerdown', function (ev) {
     ev.preventDefault();
     document.getElementById('transferOverlay').classList.add('show');
@@ -5247,19 +7514,74 @@
     }
     save = pendingImport;
     pendingImport = null;
-    persistSave();
+    persistSave(); cloudSave();
     renderShop();
     msg.textContent = '引き継ぎが終わったよ。コイン ' + save.coins.toLocaleString('ja-JP') + '枚';
+    if (document.getElementById('loginOverlay').classList.contains('show')) {
+      document.getElementById('transferOverlay').classList.remove('show');
+      closeLogin('引き継ぎコードで続けるよ');
+    }
     beep(880, 0.1, 'square', 0.03); beep(1318, 0.14, 'square', 0.026, 0.08);
+  });
+  document.getElementById('chestCloseButton').addEventListener('pointerdown', function (ev) {
+    ev.preventDefault();
+    if (choiceTapBlocked(ev)) return;
+    closeChest();
+  });
+  document.querySelector('#levelOverlay .panel').addEventListener('pointerdown', function (ev) {
+    if (game && game.chestOpen && !chestFxDone && !choiceTapBlocked(ev) && game.chestFxSkip) {
+      ev.preventDefault();
+      game.chestFxSkip();
+    }
   });
   document.getElementById('rerollButton').addEventListener('pointerdown', function (ev) {
     ev.preventDefault();
-    if (game.state !== 'levelup' || game.rerollCharges <= 0) return;
+    if (choiceTapBlocked(ev)) return;
+    if (game.state !== 'levelup' || game.choiceSource !== 'level' || game.rerollCharges <= 0 || game.banishMode) return;
     game.rerollCharges--;
+    game.usedReroll++;
     beep(740, 0.08, 'square', 0.025);
     openLevelUp(game.choiceSource);
   });
-  document.getElementById('retryButton').addEventListener('pointerdown', function (ev) { ev.preventDefault(); startGame(); });
+  document.getElementById('skipButton').addEventListener('pointerdown', function (ev) {
+    ev.preventDefault();
+    if (choiceTapBlocked(ev)) return;
+    if (game.state !== 'levelup' || game.choiceSource !== 'level' || game.skipCharges <= 0 || game.banishMode) return;
+    game.skipCharges--;
+    game.usedSkip++;
+    // Skip bonus: a few coins instead of an upgrade.
+    var gained = Math.max(1, Math.round(25 * coinRateMul() * piggyMul()));
+    save.coins += gained;
+    if (save.stats) save.stats.coinsEarned = (save.stats.coinsEarned || 0) + gained;
+    game.skipCoins += gained;
+    persistSave(); cloudSave();
+    quizFeedback.textContent = 'スキップ！コイン +' + gained + '枚';
+    showToast('⏩ スキップ！コイン +' + gained + '枚');
+    beep(880, 0.08, 'square', 0.025);
+    beep(1174, 0.12, 'square', 0.022, 0.07);
+    game.pendingLevels = Math.max(0, game.pendingLevels - 1);
+    levelOverlay.classList.remove('show');
+    advanceChoiceQueue();
+  });
+  document.getElementById('banishButton').addEventListener('pointerdown', function (ev) {
+    ev.preventDefault();
+    if (choiceTapBlocked(ev)) return;
+    if (game.state !== 'levelup' || game.choiceSource !== 'level') return;
+    if (!game.banishMode && (game.banishCharges <= 0 || !game.currentChoices.some(banishable))) return;
+    game.banishMode = !game.banishMode;
+    game.banishArmedId = null;
+    beep(game.banishMode ? 520 : 740, 0.08, 'square', 0.025);
+    renderChoiceCards();
+  });
+  document.getElementById('limitAutoButton').addEventListener('pointerdown', function (ev) {
+    ev.preventDefault();
+    if (choiceTapBlocked(ev)) return;
+    if (game.state !== 'levelup' || game.choiceSource !== 'level') return;
+    game.limitAuto = true;
+    beep(880, 0.08, 'square', 0.025);
+    autoLimitPicks();
+  });
+  document.getElementById('retryButton').addEventListener('pointerdown', function (ev) { ev.preventDefault(); selectedTrump = game.trump || null; startGame(); });
   document.getElementById('resultTitleButton').addEventListener('pointerdown', function (ev) { ev.preventDefault(); goTitle(); });
   var quitArmed = false;
   document.getElementById('pauseTitleButton').addEventListener('pointerdown', function (ev) {
@@ -5308,6 +7630,12 @@
     document.getElementById('evoOverlay').classList.remove('show');
   });
   document.getElementById('resumeButton').addEventListener('pointerdown', function (ev) { ev.preventDefault(); resumeGame(); });
+  document.getElementById('pauseLimitAutoButton').addEventListener('pointerdown', function (ev) {
+    ev.preventDefault();
+    game.limitAuto = !game.limitAuto;
+    updatePauseLimitAutoButton();
+    showToast('限界突破ランダム選択 ' + (game.limitAuto ? 'ON' : 'OFF'));
+  });
   document.getElementById('pauseButton').addEventListener('pointerdown', function (ev) {
     ev.preventDefault();
     if (game.state === 'playing') pauseGame();
@@ -5322,12 +7650,20 @@
   function loop(now) {
     var dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
     lastTime = now;
-    if (game.state === 'playing') updateGame(dt);
+    if (game.state === 'playing') {
+      if (game.speed) {
+        // 1.5x: two 0.75dt steps keep physics steps near normal size.
+        // UI timing (banner, mis-tap guard) stays on real time.
+        updateGame(dt * 0.75);
+        if (game.state === 'playing') updateGame(dt * 0.75);
+      } else updateGame(dt);
+    }
     else if (game.state === 'levelup') {
       // Vacuum-magnet gems keep flying in while the upgrade cards are up,
       // so a big collection finishes instead of hanging mid-air; the extra
       // levels queue up behind the current choice.
       updateGems(dt);
+      updateDrops(dt);
       updateParticles(dt);
       if (performance.now() > bannerUntil) banner.classList.remove('show');
     } else {
