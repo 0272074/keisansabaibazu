@@ -501,6 +501,10 @@
   @media (max-width: 700px) { .setupToggle { font-size: 11px; padding: 5px 7px; top: 8px; } #endlessToggle { left: 8px; } #trumpToggle { right: 8px; } #speedToggle { left: 8px; bottom: 8px; top: auto; } }
   #loginOverlay { z-index: 60; }
   #bugOverlay { z-index: 71; }
+  #phoneOverlay { z-index: 72; }
+  #phoneQrLink { display: inline-block; line-height: 0; border-radius: 14px; }
+  #phoneQrImg { width: min(340px, 72vw, 52dvh); height: auto; image-rendering: pixelated; border-radius: 14px; background: #fff; }
+  #phoneOverlay .phoneOpenLink { display: inline-flex; align-items: center; justify-content: center; color: #fff; text-decoration: none; }
   #bugText { width: min(520px, 90%); min-height: 110px; font: inherit; font-size: 17px; padding: 10px; border-radius: 10px; border: 2px solid rgba(255,255,255,.4); background: rgba(255,255,255,.12); color: #fff; resize: vertical; }
   .loginInput { width: min(320px, 80vw); font: inherit; font-size: 20px; font-weight: 900; text-align: center; color: #17213f; background: #fff; border: 3px solid #263f7f; border-radius: 10px; padding: 9px; margin: 4px auto; display: block; }
   #loginMsg { min-height: 24px; color: #ffe45e; font-weight: 900; margin-top: 8px; }
@@ -1191,6 +1195,7 @@
       <button id="historyButton" type="button">更新履歴</button>
       <button id="bugButton" type="button">バグ報告</button>
       <button id="transferButton" type="button">データ引き継ぎ</button>
+      <button id="phoneButton" type="button">📱 スマホ版</button>
     </div>
     <div class="titleButtons">
       <button id="startButton" class="primaryButton" type="button">ぼうけん開始</button>
@@ -1358,6 +1363,18 @@
     <div id="historyList"></div>
     <div class="buttonRow">
       <button id="historyCloseButton" class="primaryButton" type="button">閉じる</button>
+    </div>
+  </div>
+</section>
+
+<section id="phoneOverlay" class="overlay" aria-label="スマホ版">
+  <div class="panel window" style="width:min(520px,100%)">
+    <h2>スマホ版</h2>
+    <p class="panelLead">スマホで読み取ってね。同じなまえとあいことばで続きが遊べるよ</p>
+    <a id="phoneQrLink" href="https://0272074.github.io/keisansabaibazu/" target="_blank" rel="noopener" aria-label="スマホ版を開く"><img id="phoneQrImg" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAXIAAAFyAQAAAADAX2ykAAACTklEQVR42u2aPYrkMBSEv7cSTCjfoI+ivtmeaW9gHcUHGLDDBpnaQJK7e2CDgU00PAXGliuq4v2U9Ex8Z5VffG853vGOd7zjHe/4f+Gtr9jf7kcEjojdj/Hv7nzOi8+SpB3IqlAWMLs9DAiSJDmfU+OPEaHFPgScRt4+pLVFd3Q+fwZeK6A1SZRbpWdl52dWfPzybVmnkbdYyX8McTifP0HfJOAAQWihS1lCtfwH5HzOji9mZraA3Y+I/d4i5B2As7XPzufE8fuMUJUloLJggofpPXqdz9nwNPOTVa+d0J0SqQJJapGcJWl1PmfEayVIa6qQ9bC+d8TWTj8ba+dzzvzcFM3bh946aTDSGcURqvM5c/xeCbkfTRJEWUDaImZPJ+x8zlh/tRLUSu+aKpIq5H3s9RLt9XdefHpYfxwjSZelV133R/P3z/vVNbe9So/kHaQ9ePzOnZ9Tz8DNKb0YojQytes7cf+c9zOqWKgqyycqtxqfdphyq+OYw/mcUd9RhD+NvCPLW0QcC5DOSN7M9Z26/pJqvxqUanNK5L0bp2f29vw8rb5D5C5o7ZMcuY1udJPk+s6qL+Eywe+af+nDnM8p++drDaVfXREkefzOjH/OT46Tjjrm647o/MyPf5mf3OLbTcPotJzPqfHX/GS/WjitqVrMrH06n9P7X4By6/e/FAsCzihAllfnc368tMXr1BkoS5DdD79fmByf1LrmNvXcLnzT68yO8zm3/x0y5nGc9TqT5f5o7vr7Mj85HnqNWufT8Y53vOMd7/j/if8LdpOsERWr1YsAAAAASUVORK5CYII=" alt="スマホ版のQRコード" draggable="false"></a>
+    <div class="buttonRow">
+      <a class="secondaryButton phoneOpenLink" href="https://0272074.github.io/keisansabaibazu/" target="_blank" rel="noopener">スマホ版を開く</a>
+      <button id="phoneCloseButton" class="primaryButton" type="button">閉じる</button>
     </div>
   </div>
 </section>
@@ -1556,7 +1573,7 @@
     { id: 'curse',  name: '挑発の旗',   icon: 'flag',       max: 5, base: 300, desc: '敵の湧きとHPが段階ごとに+10%。敵が増えて強くなる分、倒せば経験値もコインも増える。買った段階の範囲で有効段階を下げられる' }
   ];
   var SAVE_KEY = 'keisan-survivors-save-v1';
-  var VERSION = '1.23.5';
+  var VERSION = '1.24.0';
   var LOG_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSfkM2QAu7lGp0jmrO1sSVtiEhAS8w3RLZM7Z24A8jcpw1_W7A/formResponse';
   var SHEET_ID = '10W6KMFLIqbFZuEvnd5yDXq8ruZfG9QyUQKzrs0HdY0Q'; /* 記録用スプレッドシートのID（読み戻し用） */
   var currentUser = null;
@@ -1712,6 +1729,7 @@
   sendLog({ type: 'access', screenW: window.innerWidth, screenH: window.innerHeight });
   document.getElementById('versionLabel').textContent = 'バージョン ' + VERSION;
   var UPDATE_HISTORY = [
+    { version: '1.24.0', date: '2026-12-24', notes: ['タイトル画面の隅に「スマホ版」ボタンを付けた。押すとQRコードが出て、スマホで読み取ると同じなまえとあいことばで続きが遊べる'] },
     { version: '1.23.5', date: '2026-12-24', notes: ['戦場をもっと引きで広く見えるようにした', 'タイトル画面で画面全体が上下に揺れてしまう不具合を直した'] },
     { version: '1.23.4', date: '2026-12-24', notes: ['スマホの縦持ちで、戦場を画面の約2/3まで大きくした。レベルアップの選択肢もスクロールなしで全部見えるようになった'] },
     { version: '1.23.3', date: '2026-12-24', notes: ['スマホの縦持ちで、準備画面の「ぼうけん開始」ボタンが画面の外に出てしまう不具合を直した'] },
@@ -1813,6 +1831,14 @@
   document.getElementById('historyCloseButton').addEventListener('pointerdown', function (ev) {
     ev.preventDefault();
     document.getElementById('historyOverlay').classList.remove('show');
+  });
+  document.getElementById('phoneButton').addEventListener('pointerdown', function (ev) {
+    ev.preventDefault();
+    document.getElementById('phoneOverlay').classList.add('show');
+  });
+  document.getElementById('phoneCloseButton').addEventListener('pointerdown', function (ev) {
+    ev.preventDefault();
+    document.getElementById('phoneOverlay').classList.remove('show');
   });
   function permLv(id) { return save.perm[id] || 0; }
   function totalPermBought() {
