@@ -2,13 +2,13 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet" />
 <title>けいさんサバイバーズ</title>
 <style>
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   html, body { height: 100%; }
   body {
     margin: 0;
@@ -1577,7 +1577,7 @@
     { id: 'curse',  name: '挑発の旗',   icon: 'flag',       max: 5, base: 300, desc: '敵の湧きとHPが段階ごとに+10%。敵が増えて強くなる分、倒せば経験値もコインも増える。買った段階の範囲で有効段階を下げられる' }
   ];
   var SAVE_KEY = 'keisan-survivors-save-v1';
-  var VERSION = '1.24.1';
+  var VERSION = '1.24.4';
   var LOG_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSfkM2QAu7lGp0jmrO1sSVtiEhAS8w3RLZM7Z24A8jcpw1_W7A/formResponse';
   var SHEET_ID = '10W6KMFLIqbFZuEvnd5yDXq8ruZfG9QyUQKzrs0HdY0Q'; /* 記録用スプレッドシートのID（読み戻し用） */
   var currentUser = null;
@@ -1730,9 +1730,21 @@
       sendLog({ type: 'save', other: 'SAVE:' + user.key + ':' + enc });
     }).catch(function () {});
   }
-  sendLog({ type: 'access', screenW: window.innerWidth, screenH: window.innerHeight });
+  // Cloud saves are batched: shopping / character purchases only mark the
+  // save dirty, and one row is sent when the screen closes. Play-finish,
+  // registration and transfer-code import still send immediately.
+  var cloudSavePending = false;
+  function markCloudSavePending() { cloudSavePending = true; }
+  function flushCloudSave() {
+    if (!cloudSavePending) return;
+    cloudSavePending = false;
+    cloudSave();
+  }
   document.getElementById('versionLabel').textContent = 'バージョン ' + VERSION;
   var UPDATE_HISTORY = [
+    { version: '1.24.4', date: '2026-12-24', notes: ['スマホで画面を2回続けてタップしたときに、画面が拡大して戻らなくなってしまう不具合を直した'] },
+    { version: '1.24.3', date: '2026-12-24', notes: ['先生用の記録の送信を減らした。開くたびのアクセス記録をやめ、買い物の保存は画面を閉じたときにまとめて送るようになった'] },
+    { version: '1.24.2', date: '2026-12-24', notes: ['スマホ版で開いているときは「スマホ版」ボタンを出さないようにした'] },
     { version: '1.24.1', date: '2026-12-24', notes: ['タイトル画面の「スマホ版」ボタンを金色で目立つようにした'] },
     { version: '1.24.0', date: '2026-12-24', notes: ['タイトル画面の隅に「スマホ版」ボタンを付けた。押すとQRコードが出て、スマホで読み取ると同じなまえとあいことばで続きが遊べる'] },
     { version: '1.23.5', date: '2026-12-24', notes: ['戦場をもっと引きで広く見えるようにした', 'タイトル画面で画面全体が上下に揺れてしまう不具合を直した'] },
@@ -1837,6 +1849,10 @@
     ev.preventDefault();
     document.getElementById('historyOverlay').classList.remove('show');
   });
+  // スマホ版（GitHub Pages）で開いているときは「スマホ版」ボタンは不要なので隠す
+  if (location.hostname === '0272074.github.io') {
+    document.getElementById('phoneButton').style.display = 'none';
+  }
   document.getElementById('phoneButton').addEventListener('pointerdown', function (ev) {
     ev.preventDefault();
     document.getElementById('phoneOverlay').classList.add('show');
@@ -3003,7 +3019,7 @@
           btn.addEventListener('pointerdown', function (ev) {
             ev.preventDefault();
             save.curseActive = clamp(save.curseActive + Number(btn.dataset.curseDelta), 0, permLv('curse'));
-            persistSave(); cloudSave();
+            persistSave(); markCloudSavePending();
             renderShop();
             updateBestText();
             beep(880, 0.07, 'square', 0.025);
@@ -3040,7 +3056,7 @@
     save.spent += cost;
     save.perm[def.id] = permLv(def.id) + 1;
     if (def.id === 'curse') save.curseActive = save.perm.curse;
-    persistSave(); cloudSave();
+    persistSave(); markCloudSavePending();
     renderShop();
     beep(1046, 0.1, 'square', 0.03);
     beep(1568, 0.14, 'square', 0.026, 0.08);
@@ -3053,7 +3069,7 @@
     save.perm = {};
     save.curseActive = 0;
     save.spent = 0;
-    persistSave(); cloudSave();
+    persistSave(); markCloudSavePending();
     renderShop();
     return back;
   }
@@ -3063,6 +3079,7 @@
     shopOverlay.classList.add('show');
   }
   function closeShop() {
+    flushCloudSave();
     shopOverlay.classList.remove('show');
     document.getElementById('refundConfirm').classList.remove('show');
     updateBestText();
@@ -4168,7 +4185,7 @@
         save.coins += gained;
         if (save.stats) save.stats.coinsEarned = (save.stats.coinsEarned || 0) + gained;
         game.limitCoins += gained;
-        persistSave(); cloudSave();
+        persistSave();
         lvText = 'コイン +' + gained + '枚';
       }
       if (!quiet) quizFeedback.textContent = LIMIT_DEFS[choice.id].name + '！';
@@ -4252,7 +4269,7 @@
     save.coins += coins;
     if (save.stats) save.stats.coinsEarned = (save.stats.coinsEarned || 0) + coins;
     game.chestCoins += coins;
-    persistSave(); cloudSave();
+    persistSave();
     var rewards = [];
     for (var i = 0; i < count; i++) {
       var evos = evolutionChoices();
@@ -7189,6 +7206,7 @@
       }
       if (unlocked) card.addEventListener('pointerdown', function (ev) {
         ev.preventDefault();
+        var boughtChar = false;
         if (!owned) {
           if (pendingCharBuy !== ch.id) {
             pendingCharBuy = ch.id; charBuyMsg = '';
@@ -7203,10 +7221,12 @@
           save.coins -= ch.price;
           if (!save.ownedChars) save.ownedChars = { ice: 1 };
           save.ownedChars[ch.id] = 1;
+          boughtChar = true;
           pendingCharBuy = null; charBuyMsg = '';
         }
         save.selectedChar = ch.id;
-        persistSave(); cloudSave();
+        persistSave();
+        if (boughtChar) markCloudSavePending();
         renderChars();
         if (typeof openSetup === 'function' && document.getElementById('setupOverlay').classList.contains('show')) openSetup();
         updateBestText();
@@ -7220,6 +7240,7 @@
   });
   document.getElementById('charCloseButton').addEventListener('pointerdown', function (ev) {
     ev.preventDefault();
+    flushCloudSave();
     document.getElementById('charOverlay').classList.remove('show');
   });
 
@@ -7448,6 +7469,8 @@
   canvas.addEventListener('pointercancel', endMovePointer);
   document.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
   document.addEventListener('gesturestart', function (ev) { ev.preventDefault(); });
+  document.addEventListener('gesturechange', function (ev) { ev.preventDefault(); });
+  document.addEventListener('dblclick', function (ev) { ev.preventDefault(); });
   document.addEventListener('touchmove', function (ev) {
     if (ev.target && ev.target.closest && ev.target.closest('#shopGrid, #trophyGrid, #charGrid, #historyList, #evoList, #trumpGrid, #cardRow.freeMode, .overlay .panel')) return;
     ev.preventDefault();
@@ -7759,7 +7782,7 @@
     save.coins += gained;
     if (save.stats) save.stats.coinsEarned = (save.stats.coinsEarned || 0) + gained;
     game.skipCoins += gained;
-    persistSave(); cloudSave();
+    persistSave();
     quizFeedback.textContent = 'スキップ！コイン +' + gained + '枚';
     showToast('⏩ スキップ！コイン +' + gained + '枚');
     beep(880, 0.08, 'square', 0.025);
