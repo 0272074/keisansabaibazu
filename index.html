@@ -1509,12 +1509,16 @@
     rune: { name: '追尾ルーン', icon: 'rune', cost: 30, desc: '光の文字が敵から敵へ跳ね回って攻撃する' },
     circle: { name: '魔法陣', icon: 'circle', cost: 45, desc: '周りの地面に魔法陣を3つ出し、乗った敵にダメージを与え続ける' },
     ice: { name: '氷の結晶', icon: 'ice', cost: 25, desc: '周囲へ氷の破片を放ち、当たった敵の動きを遅くする' },
+    whip: { name: 'ひかりのムチ', icon: 'whip', cost: 25, desc: '左右へ横一文字に光のムチを振る。レベルが上がると上下にも振る' },
+    needle: { name: 'ときどめの針', icon: 'needle', cost: 35, desc: 'ランダムな敵に針を飛ばして、しばらく止める。ボスにも短く効く' },
+    laurel: { name: 'まもりの葉', icon: 'laurel', cost: 55, desc: '敵の攻撃を1回防ぐ葉の盾がたまる。レベルが上がるとためられる数が増える' },
     starwand: { name: '星屑の杖', icon: 'starwand', cost: 15, desc: '進化：星屑の弾が敵を追いかけて貫通する', evolved: true },
     dragonbreath: { name: '竜の息吹', icon: 'dragonbreath', cost: 20, desc: '進化：竜の炎を大きく扇状に吹き出す', evolved: true },
     guardian: { name: '図書館の守護者', icon: 'guardian', cost: 30, desc: '進化：大きな本が長く速く回って敵を弾く', evolved: true },
     stormring: { name: '嵐の指輪', icon: 'stormring', cost: 40, desc: '進化：たくさんの敵に雷を落とす', evolved: true },
     twinmoon: { name: '双月のブーメラン', icon: 'twinmoon', cost: 30, desc: '進化：月のブーメランが何枚も飛んで戻る', evolved: true },
-    sacred: { name: '聖なる結界', icon: 'sacred', cost: 45, desc: '進化：大きな結界で敵を押し返し、少しずつ回復する', evolved: true }
+    sacred: { name: '聖なる結界', icon: 'sacred', cost: 45, desc: '進化：大きな結界で敵を押し返し、少しずつ回復する', evolved: true },
+    lifewhip: { name: 'いのちのムチ', icon: 'lifewhip', cost: 25, desc: '進化：太く強いムチを左右へ振り、当たった敵の数に応じて少し回復する', evolved: true }
   };
   var EVOLUTIONS = {
     wand: { to: 'starwand', item: 'abacus' },
@@ -1522,7 +1526,8 @@
     book: { to: 'guardian', item: 'notebook' },
     thunder: { to: 'stormring', item: 'twins' },
     boomerang: { to: 'twinmoon', item: 'shoes' },
-    barrier: { to: 'sacred', item: 'backpack' }
+    barrier: { to: 'sacred', item: 'backpack' },
+    whip: { to: 'lifewhip', item: 'coat' }
   };
   var EVOLVED_BASE = {};
   Object.keys(EVOLUTIONS).forEach(function (base) { EVOLVED_BASE[EVOLUTIONS[base].to] = base; });
@@ -1589,14 +1594,14 @@
     { id: 'curse',  name: '挑発の旗',   icon: 'flag',       max: 5, base: 300, desc: '敵の湧きとHPが段階ごとに+10%。敵が増えて強くなる分、倒せば経験値もコインも増える。買った段階の範囲で有効段階を下げられる' }
   ];
   var SAVE_KEY = 'keisan-survivors-save-v1';
-  var VERSION = '1.24.6';
+  var VERSION = '1.26.0';
   var LOG_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSfkM2QAu7lGp0jmrO1sSVtiEhAS8w3RLZM7Z24A8jcpw1_W7A/formResponse';
   var SHEET_ID = '10W6KMFLIqbFZuEvnd5yDXq8ruZfG9QyUQKzrs0HdY0Q'; /* 記録用スプレッドシートのID（読み戻し用） */
   var currentUser = null;
   var LOG_ENTRIES = { type: 'entry.1945522972', device: 'entry.1740976096',
     version: 'entry.851725806', result: 'entry.335779525', other: 'entry.114917048' };
   function defaultSave() {
-    return { coins: 0, perm: {}, curseActive: 0, spent: 0, best: {}, clears: 0, plays: 0, trophies: {}, selectedChar: 'ice', ownedChars: { ice: 1 }, stats: { totalCorrect: 0, totalKills: 0, evolutions: 0, coinsEarned: 0, bestCombo: 0, bestLevel: 0, levelClears: {}, hardClear: 0, oniClear: 0, noMissClear: 0, fastBossClear: 0, snowClear: 0, volcanoClear: 0, grassScore: 0, snowScore: 0, volcanoScore: 0, grassFast: 0, snowFast: 0, volcanoFast: 0, hp80Clear: 0, hp50Clear: 0, hp20Clear: 0, hp10Clear: 0, potsBroken: 0, trumpClear: 0, endlessBestSec: 0, hp1Clear: 0, bestEvolutionsRun: 0, chest5Count: 0, fullHpClear: 0, soloWeaponClear: 0, curseMaxClear: 0, noMissLv6Clear: 0, trumpOniClear: 0 } };
+    return { coins: 0, perm: {}, curseActive: 0, spent: 0, best: {}, clears: 0, plays: 0, trophies: {}, selectedChar: 'ice', ownedChars: { ice: 1 }, stats: { totalCorrect: 0, totalKills: 0, evolutions: 0, coinsEarned: 0, bestCombo: 0, bestLevel: 0, levelClears: {}, hardClear: 0, oniClear: 0, noMissClear: 0, fastBossClear: 0, snowClear: 0, volcanoClear: 0, grassScore: 0, snowScore: 0, volcanoScore: 0, grassFast: 0, snowFast: 0, volcanoFast: 0, hp80Clear: 0, hp50Clear: 0, hp20Clear: 0, hp10Clear: 0, potsBroken: 0, trumpClear: 0, endlessBestSec: 0, hp1Clear: 0, bestEvolutionsRun: 0, chest5Count: 0, fullHpClear: 0, soloWeaponClear: 0, curseMaxClear: 0, noMissLv6Clear: 0, trumpOniClear: 0, comboSnowqueenSnow: 0, comboLavaknightVolcano: 0, comboIceVolcano: 0, comboOniVolcano: 0, comboStarheirStarwand: 0, comboWitchDragon: 0, comboArcherStorm: 0, comboDancerTwinmoon: 0, comboVolcanoDragon: 0, comboSnowSacred: 0, comboGrassStarwand: 0, comboVolcanoGuardian: 0 } };
   }
   var save = defaultSave();
   function loadSave() {
@@ -1632,7 +1637,7 @@
       save.ownedChars.ice = 1;
       if (save.selectedChar) save.ownedChars[save.selectedChar] = 1;
       if (data.stats && typeof data.stats === 'object') {
-        ['totalCorrect','totalKills','evolutions','coinsEarned','bestCombo','bestLevel','hardClear','oniClear','noMissClear','fastBossClear','snowClear','volcanoClear','grassScore','snowScore','volcanoScore','grassFast','snowFast','volcanoFast','hp80Clear','hp50Clear','hp20Clear','hp10Clear','potsBroken','trumpClear','endlessBestSec','hp1Clear','bestEvolutionsRun','chest5Count','fullHpClear','soloWeaponClear','curseMaxClear','noMissLv6Clear','trumpOniClear'].forEach(function (key) {
+        ['totalCorrect','totalKills','evolutions','coinsEarned','bestCombo','bestLevel','hardClear','oniClear','noMissClear','fastBossClear','snowClear','volcanoClear','grassScore','snowScore','volcanoScore','grassFast','snowFast','volcanoFast','hp80Clear','hp50Clear','hp20Clear','hp10Clear','potsBroken','trumpClear','endlessBestSec','hp1Clear','bestEvolutionsRun','chest5Count','fullHpClear','soloWeaponClear','curseMaxClear','noMissLv6Clear','trumpOniClear','comboSnowqueenSnow','comboLavaknightVolcano','comboIceVolcano','comboOniVolcano','comboStarheirStarwand','comboWitchDragon','comboArcherStorm','comboDancerTwinmoon','comboVolcanoDragon','comboSnowSacred','comboGrassStarwand','comboVolcanoGuardian'].forEach(function (key) {
           save.stats[key] = Math.max(0, Math.floor(Number(data.stats[key]) || 0));
         });
         if (data.stats.levelClears && typeof data.stats.levelClears === 'object') {
@@ -1754,6 +1759,8 @@
   }
   document.getElementById('versionLabel').textContent = 'バージョン ' + VERSION;
   var UPDATE_HISTORY = [
+    { version: '1.26.0', date: '2026-12-24', notes: ['「ひかりのムチ」の進化「いのちのムチ」が増えた。ムチをLv5にして「厚手のコート」を持っていると進化でき、当たった敵の数に応じて少し回復する'] },
+    { version: '1.25.0', date: '2026-12-24', notes: ['新しい武器が3つ増えた。「ひかりのムチ」は左右へ横一文字、「ときどめの針」は敵を止める、「まもりの葉」は攻撃を1回防ぐ盾がたまる', 'キャラ・ステージ・進化武器の組み合わせトロフィーが12個増えた'] },
     { version: '1.24.6', date: '2026-12-24', notes: ['スマホでキャラクター選択などの一覧が指でスクロールできなかった不具合を直した'] },
     { version: '1.24.5', date: '2026-12-24', notes: ['スマホでレベルアップの選択肢に「進化の相手」の目印が付いたとき、カードの表示が崩れてしまう不具合を直した'] },
     { version: '1.24.4', date: '2026-12-24', notes: ['スマホで画面を2回続けてタップしたときに、画面が拡大して戻らなくなってしまう不具合を直した'] },
@@ -2536,6 +2543,7 @@
       eraserCharges: 0,
       reviveCharges: permLv('revive') + (currentChar().reviveAdd || 0) + (trumpFeatureUnlocked() && selectedTrump === 'awake' ? 1 : 0),
       awakeBuffs: 0,
+      leafShield: 0,
       bookWasActive: false,
       barrierWasActive: false,
       rerollCharges: permLv('reroll'),
@@ -3448,6 +3456,69 @@
       beep(1720, 0.1, 'triangle', 0.02);
       return true;
     }
+    if (baseId === 'whip') {
+      // Horizontal slash to BOTH sides; no facing needed. Higher levels
+      // add extra slashes above/below the player. Evolved (いのちのムチ):
+      // thicker slash (damage already scaled by the evolved power/area
+      // multipliers) and heals a little per enemy hit, capped per swing
+      // so a big crowd cannot refill the whole HP bar.
+      var whipLen = (200 + lv * 30) * area;
+      var whipThick = (40 + lv * 5) * area * (evolved ? 1.5 : 1);
+      var whipRows = 1 + Math.floor((lv - 1) / 2) + extra;
+      var whipOffsets = [];
+      for (var wr = 0; wr < whipRows; wr++) whipOffsets.push((wr - (whipRows - 1) / 2) * 56 * area);
+      var whipHit = game.enemies.filter(function (e) {
+        if (e.dead) return false;
+        var dx = Math.abs(e.x - p.x);
+        if (dx > whipLen + e.r) return false;
+        return whipOffsets.some(function (off) { return Math.abs(e.y - (p.y + off)) < whipThick / 2 + e.r; });
+      });
+      if (!whipHit.length) return false;
+      whipOffsets.forEach(function (off) {
+        game.effects.push({ kind: 'whip', x: p.x, y: p.y + off, len: whipLen, thick: whipThick, evolved: evolved, until: game.time + 0.22 });
+      });
+      whipHit.forEach(function (e) {
+        damageEnemy(e, (26 + lv * 9) * dmgMul, e.x >= p.x ? 0 : Math.PI, evolved ? 220 : 150);
+      });
+      if (evolved) {
+        var whipHeal = Math.min(5, whipHit.length * 0.5, p.maxHp - p.hp);
+        if (whipHeal > 0) {
+          p.hp += whipHeal;
+          game.floaters.push({ x: p.x, y: p.y - 40, text: '+' + (Math.round(whipHeal * 10) / 10), until: game.time + 0.9, color: '#51e07a' });
+          updateHud();
+        }
+      }
+      breakPotsNear(p.x - whipLen / 2, p.y, whipLen / 2);
+      breakPotsNear(p.x + whipLen / 2, p.y, whipLen / 2);
+      beep(evolved ? 760 : 980, 0.09, 'sawtooth', 0.02);
+      return true;
+    }
+    if (baseId === 'needle') {
+      // Clock-lancet role: needles fly to random enemies and freeze them.
+      var needlePool = game.enemies.filter(function (e) { return !e.dead && dist2(p.x, p.y, e.x, e.y) < 920 * 920; });
+      if (!needlePool.length) return false;
+      var needleCount = 1 + Math.floor(lv / 2) + extra;
+      shuffle(needlePool).slice(0, Math.min(needlePool.length, needleCount)).forEach(function (e) {
+        var stopSec = e.type === 'boss' ? 0.4 + lv * 0.12 : (e.type === 'elite' ? (1.6 + lv * 0.5) / 2 : 1.6 + lv * 0.5);
+        e.frozenUntil = Math.max(e.frozenUntil || 0, game.time + stopSec);
+        game.effects.push({ kind: 'needle', x: e.x, y: e.y, x2: p.x, y2: p.y - 8, until: game.time + 0.3 });
+        damageEnemy(e, (8 + lv * 3) * dmgMul, angleTo(p.x, p.y, e.x, e.y), 0);
+      });
+      beep(1900, 0.12, 'triangle', 0.02);
+      return true;
+    }
+    if (baseId === 'laurel') {
+      // Laurel role: stock shield charges that nullify one hit each.
+      // Gauge holds (no waste) while the shield is already full.
+      var leafMax = 1 + Math.floor((lv - 1) / 2);
+      if ((game.leafShield || 0) >= leafMax) return false;
+      game.leafShield = (game.leafShield || 0) + 1;
+      game.effects.push({ kind: 'leaf', x: p.x, y: p.y, until: game.time + 0.45 });
+      quizFeedback.textContent = 'まもりの葉の盾がたまった（残り' + game.leafShield + '回）';
+      renderInventory();
+      beep(760, 0.14, 'sine', 0.025);
+      return true;
+    }
     return false;
   }
   function activeBook() {
@@ -3790,6 +3861,17 @@
   function hurtPlayer(amount, angle) {
     var p = game.player;
     if (p.invuln > 0 || game.state !== 'playing') return;
+    if ((game.leafShield || 0) > 0) {
+      // まもりの葉: one charge nullifies the hit entirely.
+      game.leafShield--;
+      p.invuln = 1.0;
+      game.effects.push({ kind: 'leaf', x: p.x, y: p.y, until: game.time + 0.45 });
+      quizFeedback.textContent = 'まもりの葉が守った！（盾 残り' + game.leafShield + '回）';
+      beep(880, 0.16, 'sine', 0.03);
+      renderInventory();
+      updateHud();
+      return;
+    }
     amount = Math.max(1, amount * (1 - itemLv('coat') * 0.08) * (1 - permLv('armor') * 0.04) * (currentChar().armorMul || 1) - (game.awakeBuffs || 0));
     p.hp -= amount;
     p.invuln = [1.3, 1.1, 0.9, 0.75][selectedDifficulty] || 1.1;
@@ -4413,7 +4495,14 @@
       badge.textContent = WEAPONS[id].evolved ? '進化' : 'Lv' + w.lv;
       if (WEAPONS[id].evolved) badge.classList.add('evolved');
       slot.querySelector('.gaugeFill').style.width = clamp(w.gauge / weaponCost(id) * 100, 0, 100) + '%';
+      if (id === 'laurel') {
+        var leafCharge = document.createElement('span');
+        leafCharge.className = 'chargeBadge';
+        leafCharge.textContent = '盾' + (game.leafShield || 0);
+        slot.querySelector('.slotIconWrap').appendChild(leafCharge);
+      }
       slot.title = WEAPONS[id].name + (WEAPONS[id].evolved ? '（進化）' : ' Lv' + w.lv)
+        + (id === 'laurel' ? '（盾 残り' + (game.leafShield || 0) + '回）' : '')
         + ' ゲージ ' + Math.floor(w.gauge) + '/' + Math.round(weaponCost(id));
       weaponSlots.appendChild(slot);
     });
@@ -6498,6 +6587,78 @@
       "................",
       "................"
     ],
+    whip: [
+      "................",
+      "..kk............",
+      ".kYYk......kk...",
+      ".kYYyk....kyyk..",
+      "..kyYYk..kyyyk..",
+      "...kyYYkkyyk....",
+      "....kyyyyyk.....",
+      "..kkkyyyyykkkk..",
+      ".kbbbkkyyyyyyyk.",
+      "kbBBbk....kkkyyk",
+      "kbBBk........kk.",
+      ".kkk............",
+      "................",
+      "................",
+      "................",
+      "................"
+    ],
+    lifewhip: [
+      "................",
+      "...kkk....kkk...",
+      "..kRRRk..kRRRk..",
+      ".kRwwRRkkRRRRRk.",
+      ".kRwRRRRRRRRRRk.",
+      "..kRRRRRRRRRRk..",
+      "...kRRRRRRRRk...",
+      "....kRRRRRRk....",
+      ".....kRRRRk.....",
+      "......kRRk......",
+      "..kk...kk.......",
+      ".kbbbk..........",
+      "kbBBbk...kkkkk..",
+      "kbBBk...krrrrrk.",
+      ".kkk.....kkkkk..",
+      "................"
+    ],
+    needle: [
+      ".......kk.......",
+      "......kCCk......",
+      "......kCCk......",
+      ".....kCwwCk.....",
+      ".....kCwwCk.....",
+      "......kCCk......",
+      "......kcck......",
+      "......kcck......",
+      ".....kcccck.....",
+      "....kcckkcck....",
+      "...kck....kck...",
+      "..kck......kck..",
+      ".kk..........kk.",
+      "................",
+      "................",
+      "................"
+    ],
+    laurel: [
+      "....kk....kk....",
+      "..klllk..klllk..",
+      ".klLLlk.klLLlk..",
+      ".klLllk.klLllk..",
+      "..klllk..klllk..",
+      "...kllk..kllk...",
+      "..klllk..klllk..",
+      ".klLLlk.klLLlk..",
+      ".klLllk.klLllk..",
+      "..klllk..klllk..",
+      "...kllk..kllk...",
+      "....kkk..kkk....",
+      "......kYYk......",
+      ".....kyYYyk.....",
+      "......kkkk......",
+      "................"
+    ],
     piggybank: [
       "......kkkk......",
       ".....kyyyyk.....",
@@ -6902,6 +7063,37 @@
         drawPixelRect(-20, -5, 40, 10, '#8a2be2');
         drawPixelRect(-6, -6, 12, 12, '#ffffff');
         ctx.restore();
+      } else if (ef.kind === 'whip') {
+        ctx.save();
+        ctx.globalAlpha = 0.85;
+        if (ef.evolved) {
+          drawPixelRect(x - ef.len, y - ef.thick / 2, ef.len * 2, ef.thick, 'rgba(255,117,130,0.35)');
+          drawPixelRect(x - ef.len, y - 6, ef.len * 2, 12, '#ff7582');
+          drawPixelRect(x - ef.len, y - 2, ef.len * 2, 4, '#ffffff');
+        } else {
+          drawPixelRect(x - ef.len, y - ef.thick / 2, ef.len * 2, ef.thick, 'rgba(255,228,94,0.35)');
+          drawPixelRect(x - ef.len, y - 4, ef.len * 2, 8, '#ffe45e');
+          drawPixelRect(x - ef.len, y - 2, ef.len * 2, 4, '#ffffff');
+        }
+        ctx.restore();
+      } else if (ef.kind === 'needle') {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(158,224,255,0.9)';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(ef.x2 - camX, ef.y2 - camY); ctx.lineTo(x, y); ctx.stroke();
+        drawPixelRect(x - 4, y - 16, 8, 32, '#9ee0ff');
+        drawPixelRect(x - 16, y - 4, 32, 8, '#38b6ff');
+        drawPixelRect(x - 4, y - 4, 8, 8, '#ffffff');
+        ctx.restore();
+      } else if (ef.kind === 'leaf') {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(140,233,154,0.95)';
+        ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.arc(x, y, 34, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(x, y, 27, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
       } else if (ef.kind === 'meteor') {
         if (!ef.done) {
           ctx.save();
@@ -7098,7 +7290,19 @@
     { id: 'trumpOni', tier: 'gold', name: 'トランプでおに退治', desc: 'トランプを使って、敵の強さ「おに」でクリアする', metric: 'trumpOniClear', target: 1 },
     { id: 'trumpSolo', tier: 'gold', name: '一本槍', desc: '武器を増やさず、最初の武器だけでクリアする', metric: 'soloWeaponClear', target: 1 },
     { id: 'trumpCurse', tier: 'gold', name: '挑発の極み', desc: '挑発の旗を最大まで上げた状態でクリアする', metric: 'curseMaxClear', target: 1 },
-    { id: 'trumpNoMiss6', tier: 'gold', name: '完璧な計算士', desc: '計算レベル6を間違えずにクリアする', metric: 'noMissLv6Clear', target: 1 }
+    { id: 'trumpNoMiss6', tier: 'gold', name: '完璧な計算士', desc: '計算レベル6を間違えずにクリアする', metric: 'noMissLv6Clear', target: 1 },
+    { id: 'comboSnowqueenSnow', tier: 'silver', name: '雪の女王と雪原', desc: '雪の女王で雪原をクリアする', metric: 'comboSnowqueenSnow', target: 1 },
+    { id: 'comboLavaknightVolcano', tier: 'silver', name: '溶岩の騎士と火山', desc: '溶岩の騎士で火山をクリアする', metric: 'comboLavaknightVolcano', target: 1 },
+    { id: 'comboIceVolcano', tier: 'gold', name: '氷の魔法使いと火山', desc: '氷の魔法使いで火山をクリアする', metric: 'comboIceVolcano', target: 1 },
+    { id: 'comboOniVolcano', tier: 'gold', name: 'おにの武者と火山', desc: 'おにの武者で火山をクリアする', metric: 'comboOniVolcano', target: 1 },
+    { id: 'comboStarheirStarwand', tier: 'gold', name: '星屑の継承者と星屑の杖', desc: '星屑の継承者で、星屑の杖を持ってクリアする', metric: 'comboStarheirStarwand', target: 1 },
+    { id: 'comboWitchDragon', tier: 'silver', name: '炎の魔女と竜の息吹', desc: '炎の魔女で、竜の息吹を作ってクリアする', metric: 'comboWitchDragon', target: 1 },
+    { id: 'comboArcherStorm', tier: 'silver', name: '雷の射手と嵐の指輪', desc: '雷の射手で、嵐の指輪を作ってクリアする', metric: 'comboArcherStorm', target: 1 },
+    { id: 'comboDancerTwinmoon', tier: 'silver', name: '月の踊り子と双月のブーメラン', desc: '月の踊り子で、双月のブーメランを作ってクリアする', metric: 'comboDancerTwinmoon', target: 1 },
+    { id: 'comboVolcanoDragon', tier: 'gold', name: '火山と竜の息吹', desc: '火山で、竜の息吹を作ってクリアする', metric: 'comboVolcanoDragon', target: 1 },
+    { id: 'comboSnowSacred', tier: 'silver', name: '雪原と聖なる結界', desc: '雪原で、聖なる結界を作ってクリアする', metric: 'comboSnowSacred', target: 1 },
+    { id: 'comboGrassStarwand', tier: 'silver', name: '草原と星屑の杖', desc: '草原で、星屑の杖を作ってクリアする', metric: 'comboGrassStarwand', target: 1 },
+    { id: 'comboVolcanoGuardian', tier: 'gold', name: '火山と図書館の守護者', desc: '火山で、図書館の守護者を作ってクリアする', metric: 'comboVolcanoGuardian', target: 1 }
   ];
   function trophyMetric(metric) {
     var st = save.stats || {};
@@ -7332,6 +7536,22 @@
       if ((game.curseLv || 0) >= 5 || itemLv('flag') >= 5) st.curseMaxClear = 1;
       if (selectedGrade === 6 && game.attempts > 0 && game.correct === game.attempts) st.noMissLv6Clear = 1;
       if (game.trump && difficulty().id === 'oni') st.trumpOniClear = 1;
+      // Combination trophies: character x stage / character x evolved
+      // weapon / stage x evolved weapon, judged from this run.
+      var charId = currentChar().id;
+      var stageId = stage().id;
+      if (charId === 'snowqueen' && stageId === 'snow') st.comboSnowqueenSnow = 1;
+      if (charId === 'lavaknight' && stageId === 'volcano') st.comboLavaknightVolcano = 1;
+      if (charId === 'ice' && stageId === 'volcano') st.comboIceVolcano = 1;
+      if (charId === 'oni' && stageId === 'volcano') st.comboOniVolcano = 1;
+      if (charId === 'starheir' && game.weapons.starwand) st.comboStarheirStarwand = 1;
+      if (charId === 'witch' && game.weapons.dragonbreath) st.comboWitchDragon = 1;
+      if (charId === 'archer' && game.weapons.stormring) st.comboArcherStorm = 1;
+      if (charId === 'dancer' && game.weapons.twinmoon) st.comboDancerTwinmoon = 1;
+      if (stageId === 'volcano' && game.weapons.dragonbreath) st.comboVolcanoDragon = 1;
+      if (stageId === 'snow' && game.weapons.sacred) st.comboSnowSacred = 1;
+      if (stageId === 'grass' && game.weapons.starwand) st.comboGrassStarwand = 1;
+      if (stageId === 'volcano' && game.weapons.guardian) st.comboVolcanoGuardian = 1;
     }
     var freshTrophies = checkTrophies();
     // Analysis payload appended to the play record (after the usual
@@ -7611,7 +7831,7 @@
     out.ownedChars.ice = 1;
     if (out.selectedChar) out.ownedChars[out.selectedChar] = 1;
     if (data.stats && typeof data.stats === 'object') {
-      ['totalCorrect','totalKills','evolutions','coinsEarned','bestCombo','bestLevel','hardClear','oniClear','noMissClear','fastBossClear','snowClear','volcanoClear','grassScore','snowScore','volcanoScore','grassFast','snowFast','volcanoFast','hp80Clear','hp50Clear','hp20Clear','hp10Clear','potsBroken','trumpClear','endlessBestSec','hp1Clear','bestEvolutionsRun','chest5Count','fullHpClear','soloWeaponClear','curseMaxClear','noMissLv6Clear','trumpOniClear'].forEach(function (key) {
+      ['totalCorrect','totalKills','evolutions','coinsEarned','bestCombo','bestLevel','hardClear','oniClear','noMissClear','fastBossClear','snowClear','volcanoClear','grassScore','snowScore','volcanoScore','grassFast','snowFast','volcanoFast','hp80Clear','hp50Clear','hp20Clear','hp10Clear','potsBroken','trumpClear','endlessBestSec','hp1Clear','bestEvolutionsRun','chest5Count','fullHpClear','soloWeaponClear','curseMaxClear','noMissLv6Clear','trumpOniClear','comboSnowqueenSnow','comboLavaknightVolcano','comboIceVolcano','comboOniVolcano','comboStarheirStarwand','comboWitchDragon','comboArcherStorm','comboDancerTwinmoon','comboVolcanoDragon','comboSnowSacred','comboGrassStarwand','comboVolcanoGuardian'].forEach(function (key) {
         out.stats[key] = Math.max(0, Math.floor(Number(data.stats[key]) || 0));
       });
       if (data.stats.levelClears && typeof data.stats.levelClears === 'object') {
@@ -8051,6 +8271,7 @@
         circles: game.circles.length,
         eraserCharges: game.eraserCharges,
         reviveCharges: game.reviveCharges,
+        leafShield: game.leafShield || 0,
         items: Object.assign({}, game.items),
         coins: save.coins,
         perm: Object.assign({}, save.perm),
