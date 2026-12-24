@@ -1516,13 +1516,19 @@
     whip: { name: 'ひかりのムチ', icon: 'whip', cost: 25, desc: '左右へ横一文字に光のムチを振る。レベルが上がると上下にも振る' },
     needle: { name: 'ときどめの針', icon: 'needle', cost: 35, desc: 'ランダムな敵に針を飛ばして、しばらく止める。ボスにも短く効く' },
     laurel: { name: 'まもりの葉', icon: 'laurel', cost: 55, desc: '敵の攻撃を1回防ぐ葉の盾がたまる。レベルが上がるとためられる数が増える' },
+    drill: { name: 'くろがねドリル', icon: 'drill', cost: 35, unlockTrophy: 'secretDrill', desc: '地面を進むドリルが敵を貫通しながら進む。レベルが上がると本数が増える' },
+    song: { name: 'まほうの歌', icon: 'song', cost: 40, unlockTrophy: 'secretSong', desc: '歌の輪が広がって、敵を押し出しながらダメージを与える' },
+    cat: { name: 'あばれ猫', icon: 'cat', cost: 50, unlockTrophy: 'secretCat', desc: '猫が勝手に歩き回って、近くの敵を引っかく。レベルが上がると猫が増える' },
     starwand: { name: '星屑の杖', icon: 'starwand', cost: 15, desc: '進化：星屑の弾が敵を追いかけて貫通する', evolved: true },
     dragonbreath: { name: '竜の息吹', icon: 'dragonbreath', cost: 20, desc: '進化：竜の炎を大きく扇状に吹き出す', evolved: true },
     guardian: { name: '図書館の守護者', icon: 'guardian', cost: 30, desc: '進化：大きな本が長く速く回って敵を弾く', evolved: true },
     stormring: { name: '嵐の指輪', icon: 'stormring', cost: 40, desc: '進化：たくさんの敵に雷を落とす', evolved: true },
     twinmoon: { name: '双月のブーメラン', icon: 'twinmoon', cost: 30, desc: '進化：月のブーメランが何枚も飛んで戻る', evolved: true },
     sacred: { name: '聖なる結界', icon: 'sacred', cost: 45, desc: '進化：大きな結界で敵を押し返し、少しずつ回復する', evolved: true },
-    lifewhip: { name: 'いのちのムチ', icon: 'lifewhip', cost: 25, desc: '進化：太く強いムチを左右へ振り、当たった敵の数に応じて少し回復する', evolved: true }
+    lifewhip: { name: 'いのちのムチ', icon: 'lifewhip', cost: 25, desc: '進化：太く強いムチを左右へ振り、当たった敵の数に応じて少し回復する', evolved: true },
+    earthdrill: { name: '大地のドリル', icon: 'earthdrill', cost: 35, desc: '進化：大きなドリルが長く進み、進んだ跡の溝でもダメージを与える', evolved: true },
+    starchorus: { name: '星空の合唱', icon: 'starchorus', cost: 40, desc: '進化：歌の輪が2重に広がり、敵を強く押し出す', evolved: true },
+    beastking: { name: '百獣の王', icon: 'beastking', cost: 50, desc: '進化：大きな猫が引っかき、ときどき咆哮で周りの敵を吹き飛ばす', evolved: true }
   };
   var EVOLUTIONS = {
     wand: { to: 'starwand', item: 'abacus' },
@@ -1531,7 +1537,10 @@
     thunder: { to: 'stormring', item: 'twins' },
     boomerang: { to: 'twinmoon', item: 'shoes' },
     barrier: { to: 'sacred', item: 'backpack' },
-    whip: { to: 'lifewhip', item: 'coat' }
+    whip: { to: 'lifewhip', item: 'coat' },
+    drill: { to: 'earthdrill', item: 'notebook' },
+    song: { to: 'starchorus', item: 'dictionary' },
+    cat: { to: 'beastking', item: 'milk' }
   };
   var EVOLVED_BASE = {};
   Object.keys(EVOLUTIONS).forEach(function (base) { EVOLVED_BASE[EVOLUTIONS[base].to] = base; });
@@ -1598,14 +1607,14 @@
     { id: 'curse',  name: '挑発の旗',   icon: 'flag',       max: 5, base: 300, desc: '敵の湧きとHPが段階ごとに+10%。敵が増えて強くなる分、倒せば経験値もコインも増える。買った段階の範囲で有効段階を下げられる' }
   ];
   var SAVE_KEY = 'keisan-survivors-save-v1';
-  var VERSION = '1.27.0';
+  var VERSION = '1.29.0';
   var LOG_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSfkM2QAu7lGp0jmrO1sSVtiEhAS8w3RLZM7Z24A8jcpw1_W7A/formResponse';
   var SHEET_ID = '10W6KMFLIqbFZuEvnd5yDXq8ruZfG9QyUQKzrs0HdY0Q'; /* 記録用スプレッドシートのID（読み戻し用） */
   var currentUser = null;
   var LOG_ENTRIES = { type: 'entry.1945522972', device: 'entry.1740976096',
     version: 'entry.851725806', result: 'entry.335779525', other: 'entry.114917048' };
   function defaultSave() {
-    return { coins: 0, perm: {}, curseActive: 0, spent: 0, best: {}, clears: 0, plays: 0, trophies: {}, selectedChar: 'ice', ownedChars: { ice: 1 }, stats: { totalCorrect: 0, totalKills: 0, evolutions: 0, coinsEarned: 0, bestCombo: 0, bestLevel: 0, levelClears: {}, hardClear: 0, oniClear: 0, noMissClear: 0, fastBossClear: 0, snowClear: 0, volcanoClear: 0, grassScore: 0, snowScore: 0, volcanoScore: 0, grassFast: 0, snowFast: 0, volcanoFast: 0, hp80Clear: 0, hp50Clear: 0, hp20Clear: 0, hp10Clear: 0, potsBroken: 0, trumpClear: 0, endlessBestSec: 0, hp1Clear: 0, bestEvolutionsRun: 0, chest5Count: 0, fullHpClear: 0, soloWeaponClear: 0, curseMaxClear: 0, noMissLv6Clear: 0, trumpOniClear: 0, comboSnowqueenSnow: 0, comboLavaknightVolcano: 0, comboIceVolcano: 0, comboOniVolcano: 0, comboStarheirStarwand: 0, comboWitchDragon: 0, comboArcherStorm: 0, comboDancerTwinmoon: 0, comboVolcanoDragon: 0, comboSnowSacred: 0, comboGrassStarwand: 0, comboVolcanoGuardian: 0 } };
+    return { coins: 0, perm: {}, curseActive: 0, spent: 0, best: {}, clears: 0, plays: 0, trophies: {}, selectedChar: 'ice', ownedChars: { ice: 1 }, stats: { totalCorrect: 0, totalKills: 0, evolutions: 0, coinsEarned: 0, bestCombo: 0, bestLevel: 0, levelClears: {}, hardClear: 0, oniClear: 0, noMissClear: 0, fastBossClear: 0, snowClear: 0, volcanoClear: 0, grassScore: 0, snowScore: 0, volcanoScore: 0, grassFast: 0, snowFast: 0, volcanoFast: 0, hp80Clear: 0, hp50Clear: 0, hp20Clear: 0, hp10Clear: 0, potsBroken: 0, trumpClear: 0, endlessBestSec: 0, hp1Clear: 0, bestEvolutionsRun: 0, chest5Count: 0, fullHpClear: 0, soloWeaponClear: 0, curseMaxClear: 0, noMissLv6Clear: 0, trumpOniClear: 0, comboSnowqueenSnow: 0, comboLavaknightVolcano: 0, comboIceVolcano: 0, comboOniVolcano: 0, comboStarheirStarwand: 0, comboWitchDragon: 0, comboArcherStorm: 0, comboDancerTwinmoon: 0, comboVolcanoDragon: 0, comboSnowSacred: 0, comboGrassStarwand: 0, comboVolcanoGuardian: 0, evoMadeStarwand: 0, evoMadeDragonbreath: 0, evoMadeGuardian: 0, evoMadeStormring: 0, evoMadeTwinmoon: 0, evoMadeSacred: 0, evoMadeLifewhip: 0, evoMadeEarthdrill: 0, evoMadeStarchorus: 0, evoMadeBeastking: 0 } };
   }
   var save = defaultSave();
   function loadSave() {
@@ -1641,7 +1650,7 @@
       save.ownedChars.ice = 1;
       if (save.selectedChar) save.ownedChars[save.selectedChar] = 1;
       if (data.stats && typeof data.stats === 'object') {
-        ['totalCorrect','totalKills','evolutions','coinsEarned','bestCombo','bestLevel','hardClear','oniClear','noMissClear','fastBossClear','snowClear','volcanoClear','grassScore','snowScore','volcanoScore','grassFast','snowFast','volcanoFast','hp80Clear','hp50Clear','hp20Clear','hp10Clear','potsBroken','trumpClear','endlessBestSec','hp1Clear','bestEvolutionsRun','chest5Count','fullHpClear','soloWeaponClear','curseMaxClear','noMissLv6Clear','trumpOniClear','comboSnowqueenSnow','comboLavaknightVolcano','comboIceVolcano','comboOniVolcano','comboStarheirStarwand','comboWitchDragon','comboArcherStorm','comboDancerTwinmoon','comboVolcanoDragon','comboSnowSacred','comboGrassStarwand','comboVolcanoGuardian'].forEach(function (key) {
+        ['totalCorrect','totalKills','evolutions','coinsEarned','bestCombo','bestLevel','hardClear','oniClear','noMissClear','fastBossClear','snowClear','volcanoClear','grassScore','snowScore','volcanoScore','grassFast','snowFast','volcanoFast','hp80Clear','hp50Clear','hp20Clear','hp10Clear','potsBroken','trumpClear','endlessBestSec','hp1Clear','bestEvolutionsRun','chest5Count','fullHpClear','soloWeaponClear','curseMaxClear','noMissLv6Clear','trumpOniClear','comboSnowqueenSnow','comboLavaknightVolcano','comboIceVolcano','comboOniVolcano','comboStarheirStarwand','comboWitchDragon','comboArcherStorm','comboDancerTwinmoon','comboVolcanoDragon','comboSnowSacred','comboGrassStarwand','comboVolcanoGuardian','evoMadeStarwand','evoMadeDragonbreath','evoMadeGuardian','evoMadeStormring','evoMadeTwinmoon','evoMadeSacred','evoMadeLifewhip','evoMadeEarthdrill','evoMadeStarchorus','evoMadeBeastking'].forEach(function (key) {
           save.stats[key] = Math.max(0, Math.floor(Number(data.stats[key]) || 0));
         });
         if (data.stats.levelClears && typeof data.stats.levelClears === 'object') {
@@ -1763,6 +1772,8 @@
   }
   document.getElementById('versionLabel').textContent = 'バージョン ' + VERSION;
   var UPDATE_HISTORY = [
+    { version: '1.29.0', date: '2026-12-24', notes: ['秘密の何かが増えた'] },
+    { version: '1.28.0', date: '2026-12-24', notes: ['秘密の何かが増えた'] },
     { version: '1.27.0', date: '2026-12-24', notes: ['準備画面で、選んだレベル・敵の強さ・ステージでの「みんなのハイスコア」が見られるようになった'] },
     { version: '1.26.0', date: '2026-12-24', notes: ['「ひかりのムチ」の進化「いのちのムチ」が増えた。ムチをLv5にして「厚手のコート」を持っていると進化でき、当たった敵の数に応じて少し回復する'] },
     { version: '1.25.0', date: '2026-12-24', notes: ['新しい武器が3つ増えた。「ひかりのムチ」は左右へ横一文字、「ときどめの針」は敵を止める、「まもりの葉」は攻撃を1回防ぐ盾がたまる', 'キャラ・ステージ・進化武器の組み合わせトロフィーが12個増えた'] },
@@ -2574,6 +2585,7 @@
       chestOpen: false,
       potsBroken: 0,
       evolutions: 0,
+      evolvedMade: {},
       lastCardIds: [],
       player: (function () { var hp = 100 + permLv('hp') * 10 + (currentChar().hpAdd || 0); return { x: 0, y: 0, r: 17, hp: hp, maxHp: hp, angle: 0, invuln: 0, walk: 0, moving: false }; })(),
       weapons: (function () { var w = {}; if (!currentChar().boxStart) w[currentChar().weapon] = { lv: 1, gauge: 0 }; return w; })(),
@@ -2583,6 +2595,10 @@
       drops: [],
       chests: [],
       circles: [],
+      drills: [],
+      trenches: [],
+      songRings: [],
+      cats: [],
       timeStopUntil: 0,
       projectiles: [],
       enemyShots: [],
@@ -3566,6 +3582,77 @@
       beep(760, 0.14, 'sine', 0.025);
       return true;
     }
+    if (baseId === 'drill') {
+      // Hidden weapon: drills run along the ground toward the densest
+      // cluster, piercing everything they touch. Evolved drills are
+      // bigger, run longer, and leave a damaging trench behind.
+      var aimDrill = clusterDirection(780);
+      if (aimDrill === null) return false;
+      var drillCount = 1 + Math.floor((lv - 1) / 2) + extra + (evolved ? 1 : 0);
+      for (var di = 0; di < drillCount; di++) {
+        var angD = aimDrill + (di - (drillCount - 1) / 2) * 0.34;
+        game.drills.push({
+          x: p.x, y: p.y + 10, angle: angD,
+          speed: 315 + lv * 14, r: (24 + lv * 3) * area * (evolved ? 1.45 : 1),
+          damage: (30 + lv * 10) * dmgMul,
+          life: (2.1 + lv * 0.35) * (evolved ? 1.55 : 1) * durationMul(),
+          evolved: evolved, spin: rand(0, 6), hitAt: {}, trenchAt: 0
+        });
+      }
+      beep(180, 0.16, 'sawtooth', 0.025);
+      return true;
+    }
+    if (baseId === 'song') {
+      // Hidden weapon: a ring of song expands from the player, damaging
+      // and pushing enemies outward as the band passes them. Evolved
+      // sends a second, stronger ring right behind the first.
+      var songMaxR = (235 + lv * 36) * area * (evolved ? 1.28 : 1);
+      if (!nearestEnemies(p.x, p.y, 1, songMaxR + 30).length) return false;
+      var ringCount = evolved ? 2 : 1;
+      for (var ri2 = 0; ri2 < ringCount; ri2++) {
+        game.songRings.push({
+          r: 18, maxR: songMaxR, band: (42 + lv * 3) * area,
+          damage: (24 + lv * 8) * dmgMul * (ri2 ? 0.85 : 1),
+          knock: evolved ? 330 : 200, evolved: evolved,
+          startAt: game.time + ri2 * 0.34, hitIds: {}
+        });
+      }
+      beep(880, 0.16, 'sine', 0.028);
+      beep(1174, 0.16, 'sine', 0.024, 0.1);
+      beep(1568, 0.2, 'sine', 0.02, 0.2);
+      return true;
+    }
+    if (baseId === 'cat') {
+      // Hidden weapon: cats wander on their own and scratch nearby
+      // enemies (never the player). Firing tops the pack up to the
+      // level's count and refreshes their stay; a full, fresh pack
+      // holds the gauge instead of wasting it.
+      var catWant = 1 + Math.floor((lv - 1) / 2) + extra + (evolved ? 1 : 0);
+      var catLife = (13 + lv * 2) * (evolved ? 1.5 : 1) * durationMul();
+      var catDamage = (22 + lv * 8) * dmgMul;
+      game.cats = game.cats.filter(function (c) { return game.time < c.until; });
+      var fresh = game.cats.length >= catWant &&
+        game.cats.every(function (c) { return c.until - game.time > 4; });
+      if (fresh) return false;
+      game.cats.forEach(function (c) {
+        c.until = Math.max(c.until, game.time + catLife);
+        c.damage = catDamage;
+        c.big = evolved;
+      });
+      while (game.cats.length < catWant) {
+        var ca2 = rand(0, Math.PI * 2);
+        game.cats.push({
+          x: p.x + Math.cos(ca2) * 60, y: p.y + Math.sin(ca2) * 60,
+          vx: 0, vy: 0, damage: catDamage, big: evolved,
+          until: game.time + catLife, attackCd: rand(0, 0.3),
+          roarCd: rand(2.5, 4.5), wanderA: rand(0, Math.PI * 2),
+          wanderAt: 0, walk: rand(0, 6), flip: false
+        });
+      }
+      beep(1250, 0.09, 'triangle', 0.022);
+      beep(1650, 0.11, 'triangle', 0.018, 0.07);
+      return true;
+    }
     return false;
   }
   function activeBook() {
@@ -4012,6 +4099,18 @@
       return { kind: 'limit', id: id, nextLv: (game.limit[id] || 0) + 1, weight: 3 };
     });
   }
+  // Hidden weapons only join the pools once their trophy is earned
+  // (the metric check also covers saves that met the condition before
+  // the trophy existed).
+  function weaponUnlocked(id) {
+    var need = WEAPONS[id] && WEAPONS[id].unlockTrophy;
+    if (!need) return true;
+    if (save.trophies[need]) return true;
+    for (var i = 0; i < TROPHIES.length; i++) {
+      if (TROPHIES[i].id === need) return trophyMetric(TROPHIES[i].metric) >= TROPHIES[i].target;
+    }
+    return false;
+  }
   function choicePool() {
     var pool = evolutionChoices();
     var lastIds = game.lastCardIds || [];
@@ -4021,8 +4120,9 @@
     Object.keys(WEAPONS).forEach(function (id) {
       if (WEAPONS[id].evolved || game.banished[id]) return;
       var owned = game.weapons[id];
+      if (!owned && !weaponUnlocked(id)) return;
       if (owned && owned.lv < 5) pool.push({ kind: 'weapon', id: id, nextLv: owned.lv + 1, weight: variety('weapon', id, 4) });
-      else if (!owned && Object.keys(game.weapons).length < 4) pool.push({ kind: 'weapon', id: id, nextLv: 1, weight: variety('weapon', id, 2.2) });
+      else if (!owned && !(EVOLUTIONS[id] && game.weapons[EVOLUTIONS[id].to]) && Object.keys(game.weapons).length < 4) pool.push({ kind: 'weapon', id: id, nextLv: 1, weight: variety('weapon', id, 2.2) });
     });
     Object.keys(ITEMS).forEach(function (id) {
       if (game.banished[id]) return;
@@ -4049,6 +4149,7 @@
     if (kind !== 'item') Object.keys(WEAPONS).forEach(function (id) {
       if (WEAPONS[id].evolved || game.banished[id]) return;
       var owned = game.weapons[id];
+      if (!owned && !weaponUnlocked(id)) return;
       if (owned && owned.lv < 5) list.push({ kind: 'weapon', id: id, curLv: owned.lv, nextLv: owned.lv + 1 });
       else if (!owned && !(EVOLUTIONS[id] && game.weapons[EVOLUTIONS[id].to])) {
         list.push({ kind: 'weapon', id: id, curLv: 0, nextLv: 1 });
@@ -4309,6 +4410,8 @@
       delete game.weapons[choice.fromId];
       game.weapons[choice.id] = { lv: 5, gauge: Math.max(gaugeKeep, weaponCost(choice.id) / 2) };
       game.evolutions++;
+      if (!game.evolvedMade) game.evolvedMade = {};
+      game.evolvedMade[choice.id] = 1;
       if (!quiet) {
         quizFeedback.textContent = WEAPONS[choice.id].name + 'に進化した！';
         showBanner('進化！ ' + WEAPONS[choice.id].name, 1.8);
@@ -4729,6 +4832,7 @@
 
     updateEnemies(dt);
     updateProjectiles(dt);
+    updateHiddenWeapons(dt);
     updateEffects(dt);
     updateGems(dt);
     updateDrops(dt);
@@ -4992,6 +5096,117 @@
         }
       }
       return game.time < ef.until;
+    });
+  }
+  // Hidden weapons: ground drills (+ evolved trenches), song rings and
+  // the wandering cats. All damage goes through damageEnemy so crits,
+  // kills and drops behave like every other weapon.
+  function updateHiddenWeapons(dt) {
+    var p = game.player;
+    game.drills = game.drills.filter(function (d) {
+      d.life -= dt;
+      d.spin += dt * 22;
+      d.x += Math.cos(d.angle) * d.speed * dt;
+      d.y += Math.sin(d.angle) * d.speed * dt;
+      if (Math.random() < 0.5) {
+        game.particles.push({ x: d.x + rand(-14, 14), y: d.y + rand(-6, 10),
+          vx: rand(-60, 60), vy: rand(-150, -40), life: rand(0.25, 0.5),
+          color: pick(['#9e6238', '#6e4226', '#d99a6c']), size: randInt(3, 6) });
+      }
+      game.enemies.slice().forEach(function (e) {
+        if (e.dead || (d.hitAt[e.id] && game.time < d.hitAt[e.id])) return;
+        if (dist2(d.x, d.y, e.x, e.y) < Math.pow(d.r + e.r, 2)) {
+          d.hitAt[e.id] = game.time + 0.45;
+          damageEnemy(e, d.damage, d.angle, 70);
+        }
+      });
+      breakPotsNear(d.x, d.y, d.r);
+      if (d.evolved && game.time >= d.trenchAt) {
+        d.trenchAt = game.time + 0.14;
+        game.trenches.push({ x: d.x, y: d.y, r: d.r * 1.05,
+          damage: d.damage * 0.4, until: game.time + 3.2, tickAt: game.time + 0.25 });
+        if (game.trenches.length > 90) game.trenches.shift();
+      }
+      return d.life > 0;
+    });
+    game.trenches = game.trenches.filter(function (t) {
+      if (game.time >= t.tickAt) {
+        t.tickAt = game.time + 0.5;
+        game.enemies.slice().forEach(function (e) {
+          // Per-enemy cooldown so overlapping trenches do not stack.
+          if (!e.dead && game.time >= (e.trenchCd || 0) &&
+              dist2(t.x, t.y, e.x, e.y) < Math.pow(t.r + e.r, 2)) {
+            e.trenchCd = game.time + 0.5;
+            damageEnemy(e, t.damage, angleTo(t.x, t.y, e.x, e.y), 0);
+          }
+        });
+      }
+      return game.time < t.until;
+    });
+    game.songRings = game.songRings.filter(function (ring) {
+      if (game.time < ring.startAt) return true;
+      ring.r += (ring.maxR / 0.85) * dt;
+      game.enemies.slice().forEach(function (e) {
+        if (e.dead || ring.hitIds[e.id]) return;
+        var dist = Math.hypot(e.x - p.x, e.y - p.y);
+        if (Math.abs(dist - ring.r) < ring.band / 2 + e.r) {
+          ring.hitIds[e.id] = true;
+          damageEnemy(e, ring.damage, angleTo(p.x, p.y, e.x, e.y), ring.knock);
+        }
+      });
+      game.pots.slice().forEach(function (pot) {
+        var pd = Math.hypot(pot.x - p.x, pot.y - p.y);
+        if (Math.abs(pd - ring.r) < ring.band / 2 + pot.r) breakPot(pot);
+      });
+      return ring.r < ring.maxR + ring.band;
+    });
+    game.cats = game.cats.filter(function (c) { return game.time < c.until; });
+    game.cats.forEach(function (c) {
+      c.attackCd = Math.max(0, c.attackCd - dt);
+      c.roarCd = Math.max(0, c.roarCd - dt);
+      var target = nearestEnemies(c.x, c.y, 1, 640)[0];
+      var tx, ty;
+      if (target) { tx = target.x; ty = target.y; }
+      else {
+        if (game.time >= c.wanderAt) { c.wanderAt = game.time + rand(0.8, 1.8); c.wanderA = rand(0, Math.PI * 2); }
+        tx = p.x + Math.cos(c.wanderA) * 150;
+        ty = p.y + Math.sin(c.wanderA) * 150;
+      }
+      var dx = tx - c.x, dy = ty - c.y;
+      var dist = Math.hypot(dx, dy);
+      var reach = target ? 46 + target.r : 14;
+      if (dist > reach) {
+        var spd = c.big ? 248 : 272;
+        c.vx = dx / dist * spd;
+        c.vy = dy / dist * spd;
+        c.x += c.vx * dt;
+        c.y += c.vy * dt;
+        c.walk += dt * 11;
+        if (Math.abs(c.vx) > 12) c.flip = c.vx < 0;
+      }
+      if (target && dist <= reach + 16 && c.attackCd <= 0) {
+        c.attackCd = 0.55;
+        game.effects.push({ kind: 'scratch', x: target.x, y: target.y,
+          until: game.time + 0.18, big: c.big });
+        damageEnemy(target, c.damage, angleTo(c.x, c.y, target.x, target.y), 55);
+        beep(1500, 0.05, 'square', 0.01);
+      }
+      if (c.big && c.roarCd <= 0) {
+        var roarR = 195;
+        var roarTargets = game.enemies.filter(function (e) {
+          return !e.dead && dist2(c.x, c.y, e.x, e.y) < Math.pow(roarR + e.r, 2);
+        });
+        if (roarTargets.length >= 3) {
+          c.roarCd = 4.5;
+          game.effects.push({ kind: 'roar', x: c.x, y: c.y, r: roarR, until: game.time + 0.4 });
+          roarTargets.slice().forEach(function (e) {
+            damageEnemy(e, c.damage * 1.6, angleTo(c.x, c.y, e.x, e.y), 260);
+          });
+          breakPotsNear(c.x, c.y, roarR);
+          beep(160, 0.3, 'sawtooth', 0.04);
+          beep(120, 0.35, 'sawtooth', 0.035, 0.08);
+        }
+      }
     });
   }
   function updateParticles(dt) {
@@ -5856,6 +6071,126 @@
       "...kkkkkkkk.....",
       "................",
       "................"
+    ],
+    dragonheir: [
+      "..ee........ee..",
+      ".keek.kkkk.keek.",
+      "..kk.krrrrk.kk..",
+      "....krffffrk.o..",
+      "....krfkfkrk.o..",
+      "..kk.krrrrk.kk..",
+      ".krrkkrrrrkkrrk.",
+      "krrrkrroorrrkrrk",
+      ".krrkroooorkrrk.",
+      "..kkkrrrrrrkkk..",
+      "....krryyrrk....",
+      "....krrrrrrk....",
+      "...krkrrrrkrk...",
+      "...krk....krk...",
+      "..krrk....krrk..",
+      "..kkk......kkk..",
+      "................",
+      "................",
+    ],
+    librarian: [
+      "....kkkkkkkk....",
+      "...keeeeeeeek...",
+      "...kfffffffk....",
+      "...kfkkfkkfk....",
+      "...kfkgkgkfk....",
+      "....kfffffk.....",
+      "..kkbbbbbbbkk...",
+      ".kbbkbeeeebkbbk.",
+      "kbbbkekkekbbbk..",
+      "kbbbkbeeeebkbbk.",
+      ".kbbkbeeeebkbbk.",
+      "..kkbbbbbbbkk...",
+      "....kbbbbbbk....",
+      "....kbkbbkbk....",
+      "...kbk....kbk...",
+      "...kkk....kkk...",
+      "................",
+      "................",
+    ],
+    stormprophet: [
+      "......kk...y....",
+      ".....kyyk.yy....",
+      "....kyyyyyk.y...",
+      "...kyfffffyk....",
+      "...kyfkfkfyk....",
+      "...kyfffffyk....",
+      "..kkyyyyyykk....",
+      ".kyykbbbbkyk....",
+      ".kykbyyyybkyk...",
+      "..kkbyyyybkk....",
+      "....kbbbbbk.....",
+      "...kbbkbbkbk....",
+      "...kbkbbbbkbk...",
+      "...kbk....kbk...",
+      "..kbbk....kbbk..",
+      "..kkk......kkk..",
+      "................",
+      "................",
+    ],
+    twinmoonheir: [
+      ".yy..........yy.",
+      "kyyk..kkkk..kyyk",
+      ".kyk.kppppk.kyk.",
+      "..kkpfffffpkk...",
+      "....kfkfkfk.....",
+      "....kffffffk....",
+      "..kkppppppppkk..",
+      ".kppkPwwwwPkpppk",
+      ".kppkwPPPPwkppk.",
+      "..kkpwwwwwwpkk..",
+      "....kppppppk....",
+      "...kpPkppkPpk...",
+      "...kpkppppkpk...",
+      "...kpk....kpk...",
+      "..kppk....kppk..",
+      "..kkk......kkk..",
+      "................",
+      "................",
+    ],
+    sacredmaiden: [
+      ".....kyyyyk.....",
+      "....ky....yk....",
+      ".....kyyyyk.....",
+      "....kffffffk....",
+      "...kfffkfkfk....",
+      "...kffffffffk...",
+      "..kkwwwwwwwwkk..",
+      ".kwwkwwyywwkwwk.",
+      ".kwwkwyyyywkwwk.",
+      "..kkwwyywwkk....",
+      "....kwwwwwwk....",
+      "...kwwkwwkwwk...",
+      "..kwwwkwwkwwwk..",
+      "..kwwk....kwwk..",
+      ".kwwwk....kwwwk.",
+      ".kkkk......kkkk.",
+      "................",
+      "................",
+    ],
+    lifeheir: [
+      "....kk....kk....",
+      "...kRRk..kRRk...",
+      "..kRRRRkkRRRRk..",
+      "..kRffffffffRk..",
+      "...kfkffffkfk...",
+      "...kffffffffk...",
+      "....kkllllkk....",
+      "..kkllllllllkk..",
+      ".kllklwwwwlklRk.",
+      ".kllklwRRwlklRk.",
+      "..kklwwwwwwlRk..",
+      "....kllllllk.Rk.",
+      "...klkllllklk...",
+      "...klk....klk...",
+      "..kllk....kllk..",
+      "..kkk......kkk..",
+      "................",
+      "................",
     ]
   };
   Object.keys(CHAR_SPRITES).forEach(function (id) {
@@ -6706,6 +7041,114 @@
       "......kkkk......",
       "................"
     ],
+    drill: [
+      "................",
+      "..kkkk..........",
+      ".kddddk.........",
+      "kdssssdk..kk....",
+      "kdsssssdk.kssk..",
+      ".kddddddksssk...",
+      "..kkkkkkksssk...",
+      "....kkkkksssk...",
+      "......kkkssk....",
+      ".......kksk.....",
+      "......kssk......",
+      ".....kssk.......",
+      "....kssk........",
+      "...kkk..........",
+      "................",
+      "................"
+    ],
+    earthdrill: [
+      "................",
+      ".kkkkk..........",
+      "kdddddk.........",
+      "kdsYYsdk..kk....",
+      "kdsYYssdk.kssk..",
+      ".kddddddksssk...",
+      "..kkkkkkksssk...",
+      ".o..kkkkksssk...",
+      "oo....kkkssk....",
+      ".o.....kksk.....",
+      "......kssk..o...",
+      ".....kssk..oo...",
+      "....kssk....o...",
+      "...kkk..........",
+      "................",
+      "................"
+    ],
+    song: [
+      ".......kk.......",
+      "......kPPk......",
+      "PPPPPPkPPkPPPPPP",
+      "......kPPk......",
+      "......kP........",
+      "......kP...kk...",
+      "......kP..kCCk..",
+      "CCCCCCkPCCkCCkCC",
+      ".....kkP..kCCk..",
+      "....kPPk...kk...",
+      "...kPPPPk.......",
+      "...kPPPPk.......",
+      "....kkkk........",
+      "................",
+      "................",
+      "................"
+    ],
+    starchorus: [
+      "..Y....kk....Y..",
+      "......kYYk......",
+      ".Y....kYYk....Y.",
+      "......kYYk......",
+      "......kY........",
+      "..kk..kY...kk...",
+      ".kCCk.kY..kPPk..",
+      ".kCCk.kY..kPPk..",
+      "..kk.kkY...kk...",
+      "....kYYk........",
+      "...kYYYYk.......",
+      "...kYYYYk.......",
+      "....kkkk........",
+      "................",
+      "................",
+      "................"
+    ],
+    cat: [
+      "................",
+      ".kk........kk...",
+      ".kok......kok...",
+      ".kook....kook...",
+      "..koooooooook...",
+      ".kowwoooowwok...",
+      ".kowkwoowkwok...",
+      ".kooookkooook...",
+      "..koooooooook...",
+      ".kooooooooook...",
+      "koooooooooook...",
+      "kok.kok.kok.....",
+      ".kk..kk..kk.....",
+      "................",
+      "................",
+      "................"
+    ],
+    beastking: [
+      "................",
+      "...kk....kk.....",
+      "..kYYk..kYYk....",
+      ".kYooYkkYooYk...",
+      ".kooooooooook...",
+      "kowwoooooowwok..",
+      "kowkwoooowkwok..",
+      "koooookkoooook..",
+      ".kooooooooook...",
+      "kkooooooooookk..",
+      ".kooooooooook...",
+      ".kok.kok.kok....",
+      "..kk..kk..kk....",
+      "................",
+      "................",
+      "................"
+    ],
     piggybank: [
       "......kkkk......",
       ".....kyyyyk.....",
@@ -6874,6 +7317,52 @@
       drawPixelRect(x - w / 2 + 1, barY + 1, (w - 2) * clamp(e.hp / e.maxHp, 0, 1), 4, '#ff4757');
     }
   }
+  var CAT_ROWS = [
+    '..............',
+    '.kk........kk.',
+    '.kOk......kOk.',
+    '.kOOk....kOOk.',
+    '..kOOOOOOOOOk.',
+    '.kOwwOOOOwwOk.',
+    '.kOwkwOOwkwOk.',
+    '.kOOOOkkOOOOk.',
+    '..kOOOOOOOOOk.',
+    '.kOOOOOOOOOOkk',
+    'kOOOOOOOOOOOk.',
+    'kOk.kOk.kOk...',
+    '.kk..kk..kk...'
+  ];
+  var CAT_ROWS_BIG = [
+    '...kk....kk...',
+    '..kYYk..kYYk..',
+    '.kYOOYkkYOOYk.',
+    '.kOOOOOOOOOOk.',
+    'kOwwOOOOOOwwOk',
+    'kOwkwOOOOwkwOk',
+    'kOOOOOkkOOOOOk',
+    '.kOOOOOOOOOOk.',
+    'kkOOOOOOOOOOkk',
+    '.kOOOOOOOOOOk.',
+    '.kOk.kOk.kOk..',
+    '..kk..kk..kk..'
+  ];
+  function drawCat(x, y, scale, flip, big) {
+    var rows = big ? CAT_ROWS_BIG : CAT_ROWS;
+    var w = rows[0].length, h = rows.length;
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    if (flip) ctx.scale(-1, 1);
+    rows.forEach(function (row, ry) {
+      for (var rx = 0; rx < row.length; rx++) {
+        var ch = row.charAt(rx);
+        if (ch === '.' || !PAL[ch]) continue;
+        ctx.fillStyle = ch === 'O' ? (big ? '#e8590c' : '#ff922b') : PAL[ch];
+        ctx.fillRect(Math.round((rx - w / 2) * scale), Math.round((ry - h / 2) * scale),
+          Math.ceil(scale), Math.ceil(scale));
+      }
+    });
+    ctx.restore();
+  }
   function drawGame() {
     var p = game.player;
     var shakeX = game.shake ? rand(-game.shake, game.shake) : 0;
@@ -6986,6 +7475,21 @@
         var ra = game.time * 1.6 + ri * Math.PI * 2 / 5;
         drawPixelRect(x + Math.cos(ra) * c.radius * 0.84 - 4, y + Math.sin(ra) * c.radius * 0.84 - 4, 8, 8, '#bf80ff');
       }
+      ctx.restore();
+    });
+    // Evolved-drill trenches left in the ground.
+    game.trenches.forEach(function (t) {
+      var x = t.x - camX, y = t.y - camY;
+      if (x < -120 || y < -120 || x > viewW + 120 || y > viewH + 120) return;
+      var fade = clamp((t.until - game.time) / 3.2, 0, 1);
+      ctx.save();
+      ctx.globalAlpha = 0.25 + fade * 0.55;
+      ctx.fillStyle = '#2b1a12';
+      ctx.beginPath(); ctx.ellipse(x, y, t.r, t.r * 0.55, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,146,43,0.8)';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(x, y, t.r * 0.82, t.r * 0.44, 0, 0, Math.PI * 2); ctx.stroke();
+      drawPixelRect(x - t.r * 0.5, y - 3, t.r, 6, 'rgba(255,212,59,0.55)');
       ctx.restore();
     });
     // Treasure chests from elites.
@@ -7141,6 +7645,23 @@
         ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(x, y, 27, 0, Math.PI * 2); ctx.stroke();
         ctx.restore();
+      } else if (ef.kind === 'scratch') {
+        ctx.save();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = ef.big ? 6 : 4; ctx.lineCap = 'round';
+        for (var sci = -1; sci <= 1; sci++) {
+          ctx.beginPath();
+          ctx.moveTo(x + sci * 13 - 8, y - 20);
+          ctx.lineTo(x + sci * 13 + 8, y + 20);
+          ctx.stroke();
+        }
+        ctx.restore();
+      } else if (ef.kind === 'roar') {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255,212,59,0.9)'; ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.arc(x, y, ef.r, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(x, y, ef.r * 0.78, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
       } else if (ef.kind === 'meteor') {
         if (!ef.done) {
           ctx.save();
@@ -7158,6 +7679,55 @@
           ctx.restore();
         }
       }
+    });
+    // Hidden weapons on the field: drills, song rings, cats.
+    game.songRings.forEach(function (ring) {
+      if (game.time < ring.startAt) return;
+      var x = p.x - camX, y = p.y - camY;
+      var fade = clamp(1 - ring.r / (ring.maxR + ring.band), 0, 1);
+      ctx.save();
+      ctx.strokeStyle = ring.evolved ? 'rgba(255,228,94,' + (0.35 + fade * 0.6) + ')'
+        : 'rgba(158,224,255,' + (0.35 + fade * 0.6) + ')';
+      ctx.lineWidth = Math.max(4, ring.band * 0.42);
+      ctx.beginPath(); ctx.arc(x, y, ring.r, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,' + (0.3 + fade * 0.6) + ')';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(x, y, ring.r, 0, Math.PI * 2); ctx.stroke();
+      for (var ni = 0; ni < 6; ni++) {
+        var na = game.time * 2.2 + ni * Math.PI / 3;
+        var nx = x + Math.cos(na) * ring.r, ny = y + Math.sin(na) * ring.r;
+        drawPixelRect(nx - 3, ny - 12, 6, 16, ring.evolved ? '#ffe45e' : '#9ee0ff');
+        drawPixelRect(nx - 3, ny - 12, 12, 5, ring.evolved ? '#ffe45e' : '#9ee0ff');
+        drawPixelRect(nx - 7, ny + 2, 9, 7, '#ffffff');
+      }
+      ctx.restore();
+    });
+    game.drills.forEach(function (d) {
+      var x = d.x - camX, y = d.y - camY;
+      if (x < -120 || y < -120 || x > viewW + 120 || y > viewH + 120) return;
+      drawShadow(x, y + d.r * 0.7, d.r * 0.9);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(d.angle);
+      var s2 = d.r / 26;
+      drawPixelRect(-30 * s2, -13 * s2, 26 * s2, 26 * s2, '#2b2f3a');
+      drawPixelRect(-30 * s2, -13 * s2, 26 * s2, 7 * s2, '#454e66');
+      drawPixelRect(-38 * s2, -8 * s2, 10 * s2, 16 * s2, '#ff922b');
+      for (var ti = 0; ti < 4; ti++) {
+        var tx2 = (-4 + ti * 11) * s2;
+        var tw = (26 - ti * 5) * s2;
+        var off = Math.sin(d.spin + ti * 1.7) * 4 * s2;
+        drawPixelRect(tx2, -tw / 2 + off, 9 * s2, tw, ti % 2 ? '#7e8ba3' : '#454e66');
+        drawPixelRect(tx2, -tw / 2 + off, 9 * s2, 4 * s2, '#d0d7e2');
+      }
+      drawPixelRect(38 * s2, -4 * s2, 12 * s2, 8 * s2, '#d0d7e2');
+      ctx.restore();
+    });
+    game.cats.forEach(function (c) {
+      var x = c.x - camX, y = c.y - camY;
+      if (x < -90 || y < -90 || x > viewW + 90 || y > viewH + 90) return;
+      drawShadow(x, y + (c.big ? 30 : 20), c.big ? 30 : 20);
+      drawCat(x, y + Math.sin(c.walk) * 2, c.big ? 4.4 : 3.1, c.flip, c.big);
     });
     game.particles.forEach(function (pt) {
       drawPixelRect(pt.x - camX - pt.size / 2, pt.y - camY - pt.size / 2, pt.size, pt.size, pt.color);
@@ -7349,7 +7919,20 @@
     { id: 'comboVolcanoDragon', tier: 'gold', name: '火山と竜の息吹', desc: '火山で、竜の息吹を作ってクリアする', metric: 'comboVolcanoDragon', target: 1 },
     { id: 'comboSnowSacred', tier: 'silver', name: '雪原と聖なる結界', desc: '雪原で、聖なる結界を作ってクリアする', metric: 'comboSnowSacred', target: 1 },
     { id: 'comboGrassStarwand', tier: 'silver', name: '草原と星屑の杖', desc: '草原で、星屑の杖を作ってクリアする', metric: 'comboGrassStarwand', target: 1 },
-    { id: 'comboVolcanoGuardian', tier: 'gold', name: '火山と図書館の守護者', desc: '火山で、図書館の守護者を作ってクリアする', metric: 'comboVolcanoGuardian', target: 1 }
+    { id: 'comboVolcanoGuardian', tier: 'gold', name: '火山と図書館の守護者', desc: '火山で、図書館の守護者を作ってクリアする', metric: 'comboVolcanoGuardian', target: 1 },
+    { id: 'evoStarwand', tier: 'gold', name: '星屑の杖を作った', desc: '星屑の杖へ進化させる', metric: 'evoMadeStarwand', target: 1, unlock: true, hidden: true },
+    { id: 'evoDragonbreath', tier: 'gold', name: '竜の息吹を作った', desc: '竜の息吹へ進化させる', metric: 'evoMadeDragonbreath', target: 1, unlock: true, hidden: true },
+    { id: 'evoGuardian', tier: 'gold', name: '図書館の守護者を作った', desc: '図書館の守護者へ進化させる', metric: 'evoMadeGuardian', target: 1, unlock: true, hidden: true },
+    { id: 'evoStormring', tier: 'gold', name: '嵐の指輪を作った', desc: '嵐の指輪へ進化させる', metric: 'evoMadeStormring', target: 1, unlock: true, hidden: true },
+    { id: 'evoTwinmoon', tier: 'gold', name: '双月のブーメランを作った', desc: '双月のブーメランへ進化させる', metric: 'evoMadeTwinmoon', target: 1, unlock: true, hidden: true },
+    { id: 'evoSacred', tier: 'gold', name: '聖なる結界を作った', desc: '聖なる結界へ進化させる', metric: 'evoMadeSacred', target: 1, unlock: true, hidden: true },
+    { id: 'evoLifewhip', tier: 'gold', name: 'いのちのムチを作った', desc: 'いのちのムチへ進化させる', metric: 'evoMadeLifewhip', target: 1, unlock: true, hidden: true },
+    { id: 'secretDrill', tier: 'gold', name: '大地を掘る者', desc: 'エンドレスで15分生き残る', metric: 'endlessBestSec', target: 900, hidden: true, weaponUnlock: 'くろがねドリル' },
+    { id: 'secretSong', tier: 'gold', name: '歌姫の境地', desc: '150問連続で正解する', metric: 'bestCombo', target: 150, hidden: true, weaponUnlock: 'まほうの歌' },
+    { id: 'secretCat', tier: 'gold', name: 'ツボ割り達人', desc: 'ツボを合計300個割る', metric: 'potsBroken', target: 300, hidden: true, weaponUnlock: 'あばれ猫' },
+    { id: 'evoEarthdrill', tier: 'gold', name: '大地のドリルを作った', desc: '大地のドリルへ進化させる', metric: 'evoMadeEarthdrill', target: 1, hidden: true },
+    { id: 'evoStarchorus', tier: 'gold', name: '星空の合唱を作った', desc: '星空の合唱へ進化させる', metric: 'evoMadeStarchorus', target: 1, hidden: true },
+    { id: 'evoBeastking', tier: 'gold', name: '百獣の王を作った', desc: '百獣の王へ進化させる', metric: 'evoMadeBeastking', target: 1, hidden: true }
   ];
   function trophyMetric(metric) {
     var st = save.stats || {};
@@ -7397,7 +7980,8 @@
         var trumpNote = '';
         TRUMPS.forEach(function (tp) { if (tp.unlock === t.id) trumpNote = '。取るとトランプ「' + tp.name + '」が使えるようになる'; });
         if (t.id === 'plays10') trumpNote = '。取ると「トランプ」が使えるようになる';
-        card.querySelector('.tDesc').textContent = t.desc + (t.unlock ? '。取ると新しいキャラが使えるようになる' : '') + trumpNote;
+        card.querySelector('.tDesc').textContent = t.desc + (t.unlock ? '。取ると新しいキャラが使えるようになる' : '') +
+          (t.weaponUnlock ? '。取ると武器「' + t.weaponUnlock + '」が使えるようになる' : '') + trumpNote;
         card.querySelector('.tProg').textContent = has ? '達成！' : prog.toLocaleString('ja-JP') + ' / ' + t.target.toLocaleString('ja-JP');
       }
       grid.appendChild(card);
@@ -7435,14 +8019,24 @@
     { id: 'magnetprof', name: '磁石博士', weapon: 'rune', sprite: 'mage', recolor: { l: '#e8590c', L: '#ffa94d', m: '#1971c2' }, unlock: 'correct2000', price: 900, desc: '追尾ルーン。宝石が遠くから寄ってきて経験値も多いけど攻撃が弱い', cond: '正解2000問で開放', magnetMul: 2, xpMul: 1.3, dmgMul: 0.75 },
     { id: 'oneshot', name: '一発屋の砲手', weapon: 'axe', sprite: 'player', recolor: { c: '#f08c00', C: '#ffe066', u: '#7a2d00' }, unlock: 'evo10', price: 1100, desc: 'おおきな斧。攻撃の範囲がとても広く強いけど、ゲージがたまりにくい', cond: '進化コレクターで開放', areaMul: 1.4, dmgMul: 1.3, costMul: 1.5 },
     { id: 'boxmaster', name: 'なんでも屋の弟子', weapon: 'wand', sprite: 'player', recolor: {}, unlock: 'secretPots', hidden: true, boxStart: true, price: 2200, desc: '冒険の前に、好きな武器を1つ選んで始められる', cond: '秘密のトロフィーで開放' },
-    { id: 'starheir', name: '星屑の継承者', weapon: 'starwand', sprite: 'player', recolor: {}, unlock: 'secretHp1', hidden: true, price: 2600, desc: '星屑の杖。最初から進化武器を持っているけど、HPが少なく足も遅い', cond: '秘密のトロフィーで開放', hpAdd: -50, speedMul: 0.85 },
+    { id: 'starheir', name: '星屑の継承者', weapon: 'starwand', sprite: 'player', recolor: {}, unlock: ['secretHp1', 'evoStarwand'], hidden: true, price: 2600, desc: '星屑の杖。最初から進化武器を持っているけど、HPが少なく足も遅い', cond: '秘密のトロフィーで開放', hpAdd: -50, speedMul: 0.85 },
+    { id: 'dragonheir', name: '竜炎の使い手', weapon: 'dragonbreath', sprite: 'player', recolor: {}, unlock: 'evoDragonbreath', hidden: true, price: 2400, desc: '竜の息吹。最初から進化武器を持っているけど、HPが少なく足も遅い', cond: '秘密のトロフィーで開放', hpAdd: -40, speedMul: 0.9 },
+    { id: 'librarian', name: '図書館の番人', weapon: 'guardian', sprite: 'mage', recolor: {}, unlock: 'evoGuardian', hidden: true, price: 2200, desc: '図書館の守護者。最初から進化武器を持っているけど、足が遅くゲージもたまりにくい', cond: '秘密のトロフィーで開放', hpAdd: -20, speedMul: 0.85, costMul: 1.2 },
+    { id: 'stormprophet', name: '嵐の預言者', weapon: 'stormring', sprite: 'mage', recolor: {}, unlock: 'evoStormring', hidden: true, price: 2600, desc: '嵐の指輪。最初から進化武器を持っているけど、HPがとても少ない', cond: '秘密のトロフィーで開放', hpAdd: -50, speedMul: 0.92 },
+    { id: 'twinmoonheir', name: '双月の剣士', weapon: 'twinmoon', sprite: 'player', recolor: {}, unlock: 'evoTwinmoon', hidden: true, price: 2400, desc: '双月のブーメラン。最初から進化武器を持っているけど、HPが少なく攻撃も少し弱い', cond: '秘密のトロフィーで開放', hpAdd: -30, dmgMul: 0.9 },
+    { id: 'sacredmaiden', name: '聖域の巫女', weapon: 'sacred', sprite: 'mage', recolor: {}, unlock: 'evoSacred', hidden: true, price: 2800, desc: '聖なる結界。最初から進化武器を持っているけど、HPが少なく足も遅い', cond: '秘密のトロフィーで開放', hpAdd: -40, speedMul: 0.88, dmgMul: 0.9 },
+    { id: 'lifeheir', name: 'いのちの守り人', weapon: 'lifewhip', sprite: 'player', recolor: {}, unlock: 'evoLifewhip', hidden: true, price: 2300, desc: 'いのちのムチ。最初から進化武器を持っているけど、HPが少なく足も少し遅い', cond: '秘密のトロフィーで開放', hpAdd: -30, speedMul: 0.9 },
     { id: 'phoenix', name: '不死鳥の子', weapon: 'flame', sprite: 'mage', recolor: { l: '#e63946', L: '#ffb703', m: '#911926' }, unlock: 'plays10', price: 700, desc: 'ほのおの扇。1回復活できるけどHPと攻撃が少し低い', cond: '常連さんで開放', reviveAdd: 1, hpAdd: -20, dmgMul: 0.9 }
   ];
   function charById(id) {
     for (var i = 0; i < CHARACTERS.length; i++) if (CHARACTERS[i].id === id) return CHARACTERS[i];
     return CHARACTERS[0];
   }
-  function charUnlocked(ch) { return !ch.unlock || !!save.trophies[ch.unlock]; }
+  function charUnlocked(ch) {
+    if (!ch.unlock) return true;
+    if (Array.isArray(ch.unlock)) return ch.unlock.some(function (id) { return !!save.trophies[id]; });
+    return !!save.trophies[ch.unlock];
+  }
   function charOwned(ch) { return ch.id === 'ice' || !!(save.ownedChars && save.ownedChars[ch.id]) || save.selectedChar === ch.id; }
   var pendingCharBuy = null;
   var charBuyMsg = '';
@@ -7549,6 +8143,10 @@
     st.totalCorrect += game.correct;
     st.totalKills += game.kills;
     st.evolutions += game.evolutions || 0;
+    Object.keys(game.evolvedMade || {}).forEach(function (id) {
+      var key = 'evoMade' + id.charAt(0).toUpperCase() + id.slice(1);
+      st[key] = 1;
+    });
     st.bestEvolutionsRun = Math.max(st.bestEvolutionsRun || 0, game.evolutions || 0);
     st.coinsEarned += coins;
     st.bestCombo = Math.max(st.bestCombo, game.maxCombo);
@@ -7878,7 +8476,7 @@
     out.ownedChars.ice = 1;
     if (out.selectedChar) out.ownedChars[out.selectedChar] = 1;
     if (data.stats && typeof data.stats === 'object') {
-      ['totalCorrect','totalKills','evolutions','coinsEarned','bestCombo','bestLevel','hardClear','oniClear','noMissClear','fastBossClear','snowClear','volcanoClear','grassScore','snowScore','volcanoScore','grassFast','snowFast','volcanoFast','hp80Clear','hp50Clear','hp20Clear','hp10Clear','potsBroken','trumpClear','endlessBestSec','hp1Clear','bestEvolutionsRun','chest5Count','fullHpClear','soloWeaponClear','curseMaxClear','noMissLv6Clear','trumpOniClear','comboSnowqueenSnow','comboLavaknightVolcano','comboIceVolcano','comboOniVolcano','comboStarheirStarwand','comboWitchDragon','comboArcherStorm','comboDancerTwinmoon','comboVolcanoDragon','comboSnowSacred','comboGrassStarwand','comboVolcanoGuardian'].forEach(function (key) {
+      ['totalCorrect','totalKills','evolutions','coinsEarned','bestCombo','bestLevel','hardClear','oniClear','noMissClear','fastBossClear','snowClear','volcanoClear','grassScore','snowScore','volcanoScore','grassFast','snowFast','volcanoFast','hp80Clear','hp50Clear','hp20Clear','hp10Clear','potsBroken','trumpClear','endlessBestSec','hp1Clear','bestEvolutionsRun','chest5Count','fullHpClear','soloWeaponClear','curseMaxClear','noMissLv6Clear','trumpOniClear','comboSnowqueenSnow','comboLavaknightVolcano','comboIceVolcano','comboOniVolcano','comboStarheirStarwand','comboWitchDragon','comboArcherStorm','comboDancerTwinmoon','comboVolcanoDragon','comboSnowSacred','comboGrassStarwand','comboVolcanoGuardian','evoMadeStarwand','evoMadeDragonbreath','evoMadeGuardian','evoMadeStormring','evoMadeTwinmoon','evoMadeSacred','evoMadeLifewhip','evoMadeEarthdrill','evoMadeStarchorus','evoMadeBeastking'].forEach(function (key) {
         out.stats[key] = Math.max(0, Math.floor(Number(data.stats[key]) || 0));
       });
       if (data.stats.levelClears && typeof data.stats.levelClears === 'object') {
@@ -8316,6 +8914,8 @@
         bossHpPct: game.boss ? Math.max(0, game.boss.hp / game.boss.maxHp * 100) : null,
         chests: game.chests.length,
         circles: game.circles.length,
+        drills: game.drills.length, trenches: game.trenches.length,
+        songRings: game.songRings.length, cats: game.cats.length,
         eraserCharges: game.eraserCharges,
         reviveCharges: game.reviveCharges,
         leafShield: game.leafShield || 0,
@@ -8345,6 +8945,8 @@
       fire: function (id) { return fireWeapon(id); },
       addGauge: function (n) { addGauge(n); },
       evolutionChoices: function () { return evolutionChoices().map(function (c) { return c.id; }); },
+      poolIds: function () { return choicePool().map(function (c) { return c.kind + ':' + c.id; }); },
+      freeIds: function () { return freeChoiceOptions('weapon').map(function (c) { return c.id; }); },
       cardNames: function () { return Array.prototype.map.call(cardRow.querySelectorAll('.cardName'), function (el) { return el.textContent; }); },
       answer: function (correct) {
         if (!game.question) return;
