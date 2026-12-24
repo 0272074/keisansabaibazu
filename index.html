@@ -487,6 +487,14 @@
   .trophyCard .tDesc { font-size: 11px; line-height: 1.3; }
   .trophyCard .tProg { font-size: 11px; margin-top: 1px; }
   #charGrid, #historyList, #evoList { touch-action: pan-y; }
+  /* Scrollable lists: every child (cards are <button>s, which default to
+     touch-action:none) must allow vertical panning, or a finger starting
+     on a card cannot scroll the list on touch devices. */
+  #shopGrid, #trophyGrid, #charGrid, #historyList, #evoList, #trumpGrid, #cardRow.freeMode {
+    -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  }
+  #shopGrid *, #trophyGrid *, #charGrid *, #historyList *, #evoList *,
+  #trumpGrid *, #cardRow.freeMode * { touch-action: pan-y; }
   @media (max-width: 700px) { #trophyGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   #charOverlay { z-index: 32; }
   #transferOverlay { z-index: 70; }
@@ -1581,7 +1589,7 @@
     { id: 'curse',  name: '挑発の旗',   icon: 'flag',       max: 5, base: 300, desc: '敵の湧きとHPが段階ごとに+10%。敵が増えて強くなる分、倒せば経験値もコインも増える。買った段階の範囲で有効段階を下げられる' }
   ];
   var SAVE_KEY = 'keisan-survivors-save-v1';
-  var VERSION = '1.24.5';
+  var VERSION = '1.24.6';
   var LOG_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSfkM2QAu7lGp0jmrO1sSVtiEhAS8w3RLZM7Z24A8jcpw1_W7A/formResponse';
   var SHEET_ID = '10W6KMFLIqbFZuEvnd5yDXq8ruZfG9QyUQKzrs0HdY0Q'; /* 記録用スプレッドシートのID（読み戻し用） */
   var currentUser = null;
@@ -1746,6 +1754,7 @@
   }
   document.getElementById('versionLabel').textContent = 'バージョン ' + VERSION;
   var UPDATE_HISTORY = [
+    { version: '1.24.6', date: '2026-12-24', notes: ['スマホでキャラクター選択などの一覧が指でスクロールできなかった不具合を直した'] },
     { version: '1.24.5', date: '2026-12-24', notes: ['スマホでレベルアップの選択肢に「進化の相手」の目印が付いたとき、カードの表示が崩れてしまう不具合を直した'] },
     { version: '1.24.4', date: '2026-12-24', notes: ['スマホで画面を2回続けてタップしたときに、画面が拡大して戻らなくなってしまう不具合を直した'] },
     { version: '1.24.3', date: '2026-12-24', notes: ['先生用の記録の送信を減らした。開くたびのアクセス記録をやめ、買い物の保存は画面を閉じたときにまとめて送るようになった'] },
@@ -1949,6 +1958,27 @@
   }
   function choiceTapBlocked(ev) {
     return performance.now() < choiceGuardUntil || !!choiceGuardPointers[ev.pointerId];
+  }
+  // Tap (press + release without moving) for buttons inside scrollable
+  // lists. Acting on pointerdown would fire while the user is trying to
+  // scroll, and re-rendering the list would reset the scroll position.
+  // With touch-action: pan-y the browser takes over a scroll drag and
+  // sends pointercancel, so only a real tap reaches the handler.
+  function addTapHandler(el, fn, useGuard) {
+    var start = null;
+    el.addEventListener('pointerdown', function (ev) {
+      if (useGuard && choiceTapBlocked(ev)) { start = null; return; }
+      start = { id: ev.pointerId, x: ev.clientX, y: ev.clientY };
+    });
+    el.addEventListener('pointerup', function (ev) {
+      if (!start || ev.pointerId !== start.id) { start = null; return; }
+      var moved = Math.hypot(ev.clientX - start.x, ev.clientY - start.y);
+      start = null;
+      if (moved > 12) return;
+      ev.preventDefault();
+      fn(ev);
+    });
+    el.addEventListener('pointercancel', function () { start = null; });
   }
 
   function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
@@ -2873,15 +2903,13 @@
       card.querySelector('.trumpCond').textContent = unlocked
         ? (selectedTrump === t.id ? '選択中（タップでこのカードで始める）' : 'タップでこのカードで始める')
         : 'トロフィー「' + (trophy ? trophy.name : '') + '」で開放';
-      if (unlocked) card.addEventListener('pointerdown', function (ev) {
-        ev.preventDefault();
-        if (choiceTapBlocked(ev)) return;
+      if (unlocked) addTapHandler(card, function (ev) {
         selectedTrump = t.id;
         Array.prototype.forEach.call(grid.children, function (c) { c.classList.remove('selected'); });
         card.classList.add('selected');
         document.getElementById('trumpOverlay').classList.remove('show');
         startGame();
-      });
+      }, true);
       grid.appendChild(card);
     });
   }
@@ -3021,8 +3049,7 @@
         controls.querySelector('[data-curse-delta="-1"]').disabled = save.curseActive <= 0;
         controls.querySelector('[data-curse-delta="1"]').disabled = save.curseActive >= lv;
         Array.prototype.forEach.call(controls.querySelectorAll('.curseBtn'), function (btn) {
-          btn.addEventListener('pointerdown', function (ev) {
-            ev.preventDefault();
+          addTapHandler(btn, function (ev) {
             save.curseActive = clamp(save.curseActive + Number(btn.dataset.curseDelta), 0, permLv('curse'));
             persistSave(); markCloudSavePending();
             renderShop();
@@ -3041,8 +3068,7 @@
       } else {
         buy.textContent = '買う　コイン ' + cost.toLocaleString('ja-JP') + '枚';
         buy.disabled = save.coins < cost;
-        buy.addEventListener('pointerdown', function (ev) {
-          ev.preventDefault();
+        addTapHandler(buy, function (ev) {
           buyPerm(def);
         });
       }
@@ -3931,12 +3957,10 @@
       btn.querySelector('.fName').textContent = meta.name;
       btn.querySelector('.fLv').textContent = (opt.kind === 'weapon' ? '武器' : '道具') + '　' +
         (opt.curLv === 0 ? '新しく手に入れる' : 'Lv' + opt.curLv + ' → Lv' + opt.nextLv);
-      btn.addEventListener('pointerdown', function (ev) {
-        ev.preventDefault();
-        if (choiceTapBlocked(ev)) return;
+      addTapHandler(btn, function (ev) {
         cardRow.className = '';
         applyChoice(opt);
-      });
+      }, true);
       cardRow.appendChild(btn);
     });
   }
@@ -7209,8 +7233,7 @@
         }
         else card.querySelector('.cCond').textContent = currentChar().id === ch.id ? '使用中' : 'タップで使う';
       }
-      if (unlocked) card.addEventListener('pointerdown', function (ev) {
-        ev.preventDefault();
+      if (unlocked) addTapHandler(card, function (ev) {
         var boughtChar = false;
         if (!owned) {
           if (pendingCharBuy !== ch.id) {
