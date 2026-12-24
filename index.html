@@ -875,10 +875,30 @@
     .selectLabel { font-size: 16px; margin: 10px 0 5px; }
     .choiceRow { gap: 6px; }
     .choiceButton { min-width: 0; flex: 1 1 28%; min-height: 48px; padding: 7px 6px; font-size: 16px; }
-    #setupOverlay .panel { padding-top: 44px; padding-bottom: 46px; }
-    #setupCharRow img { width: 40px; height: 40px; }
-    #setupCharName { font-size: 16px; }
-    #charButton { min-height: 44px; font-size: 16px; padding: 7px 12px; }
+    /* Setup must fit a phone viewport (Safari chrome eats height):
+       compact rows, difficulty in one row of four, start/back side by
+       side and pinned to the panel bottom as a safety net. */
+    #setupOverlay .panel { max-height: 100%; overflow-y: auto; touch-action: pan-y; padding: 40px 10px 8px; }
+    #setupOverlay h2 { font-size: 26px; margin: 0; }
+    #setupOverlay .selectLabel { font-size: 14px; margin: 7px 0 3px; }
+    #setupOverlay .choiceRow { display: grid; gap: 5px; }
+    #gradeChoices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    #difficultyChoices { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    #stageChoices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    #setupOverlay .choiceButton { min-height: 42px; padding: 5px 2px; font-size: 15px; }
+    #difficultyChoices .choiceButton { font-size: 14px; }
+    #setupCharRow { margin: 2px 0; gap: 8px; }
+    #setupCharRow img { width: 36px; height: 36px; }
+    #setupCharName { font-size: 15px; }
+    #charButton { min-height: 40px; font-size: 15px; padding: 6px 10px; }
+    #rankingBox { font-size: 13px; margin-top: 6px; line-height: 1.4; }
+    #setupOverlay .titleButtons { flex-direction: row; gap: 8px; margin-top: 8px; position: sticky; bottom: 0; padding: 6px 0 2px; background: linear-gradient(180deg, rgba(16,27,69,0), #101b45 35%); }
+    #setupStartButton { flex: 1 1 auto; min-height: 50px; font-size: 20px; }
+    #setupBackButton { flex: 0 0 auto; min-height: 50px; font-size: 17px; padding: 8px 16px; }
+    /* Any overlay panel may scroll internally on a phone instead of
+       pushing its buttons off-screen. */
+    .overlay .panel { max-height: 100%; overflow-y: auto; touch-action: pan-y; }
+    #speedToggle { top: 42px; bottom: auto; left: auto; right: 8px; }
     #shopOverlay .panel, #trophyOverlay .panel { padding: 10px 8px; }
     #shopOverlay h2, #trophyOverlay h2 { font-size: 25px; }
     #shopGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
@@ -1385,7 +1405,7 @@
     { id: 'curse',  name: '挑発の旗',   icon: 'flag',       max: 5, base: 300, desc: '敵の湧きとHPが段階ごとに+10%。敵が増えて強くなる分、倒せば経験値もコインも増える。買った段階の範囲で有効段階を下げられる' }
   ];
   var SAVE_KEY = 'keisan-survivors-save-v1';
-  var VERSION = '1.23.2';
+  var VERSION = '1.23.3';
   var LOG_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSfkM2QAu7lGp0jmrO1sSVtiEhAS8w3RLZM7Z24A8jcpw1_W7A/formResponse';
   var SHEET_ID = '10W6KMFLIqbFZuEvnd5yDXq8ruZfG9QyUQKzrs0HdY0Q'; /* 記録用スプレッドシートのID（読み戻し用） */
   var currentUser = null;
@@ -1541,6 +1561,7 @@
   sendLog({ type: 'access', screenW: window.innerWidth, screenH: window.innerHeight });
   document.getElementById('versionLabel').textContent = 'バージョン ' + VERSION;
   var UPDATE_HISTORY = [
+    { version: '1.23.3', date: '2026-12-24', notes: ['スマホの縦持ちで、準備画面の「ぼうけん開始」ボタンが画面の外に出てしまう不具合を直した'] },
     { version: '1.23.2', date: '2026-12-24', notes: ['スマホの縦持ち・横持ちでも遊びやすいように画面の並びを調整した'] },
     { version: '1.23.1', date: '2026-12-24', notes: ['プレイ記録に分析用のデータを追加した'] },
     { version: '1.23.0', date: '2026-12-24', notes: ['ツボから出たアイテムも、磁石の範囲に入ると寄ってくるようになった', 'レベルアップで「スキップ」と「選択肢を消す」が使えるようになった。ショップで買うと回数が増える', 'ひきなおし・スキップ・選択肢削除は、ショップで10段階まで買えるようになった'] },
@@ -7244,7 +7265,7 @@
   document.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
   document.addEventListener('gesturestart', function (ev) { ev.preventDefault(); });
   document.addEventListener('touchmove', function (ev) {
-    if (ev.target && ev.target.closest && ev.target.closest('#shopGrid, #trophyGrid, #charGrid, #historyList, #evoList, #trumpGrid, #cardRow.freeMode')) return;
+    if (ev.target && ev.target.closest && ev.target.closest('#shopGrid, #trophyGrid, #charGrid, #historyList, #evoList, #trumpGrid, #cardRow.freeMode, .overlay .panel')) return;
     ev.preventDefault();
   }, { passive: false });
 
