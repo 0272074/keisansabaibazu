@@ -535,6 +535,8 @@
   #phoneButton { font-size: 14px; color: #3a2400; background: linear-gradient(180deg, #ffe45e, #ffb52e); border: 2px solid #ffd700; border-radius: 10px; padding: 6px 12px; box-shadow: 0 0 10px rgba(255,215,0,.55), 0 2px 0 #8a5a00; animation: phonePulse 2.2s ease-in-out infinite; }
   #phoneButton:active { transform: translateY(1px); }
   @keyframes phonePulse { 0%, 100% { box-shadow: 0 0 6px rgba(255,215,0,.45), 0 2px 0 #8a5a00; } 50% { box-shadow: 0 0 18px rgba(255,215,0,.95), 0 2px 0 #8a5a00; } }
+  #rankingBox { margin-top: 10px; font-weight: 800; line-height: 1.5; }
+  #allRankingBox { margin-top: 2px; color: #ffe45e; font-weight: 900; line-height: 1.5; min-height: 1.5em; }
   #setupCharRow { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 6px 0 4px; }
   #setupCharRow img { width: 48px; height: 48px; image-rendering: pixelated; }
   #setupCharName { font-size: 19px; font-weight: 900; }
@@ -913,6 +915,7 @@
     #setupCharName { font-size: 15px; }
     #charButton { min-height: 40px; font-size: 15px; padding: 6px 10px; }
     #rankingBox { font-size: 13px; margin-top: 6px; line-height: 1.4; }
+    #allRankingBox { font-size: 13px; margin-top: 1px; line-height: 1.4; }
     #setupOverlay .titleButtons { flex-direction: row; gap: 8px; margin-top: 8px; position: sticky; bottom: 0; padding: 6px 0 2px; background: linear-gradient(180deg, rgba(16,27,69,0), #101b45 35%); }
     #setupStartButton { flex: 1 1 auto; min-height: 50px; font-size: 20px; }
     #setupBackButton { flex: 0 0 auto; min-height: 50px; font-size: 17px; padding: 8px 16px; }
@@ -1262,6 +1265,7 @@
     <div class="selectLabel">ステージ</div>
     <div id="stageChoices" class="choiceRow"></div>
     <div id="rankingBox"></div>
+    <div id="allRankingBox"></div>
     <div class="titleButtons">
       <button id="setupStartButton" class="primaryButton" type="button">ぼうけん開始</button>
       <button id="setupBackButton" class="secondaryButton" type="button">もどる</button>
@@ -1594,7 +1598,7 @@
     { id: 'curse',  name: '挑発の旗',   icon: 'flag',       max: 5, base: 300, desc: '敵の湧きとHPが段階ごとに+10%。敵が増えて強くなる分、倒せば経験値もコインも増える。買った段階の範囲で有効段階を下げられる' }
   ];
   var SAVE_KEY = 'keisan-survivors-save-v1';
-  var VERSION = '1.26.0';
+  var VERSION = '1.27.0';
   var LOG_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSfkM2QAu7lGp0jmrO1sSVtiEhAS8w3RLZM7Z24A8jcpw1_W7A/formResponse';
   var SHEET_ID = '10W6KMFLIqbFZuEvnd5yDXq8ruZfG9QyUQKzrs0HdY0Q'; /* 記録用スプレッドシートのID（読み戻し用） */
   var currentUser = null;
@@ -1759,6 +1763,7 @@
   }
   document.getElementById('versionLabel').textContent = 'バージョン ' + VERSION;
   var UPDATE_HISTORY = [
+    { version: '1.27.0', date: '2026-12-24', notes: ['準備画面で、選んだレベル・敵の強さ・ステージでの「みんなのハイスコア」が見られるようになった'] },
     { version: '1.26.0', date: '2026-12-24', notes: ['「ひかりのムチ」の進化「いのちのムチ」が増えた。ムチをLv5にして「厚手のコート」を持っていると進化でき、当たった敵の数に応じて少し回復する'] },
     { version: '1.25.0', date: '2026-12-24', notes: ['新しい武器が3つ増えた。「ひかりのムチ」は左右へ横一文字、「ときどめの針」は敵を止める、「まもりの葉」は攻撃を1回防ぐ盾がたまる', 'キャラ・ステージ・進化武器の組み合わせトロフィーが12個増えた'] },
     { version: '1.24.6', date: '2026-12-24', notes: ['スマホでキャラクター選択などの一覧が指でスクロールできなかった不具合を直した'] },
@@ -2945,6 +2950,24 @@
     return (endless ? '・エンドレス' : '')
       + (trumpFeatureUnlocked() ? (trump ? '・トランプあり' : '・トランプなし') : '');
   }
+  // All-user high scores shown on the setup screen. Rows are read
+  // once when the setup screen opens; changing the combo only
+  // re-renders from the cached rows.
+  var allRankingState = 'idle'; // idle | loading | ready | error
+  var allRankingRows = null;
+  function loadAllRanking() {
+    allRankingState = 'loading';
+    allRankingRows = null;
+    updateRanking();
+    fetchSheetRows().then(function (rows) {
+      allRankingRows = rows;
+      allRankingState = 'ready';
+      updateRanking();
+    }).catch(function () {
+      allRankingState = 'error';
+      updateRanking();
+    });
+  }
   function updateRanking() {
     var box = document.getElementById('rankingBox');
     if (!box) return;
@@ -2952,44 +2975,68 @@
     box.textContent = 'レベル' + selectedGrade + '・' + difficulty().name + '・' + stage().name
       + comboLabel(selectedEndless, setupTrumpOn())
       + '　自分のハイスコア：' + (own > 0 ? own.toLocaleString('ja-JP') + '点' : 'まだない');
+    var allBox = document.getElementById('allRankingBox');
+    if (!allBox) return;
+    if (allRankingState === 'loading') {
+      allBox.textContent = 'みんなのハイスコア：読み込み中…';
+    } else if (allRankingState === 'ready') {
+      var top = highScoreFromRows(allRankingRows, selectedGrade, difficulty().name, stage().name, selectedEndless, setupTrumpOn());
+      allBox.textContent = top.score > 0
+        ? 'みんなのハイスコア：' + top.score.toLocaleString('ja-JP') + '点' + (top.name ? '（' + top.name + '）' : '')
+        : 'みんなのハイスコア：まだ記録がないよ';
+    } else {
+      // idle (setup not opened yet) or read failure: show nothing.
+      allBox.textContent = '';
+    }
   }
   // Existing all-user high score for a combo, from play records and
-  // high-score records in the sheet. Resolves null when the sheet
-  // cannot be read, so we never ask for a listing name by mistake.
+  // high-score records in the sheet. The listing name from a
+  // high-score record wins over a play record at the same score;
+  // otherwise the name on the top play record is used.
+  function highScoreFromRows(rows, grade, difficultyName, stageName, endless, trump) {
+    var top = { score: 0, name: '', fromHighscore: false };
+    function consider(score, name, fromHighscore) {
+      if (score > top.score || (score === top.score && score > 0 && fromHighscore && !top.fromHighscore)) {
+        top = { score: score, name: name || '', fromHighscore: !!fromHighscore };
+      }
+    }
+    (rows || []).forEach(function (cells) {
+      if (cells[1] === 'ハイスコア') {
+        var hs = String(cells[5] || '').match(/^HS:レベル(\d)\/([^\/]+)\/([^\/]+)\/スコア(\d+)\/(.*)$/);
+        // Stage field carries suffixes: エンドレス / トランプ, plus
+        // 倍速 on older records (ignored: speed does not split).
+        var hsStage = hs ? hs[3].replace(/倍速/g, '') : '';
+        var hsEndless = hsStage.indexOf('エンドレス') >= 0;
+        var hsTrump = hsStage.indexOf('トランプ') >= 0;
+        hsStage = hsStage.replace(/エンドレス/g, '').replace(/トランプ/g, '');
+        if (hs && Number(hs[1]) === grade && hs[2] === difficultyName && hsStage === stageName && hsEndless === !!endless && hsTrump === !!trump) {
+          consider(Number(hs[4]), (hs[5] || '').trim() || cells[2] || '', true);
+        }
+        return;
+      }
+      if (cells[1] !== 'プレイ') return;
+      var result = cells[4] || '';
+      var m = result.match(/レベル(\d) \/ ([^\/]+) \/ (草原|雪原|火山) \/.*スコア(\d+)/);
+      if (m) {
+        var rowEndless = result.indexOf(' / エンドレス / ') >= 0;
+        var rowTrump = result.indexOf(' / トランプ「') >= 0;
+        if (Number(m[1]) === grade && m[2].trim() === difficultyName && m[3] === stageName && rowEndless === !!endless && rowTrump === !!trump) {
+          consider(Number(m[4]), cells[2] || '', false);
+        }
+        return;
+      }
+      var old = result.match(/レベル(\d) \/ ([^\/]+) \/.*スコア(\d+)/);
+      if (old && !endless && !trump && Number(old[1]) === grade && old[2].trim() === difficultyName && stageName === '草原') {
+        consider(Number(old[3]), cells[2] || '', false);
+      }
+    });
+    return top;
+  }
+  // Resolves null when the sheet cannot be read, so we never ask
+  // for a listing name by mistake.
   function fetchHighScore(grade, difficultyName, stageName, endless, trump) {
     return fetchSheetRows().then(function (rows) {
-      var top = 0;
-      rows.forEach(function (cells) {
-        if (cells[1] === 'ハイスコア') {
-          var hs = String(cells[5] || '').match(/^HS:レベル(\d)\/([^\/]+)\/([^\/]+)\/スコア(\d+)\//);
-          // Stage field carries suffixes: エンドレス / トランプ, plus
-          // 倍速 on older records (ignored: speed does not split).
-          var hsStage = hs ? hs[3].replace(/倍速/g, '') : '';
-          var hsEndless = hsStage.indexOf('エンドレス') >= 0;
-          var hsTrump = hsStage.indexOf('トランプ') >= 0;
-          hsStage = hsStage.replace(/エンドレス/g, '').replace(/トランプ/g, '');
-          if (hs && Number(hs[1]) === grade && hs[2] === difficultyName && hsStage === stageName && hsEndless === !!endless && hsTrump === !!trump) {
-            top = Math.max(top, Number(hs[4]));
-          }
-          return;
-        }
-        if (cells[1] !== 'プレイ') return;
-        var result = cells[4] || '';
-        var m = result.match(/レベル(\d) \/ ([^\/]+) \/ (草原|雪原|火山) \/.*スコア(\d+)/);
-        if (m) {
-          var rowEndless = result.indexOf(' / エンドレス / ') >= 0;
-          var rowTrump = result.indexOf(' / トランプ「') >= 0;
-          if (Number(m[1]) === grade && m[2].trim() === difficultyName && m[3] === stageName && rowEndless === !!endless && rowTrump === !!trump) {
-            top = Math.max(top, Number(m[4]));
-          }
-          return;
-        }
-        var old = result.match(/レベル(\d) \/ ([^\/]+) \/.*スコア(\d+)/);
-        if (old && !endless && !trump && Number(old[1]) === grade && old[2].trim() === difficultyName && stageName === '草原') {
-          top = Math.max(top, Number(old[3]));
-        }
-      });
-      return top;
+      return highScoreFromRows(rows, grade, difficultyName, stageName, endless, trump).score;
     }).catch(function () { return null; });
   }
   var pendingHighscore = null;
@@ -7749,7 +7796,7 @@
     var sp = SPRITES['char_' + ch.id];
     if (sp) document.getElementById('setupCharImg').src = sp.canvas.toDataURL();
     document.getElementById('setupOverlay').classList.add('show');
-    updateRanking();
+    loadAllRanking();
   }
   document.getElementById('startButton').addEventListener('pointerdown', function (ev) { ev.preventDefault(); openSetup(); });
   document.getElementById('setupStartButton').addEventListener('pointerdown', function (ev) {
