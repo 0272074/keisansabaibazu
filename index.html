@@ -1348,11 +1348,11 @@
 <section id="bugOverlay" class="overlay" aria-label="バグ報告">
   <div class="panel window" style="width:min(640px,100%)">
     <h2>バグ報告</h2>
-    <p>おかしいところがあったら、先生に教えてね<br>何をしていた時に、どうなったかを書いてね</p>
+    <p>おかしいところがあったら、管理者に教えてね<br>何をしていた時に、どうなったかを書いてね</p>
     <textarea id="bugText" maxlength="500" placeholder="例：ショップで買ったら画面が止まった"></textarea>
     <p id="bugMsg" aria-live="polite"></p>
     <div class="buttonRow">
-      <button id="bugSendButton" class="primaryButton" type="button">先生に送る</button>
+      <button id="bugSendButton" class="primaryButton" type="button">管理者に送る</button>
       <button id="bugCloseButton" class="secondaryButton" type="button">閉じる</button>
     </div>
   </div>
@@ -1607,7 +1607,7 @@
     { id: 'curse',  name: '挑発の旗',   icon: 'flag',       max: 5, base: 300, desc: '敵の湧きとHPが段階ごとに+10%。敵が増えて強くなる分、倒せば経験値もコインも増える。買った段階の範囲で有効段階を下げられる' }
   ];
   var SAVE_KEY = 'keisan-survivors-save-v1';
-  var VERSION = '1.29.0';
+  var VERSION = '1.29.1';
   var LOG_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSfkM2QAu7lGp0jmrO1sSVtiEhAS8w3RLZM7Z24A8jcpw1_W7A/formResponse';
   var SHEET_ID = '10W6KMFLIqbFZuEvnd5yDXq8ruZfG9QyUQKzrs0HdY0Q'; /* 記録用スプレッドシートのID（読み戻し用） */
   var currentUser = null;
@@ -1772,6 +1772,7 @@
   }
   document.getElementById('versionLabel').textContent = 'バージョン ' + VERSION;
   var UPDATE_HISTORY = [
+    { version: '1.29.1', date: '2026-12-24', notes: ['画面の文言を一部直した'] },
     { version: '1.29.0', date: '2026-12-24', notes: ['秘密の何かが増えた'] },
     { version: '1.28.0', date: '2026-12-24', notes: ['秘密の何かが増えた'] },
     { version: '1.27.0', date: '2026-12-24', notes: ['準備画面で、選んだレベル・敵の強さ・ステージでの「みんなのハイスコア」が見られるようになった'] },
@@ -1780,7 +1781,7 @@
     { version: '1.24.6', date: '2026-12-24', notes: ['スマホでキャラクター選択などの一覧が指でスクロールできなかった不具合を直した'] },
     { version: '1.24.5', date: '2026-12-24', notes: ['スマホでレベルアップの選択肢に「進化の相手」の目印が付いたとき、カードの表示が崩れてしまう不具合を直した'] },
     { version: '1.24.4', date: '2026-12-24', notes: ['スマホで画面を2回続けてタップしたときに、画面が拡大して戻らなくなってしまう不具合を直した'] },
-    { version: '1.24.3', date: '2026-12-24', notes: ['先生用の記録の送信を減らした。開くたびのアクセス記録をやめ、買い物の保存は画面を閉じたときにまとめて送るようになった'] },
+    { version: '1.24.3', date: '2026-12-24', notes: ['管理者用の記録の送信を減らした。開くたびのアクセス記録をやめ、買い物の保存は画面を閉じたときにまとめて送るようになった'] },
     { version: '1.24.2', date: '2026-12-24', notes: ['スマホ版で開いているときは「スマホ版」ボタンを出さないようにした'] },
     { version: '1.24.1', date: '2026-12-24', notes: ['タイトル画面の「スマホ版」ボタンを金色で目立つようにした'] },
     { version: '1.24.0', date: '2026-12-24', notes: ['タイトル画面の隅に「スマホ版」ボタンを付けた。押すとQRコードが出て、スマホで読み取ると同じなまえとあいことばで続きが遊べる'] },
@@ -1828,7 +1829,7 @@
     { version: '1.7.1', date: '2026-12-23', notes: ['ステージは順に難しくなり、クリアすると次のステージが開くようになった'] },
     { version: '1.7.0', date: '2026-12-23', notes: ['ステージを選べるようになった（草原・雪原・火山）', '雪原と火山のクリアトロフィーを追加した'] },
     { version: '1.6.1', date: '2026-12-23', notes: ['ショップで買っても他の商品の値段は上がらなくなった', '準備画面の出席番号をなくした'] },
-    { version: '1.6.0', date: '2026-12-23', notes: ['タイトル画面の隅に「バグ報告」ボタンを付けた。書いた内容は先生のシートに届く'] },
+    { version: '1.6.0', date: '2026-12-23', notes: ['タイトル画面の隅に「バグ報告」ボタンを付けた。書いた内容は管理者のシートに届く'] },
     { version: '1.5.4', date: '2026-12-23', notes: ['シートの読み込み方法を変えて、埋め込みの中でも登録・ログインできるようにした'] },
     { version: '1.5.3', date: '2026-12-23', notes: ['記録とセーブの保存先を個人アカウント側のフォームとシートに変えた'] },
     { version: '1.5.2', date: '2026-12-23', notes: ['ログイン画面の隅に「引き継ぎコードで続ける」ボタンを付けた'] },
@@ -1839,8 +1840,8 @@
     { version: '1.3.5', date: '2026-12-23', notes: ['トロフィー一覧も小さいカードにして全部見えるようにした'] },
     { version: '1.3.4', date: '2026-12-23', notes: ['ショップの項目を小さくして、画面の形によらず全部見えるようにした'] },
     { version: '1.3.3', date: '2026-12-23', notes: ['ショップ画面で閉じるボタンが画面の外に出ないようにした'] },
-    { version: '1.3.2', date: '2026-12-23', notes: ['準備画面で出席番号を入れると、先生の記録に番号が残るようにした'] },
-    { version: '1.3.1', date: '2026-12-23', notes: ['先生用の記録（アクセスとプレイ結果）をGoogleフォーム経由で送るようにした'] },
+    { version: '1.3.2', date: '2026-12-23', notes: ['準備画面で出席番号を入れると、管理者の記録に番号が残るようにした'] },
+    { version: '1.3.1', date: '2026-12-23', notes: ['管理者用の記録（アクセスとプレイ結果）をGoogleフォーム経由で送るようにした'] },
     { version: '1.2.0', date: '2026-12-22', notes: ['進化の相手が出たらカードに金色の目印を付けるようにした', 'ポーズ画面から武器進化図鑑を見られるようにした'] },
     { version: '1.1.2', date: '2026-12-22', notes: ['タイトル画面を整理した。キャラ・計算レベル・敵の強さは「ぼうけん開始」のあとの準備画面で選ぶ'] },
     { version: '1.1.1', date: '2026-12-22', notes: ['データ引き継ぎをタイトル画面に出した', 'バージョン表示と更新履歴を追加した'] },
@@ -1880,7 +1881,7 @@
     if (!text) { document.getElementById('bugMsg').textContent = '内容を書いてね'; return; }
     sendLog({ type: 'bug', other: text });
     document.getElementById('bugText').value = '';
-    document.getElementById('bugMsg').textContent = '先生に送ったよ。ありがとう！';
+    document.getElementById('bugMsg').textContent = '管理者に送ったよ。ありがとう！';
   });
   document.getElementById('historyCloseButton').addEventListener('pointerdown', function (ev) {
     ev.preventDefault();
@@ -8572,7 +8573,7 @@
           closeLogin(input.name + ' さん、登録したよ');
         });
       });
-    }).catch(function () { loginMsg('登録できなかった。先生に聞いてね'); });
+    }).catch(function () { loginMsg('登録できなかった。管理者に聞いてね'); });
   });
   document.getElementById('loginButton').addEventListener('pointerdown', function (ev) {
     ev.preventDefault();
@@ -8583,14 +8584,14 @@
         var code = latestSaveCode(rows, key);
         if (!code) { loginMsg('見つからなかった。なまえと あいことばを確かめてね'); return; }
         return decryptSave(input.name, input.pass, code).then(function (data) {
-          if (!data) { loginMsg('データが読めなかった。先生に聞いてね'); return; }
+          if (!data) { loginMsg('データが読めなかった。管理者に聞いてね'); return; }
           save = data;
           currentUser = { name: input.name, pass: input.pass, key: key };
           persistSave(); renderShop();
           closeLogin(input.name + ' さん、おかえり！');
-        }).catch(function () { loginMsg('データが読めなかった。先生に聞いてね'); });
+        }).catch(function () { loginMsg('データが読めなかった。管理者に聞いてね'); });
       });
-    }).catch(function () { loginMsg('読み込めなかった。先生に聞いてね'); });
+    }).catch(function () { loginMsg('読み込めなかった。管理者に聞いてね'); });
   });
   var pendingImport = null;
   document.getElementById('loginTransferButton').addEventListener('pointerdown', function (ev) {
