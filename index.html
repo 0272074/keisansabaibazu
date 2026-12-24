@@ -523,6 +523,9 @@
   #titleOverlay .panel { position: relative; }
   .cornerButtons { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; }
   .cornerButtons button { font: inherit; font-size: 12px; font-weight: 900; color: #dbe6ff; background: rgba(255,255,255,.1); border: 2px solid rgba(255,255,255,.35); border-radius: 8px; padding: 5px 9px; cursor: pointer; }
+  #phoneButton { font-size: 14px; color: #3a2400; background: linear-gradient(180deg, #ffe45e, #ffb52e); border: 2px solid #ffd700; border-radius: 10px; padding: 6px 12px; box-shadow: 0 0 10px rgba(255,215,0,.55), 0 2px 0 #8a5a00; animation: phonePulse 2.2s ease-in-out infinite; }
+  #phoneButton:active { transform: translateY(1px); }
+  @keyframes phonePulse { 0%, 100% { box-shadow: 0 0 6px rgba(255,215,0,.45), 0 2px 0 #8a5a00; } 50% { box-shadow: 0 0 18px rgba(255,215,0,.95), 0 2px 0 #8a5a00; } }
   #setupCharRow { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 6px 0 4px; }
   #setupCharRow img { width: 48px; height: 48px; image-rendering: pixelated; }
   #setupCharName { font-size: 19px; font-weight: 900; }
@@ -871,6 +874,7 @@
     .buttonRow { gap: 8px; margin-top: 10px; }
     .cornerButtons { position: static; justify-content: flex-end; flex-wrap: wrap; margin-bottom: 4px; }
     .cornerButtons button { font-size: 11px; padding: 6px 8px; }
+    #phoneButton { font-size: 13px; padding: 7px 11px; }
     .logoSprite { width: 34px; }
     .subtitle { font-size: 13px; }
     .howTo div { font-size: 11px; line-height: 1.35; }
@@ -1573,7 +1577,7 @@
     { id: 'curse',  name: '挑発の旗',   icon: 'flag',       max: 5, base: 300, desc: '敵の湧きとHPが段階ごとに+10%。敵が増えて強くなる分、倒せば経験値もコインも増える。買った段階の範囲で有効段階を下げられる' }
   ];
   var SAVE_KEY = 'keisan-survivors-save-v1';
-  var VERSION = '1.24.0';
+  var VERSION = '1.24.1';
   var LOG_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSfkM2QAu7lGp0jmrO1sSVtiEhAS8w3RLZM7Z24A8jcpw1_W7A/formResponse';
   var SHEET_ID = '10W6KMFLIqbFZuEvnd5yDXq8ruZfG9QyUQKzrs0HdY0Q'; /* 記録用スプレッドシートのID（読み戻し用） */
   var currentUser = null;
@@ -1729,6 +1733,7 @@
   sendLog({ type: 'access', screenW: window.innerWidth, screenH: window.innerHeight });
   document.getElementById('versionLabel').textContent = 'バージョン ' + VERSION;
   var UPDATE_HISTORY = [
+    { version: '1.24.1', date: '2026-12-24', notes: ['タイトル画面の「スマホ版」ボタンを金色で目立つようにした'] },
     { version: '1.24.0', date: '2026-12-24', notes: ['タイトル画面の隅に「スマホ版」ボタンを付けた。押すとQRコードが出て、スマホで読み取ると同じなまえとあいことばで続きが遊べる'] },
     { version: '1.23.5', date: '2026-12-24', notes: ['戦場をもっと引きで広く見えるようにした', 'タイトル画面で画面全体が上下に揺れてしまう不具合を直した'] },
     { version: '1.23.4', date: '2026-12-24', notes: ['スマホの縦持ちで、戦場を画面の約2/3まで大きくした。レベルアップの選択肢もスクロールなしで全部見えるようになった'] },
