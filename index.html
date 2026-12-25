@@ -1513,22 +1513,22 @@
     rune: { name: '追尾ルーン', icon: 'rune', cost: 30, desc: '光の文字が敵から敵へ跳ね回って攻撃する' },
     circle: { name: '魔法陣', icon: 'circle', cost: 45, desc: '周りの地面に魔法陣を3つ出し、乗った敵にダメージを与え続ける' },
     ice: { name: '氷の結晶', icon: 'ice', cost: 25, desc: '周囲へ氷の破片を放ち、当たった敵の動きを遅くする' },
-    whip: { name: 'ひかりのムチ', icon: 'whip', cost: 25, desc: '左右へ横一文字に光のムチを振る。レベルが上がると上下にも振る' },
+    whip: { name: 'ひかりのムチ', icon: 'whip', cost: 25, desc: '左右へ横一文字に光のムチを何度も振る。レベルが上がると振る回数と上下の幅が増える' },
     needle: { name: 'ときどめの針', icon: 'needle', cost: 35, desc: 'ランダムな敵に針を飛ばして、しばらく止める。ボスにも短く効く' },
     laurel: { name: 'まもりの葉', icon: 'laurel', cost: 55, desc: '敵の攻撃を1回防ぐ葉の盾がたまる。レベルが上がるとためられる数が増える' },
     drill: { name: 'くろがねドリル', icon: 'drill', cost: 35, unlockTrophy: 'secretDrill', desc: '地面を進むドリルが敵を貫通しながら進む。レベルが上がると本数が増える' },
     song: { name: 'まほうの歌', icon: 'song', cost: 40, unlockTrophy: 'secretSong', desc: '歌の輪が広がって、敵を押し出しながらダメージを与える' },
-    cat: { name: 'あばれ猫', icon: 'cat', cost: 50, unlockTrophy: 'secretCat', desc: '猫が勝手に歩き回って、近くの敵を引っかく。レベルが上がると猫が増える' },
+    cat: { name: 'あばれ猫', icon: 'cat', cost: 50, unlockTrophy: 'secretCat', desc: '猫たちが勝手に歩き回って、近くの敵を引っかく。レベルが上がると猫が増える' },
     starwand: { name: '星屑の杖', icon: 'starwand', cost: 15, desc: '進化：星屑の弾が敵を追いかけて貫通する', evolved: true },
     dragonbreath: { name: '竜の息吹', icon: 'dragonbreath', cost: 20, desc: '進化：竜の炎を大きく扇状に吹き出す', evolved: true },
     guardian: { name: '図書館の守護者', icon: 'guardian', cost: 30, desc: '進化：大きな本が長く速く回って敵を弾く', evolved: true },
     stormring: { name: '嵐の指輪', icon: 'stormring', cost: 40, desc: '進化：たくさんの敵に雷を落とす', evolved: true },
     twinmoon: { name: '双月のブーメラン', icon: 'twinmoon', cost: 30, desc: '進化：月のブーメランが何枚も飛んで戻る', evolved: true },
     sacred: { name: '聖なる結界', icon: 'sacred', cost: 45, desc: '進化：大きな結界で敵を押し返し、少しずつ回復する', evolved: true },
-    lifewhip: { name: 'いのちのムチ', icon: 'lifewhip', cost: 25, desc: '進化：太く強いムチを左右へ振り、当たった敵の数に応じて少し回復する', evolved: true },
+    lifewhip: { name: 'いのちのムチ', icon: 'lifewhip', cost: 25, desc: '進化：太く強いムチを左右へ何度も振り、当たった敵の数に応じて少し回復する', evolved: true },
     earthdrill: { name: '大地のドリル', icon: 'earthdrill', cost: 35, desc: '進化：大きなドリルが長く進み、進んだ跡の溝でもダメージを与える', evolved: true },
     starchorus: { name: '星空の合唱', icon: 'starchorus', cost: 40, desc: '進化：歌の輪が2重に広がり、敵を強く押し出す', evolved: true },
-    beastking: { name: '百獣の王', icon: 'beastking', cost: 50, desc: '進化：大きな猫が引っかき、ときどき咆哮で周りの敵を吹き飛ばす', evolved: true }
+    beastking: { name: '百獣の王', icon: 'beastking', cost: 50, desc: '進化：大きな猫たちが引っかき、ときどき咆哮で周りの敵を吹き飛ばす', evolved: true }
   };
   var EVOLUTIONS = {
     wand: { to: 'starwand', item: 'abacus' },
@@ -1613,7 +1613,7 @@
     { id: 'curse',  name: '挑発の旗',   icon: 'flag',       max: 5, base: 300, desc: '敵の湧きとHPが段階ごとに+10%。敵が増えて強くなる分、倒せば経験値もコインも増える。買った段階の範囲で有効段階を下げられる' }
   ];
   var SAVE_KEY = 'keisan-survivors-save-v1';
-  var VERSION = '1.32.0';
+  var VERSION = '1.32.1';
   var LOG_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSfkM2QAu7lGp0jmrO1sSVtiEhAS8w3RLZM7Z24A8jcpw1_W7A/formResponse';
   var SHEET_ID = '10W6KMFLIqbFZuEvnd5yDXq8ruZfG9QyUQKzrs0HdY0Q'; /* 記録用スプレッドシートのID（読み戻し用） */
   var currentUser = null;
@@ -1778,6 +1778,7 @@
   }
   document.getElementById('versionLabel').textContent = 'バージョン ' + VERSION;
   var UPDATE_HISTORY = [
+    { version: '1.32.1', date: '2026-12-25', notes: ['「ひかりのムチ」と進化「いのちのムチ」が、1回で何度も振るようになった', '「あばれ猫」と進化「百獣の王」の猫の数が増えた'] },
     { version: '1.32.0', date: '2026-12-25', notes: ['雪原と火山にもマップ地形ができた。雪原は凍った川の上が滑るので、木の橋や雪の坂道を使おう。火山は溶岩の川と岩の橋、黒い崖の高台がある'] },
     { version: '1.31.0', date: '2026-12-25', notes: ['草原の地形がマップらしくなった。川と2つの橋、石段で上がれる高台、木の柵や崖がある。橋や階段を通って回り込もう'] },
     { version: '1.30.0', date: '2026-12-25', notes: ['ステージごとに敵とボスの見た目が変わるようになった。雪原は雪だるまやペンギン兵士、火山はマグマスライムやケルベロスなど', 'ステージに木や岩、氷柱、溶岩岩などの障害物が出るようになった。プレイヤーも敵も通れないので、回り込んで進もう。一部の武器の弾は障害物で止まる', '宝箱やボスが画面の外にいるとき、画面の端に矢印で方向が出るようになった'] },
@@ -2619,6 +2620,7 @@
       particles: [],
       floaters: [],
       pendingShots: [],
+      pendingWhips: [],
       spawnTimer: 0.4,
       eliteTimer: 60,
       waveTimer: 180,
@@ -3378,6 +3380,43 @@
       hopped: !!opts.hopped, bounces: 0
     });
   }
+  // One swing of a whip volley (see the whip branch of fireWeapon).
+  function whipSwing(w) {
+    var p = game.player;
+    var whipLen = (200 + w.lv * 30) * w.area;
+    var whipThick = (40 + w.lv * 5) * w.area * (w.evolved ? 1.5 : 1);
+    var whipRows = 1 + Math.floor((w.lv - 1) / 2) + w.extra;
+    var shift = (w.index - (w.swings - 1) / 2) * 24 * w.area;
+    var whipOffsets = [];
+    for (var wr = 0; wr < whipRows; wr++) {
+      whipOffsets.push((wr - (whipRows - 1) / 2) * 56 * w.area + shift);
+    }
+    var whipHit = game.enemies.filter(function (e) {
+      if (e.dead) return false;
+      if (Math.abs(e.x - p.x) > whipLen + e.r) return false;
+      return whipOffsets.some(function (off) {
+        return Math.abs(e.y - (p.y + off)) < whipThick / 2 + e.r;
+      });
+    });
+    whipOffsets.forEach(function (off) {
+      game.effects.push({ kind: 'whip', x: p.x, y: p.y + off, len: whipLen, thick: whipThick, evolved: w.evolved, until: game.time + 0.2 });
+    });
+    var swingDamage = (26 + w.lv * 9) * w.dmgMul * 1.5 / w.swings;
+    whipHit.forEach(function (e) {
+      damageEnemy(e, swingDamage, e.x >= p.x ? 0 : Math.PI, w.evolved ? 170 : 115);
+    });
+    if (w.evolved && whipHit.length) {
+      var whipHeal = Math.min(5 / w.swings, whipHit.length * 0.5, p.maxHp - p.hp);
+      if (whipHeal > 0) {
+        p.hp += whipHeal;
+        game.floaters.push({ x: p.x, y: p.y - 40, text: '+' + (Math.round(whipHeal * 10) / 10), until: game.time + 0.9, color: '#51e07a' });
+        updateHud();
+      }
+    }
+    breakPotsNear(p.x - whipLen / 2, p.y + shift, whipLen / 2);
+    breakPotsNear(p.x + whipLen / 2, p.y + shift, whipLen / 2);
+    beep(w.evolved ? 760 : 980, 0.08, 'sawtooth', 0.018);
+  }
   function fireWeapon(id) {
     var p = game.player;
     var lv = game.weapons[id].lv;
@@ -3532,40 +3571,30 @@
       return true;
     }
     if (baseId === 'whip') {
-      // Horizontal slash to BOTH sides; no facing needed. Higher levels
-      // add extra slashes above/below the player. Evolved (いのちのムチ):
-      // thicker slash (damage already scaled by the evolved power/area
-      // multipliers) and heals a little per enemy hit, capped per swing
-      // so a big crowd cannot refill the whole HP bar.
-      var whipLen = (200 + lv * 30) * area;
-      var whipThick = (40 + lv * 5) * area * (evolved ? 1.5 : 1);
-      var whipRows = 1 + Math.floor((lv - 1) / 2) + extra;
-      var whipOffsets = [];
-      for (var wr = 0; wr < whipRows; wr++) whipOffsets.push((wr - (whipRows - 1) / 2) * 56 * area);
-      var whipHit = game.enemies.filter(function (e) {
-        if (e.dead) return false;
-        var dx = Math.abs(e.x - p.x);
-        if (dx > whipLen + e.r) return false;
-        return whipOffsets.some(function (off) { return Math.abs(e.y - (p.y + off)) < whipThick / 2 + e.r; });
+      // Horizontal slashes to BOTH sides; no facing needed. Like the
+      // source game, one gauge buys several quick swings (2 at Lv1,
+      // up to 4 at Lv5, +1 evolved), each shifted a little up/down so
+      // the narrow band sweeps a wider strip. Per-swing damage is cut
+      // so the whole volley totals about 1.5x the old single swing.
+      // Higher levels also add rows above/below. Evolved (いのちのムチ)
+      // is thicker and heals per enemy hit, capped across the volley.
+      var swings = 2 + Math.floor((lv - 1) / 2) + (evolved ? 1 : 0);
+      var whipLen0 = (200 + lv * 30) * area;
+      var whipThick0 = (40 + lv * 5) * area * (evolved ? 1.5 : 1);
+      var rows0 = 1 + Math.floor((lv - 1) / 2) + extra;
+      var reachY = ((rows0 - 1) / 2) * 56 * area + ((swings - 1) / 2) * 24 * area + whipThick0 / 2;
+      var anyHit = game.enemies.some(function (e) {
+        return !e.dead && Math.abs(e.x - p.x) <= whipLen0 + e.r &&
+          Math.abs(e.y - p.y) <= reachY + e.r;
       });
-      if (!whipHit.length) return false;
-      whipOffsets.forEach(function (off) {
-        game.effects.push({ kind: 'whip', x: p.x, y: p.y + off, len: whipLen, thick: whipThick, evolved: evolved, until: game.time + 0.22 });
-      });
-      whipHit.forEach(function (e) {
-        damageEnemy(e, (26 + lv * 9) * dmgMul, e.x >= p.x ? 0 : Math.PI, evolved ? 220 : 150);
-      });
-      if (evolved) {
-        var whipHeal = Math.min(5, whipHit.length * 0.5, p.maxHp - p.hp);
-        if (whipHeal > 0) {
-          p.hp += whipHeal;
-          game.floaters.push({ x: p.x, y: p.y - 40, text: '+' + (Math.round(whipHeal * 10) / 10), until: game.time + 0.9, color: '#51e07a' });
-          updateHud();
-        }
+      if (!anyHit) return false;
+      for (var ws = 0; ws < swings; ws++) {
+        game.pendingWhips.push({
+          at: game.time + ws * 0.17, lv: lv, evolved: evolved,
+          dmgMul: dmgMul, area: area, extra: extra,
+          index: ws, swings: swings
+        });
       }
-      breakPotsNear(p.x - whipLen / 2, p.y, whipLen / 2);
-      breakPotsNear(p.x + whipLen / 2, p.y, whipLen / 2);
-      beep(evolved ? 760 : 980, 0.09, 'sawtooth', 0.02);
       return true;
     }
     if (baseId === 'needle') {
@@ -3652,9 +3681,11 @@
       // enemies (never the player). Firing tops the pack up to the
       // level's count and refreshes their stay; a full, fresh pack
       // holds the gauge instead of wasting it.
-      var catWant = 1 + Math.floor((lv - 1) / 2) + extra + (evolved ? 1 : 0);
+      // More cats than before (Lv1: 2, Lv3: 3, Lv5: 4, evolved +1),
+      // capped so the field does not turn into a wall of cats.
+      var catWant = Math.min(6, 2 + Math.floor(lv / 2) + extra + (evolved ? 1 : 0));
       var catLife = (13 + lv * 2) * (evolved ? 1.5 : 1) * durationMul();
-      var catDamage = (22 + lv * 8) * dmgMul;
+      var catDamage = (16 + lv * 6) * dmgMul;
       game.cats = game.cats.filter(function (c) { return game.time < c.until; });
       var fresh = game.cats.length >= catWant &&
         game.cats.every(function (c) { return c.until - game.time > 4; });
@@ -3665,7 +3696,7 @@
         c.big = evolved;
       });
       while (game.cats.length < catWant) {
-        var ca2 = rand(0, Math.PI * 2);
+        var ca2 = game.cats.length / catWant * Math.PI * 2 + rand(-0.3, 0.3);
         game.cats.push({
           x: p.x + Math.cos(ca2) * 60, y: p.y + Math.sin(ca2) * 60,
           vx: 0, vy: 0, damage: catDamage, big: evolved,
@@ -5395,6 +5426,14 @@
       }
     }
 
+    // Queued whip swings land one after another.
+    for (var wi = game.pendingWhips.length - 1; wi >= 0; wi--) {
+      if (game.time >= game.pendingWhips[wi].at) {
+        whipSwing(game.pendingWhips[wi]);
+        game.pendingWhips.splice(wi, 1);
+      }
+    }
+
     updateEnemies(dt);
     updateProjectiles(dt);
     updateHiddenWeapons(dt);
@@ -5769,10 +5808,13 @@
       return ring.r < ring.maxR + ring.band;
     });
     game.cats = game.cats.filter(function (c) { return game.time < c.until; });
-    game.cats.forEach(function (c) {
+    game.cats.forEach(function (c, ci) {
       c.attackCd = Math.max(0, c.attackCd - dt);
       c.roarCd = Math.max(0, c.roarCd - dt);
-      var target = nearestEnemies(c.x, c.y, 1, 640)[0];
+      // Spread the pack over the nearest few enemies instead of every
+      // cat piling onto the same one.
+      var nearCats = nearestEnemies(c.x, c.y, 3, 640);
+      var target = nearCats.length ? nearCats[ci % nearCats.length] : null;
       var tx, ty;
       if (target) { tx = target.x; ty = target.y; }
       else {
