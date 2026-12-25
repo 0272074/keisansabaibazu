@@ -1613,7 +1613,7 @@
     { id: 'curse',  name: '挑発の旗',   icon: 'flag',       max: 5, base: 300, desc: '敵の湧きとHPが段階ごとに+10%。敵が増えて強くなる分、倒せば経験値もコインも増える。買った段階の範囲で有効段階を下げられる' }
   ];
   var SAVE_KEY = 'keisan-survivors-save-v1';
-  var VERSION = '1.31.0';
+  var VERSION = '1.32.0';
   var LOG_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSfkM2QAu7lGp0jmrO1sSVtiEhAS8w3RLZM7Z24A8jcpw1_W7A/formResponse';
   var SHEET_ID = '10W6KMFLIqbFZuEvnd5yDXq8ruZfG9QyUQKzrs0HdY0Q'; /* 記録用スプレッドシートのID（読み戻し用） */
   var currentUser = null;
@@ -1778,6 +1778,7 @@
   }
   document.getElementById('versionLabel').textContent = 'バージョン ' + VERSION;
   var UPDATE_HISTORY = [
+    { version: '1.32.0', date: '2026-12-25', notes: ['雪原と火山にもマップ地形ができた。雪原は凍った川の上が滑るので、木の橋や雪の坂道を使おう。火山は溶岩の川と岩の橋、黒い崖の高台がある'] },
     { version: '1.31.0', date: '2026-12-25', notes: ['草原の地形がマップらしくなった。川と2つの橋、石段で上がれる高台、木の柵や崖がある。橋や階段を通って回り込もう'] },
     { version: '1.30.0', date: '2026-12-25', notes: ['ステージごとに敵とボスの見た目が変わるようになった。雪原は雪だるまやペンギン兵士、火山はマグマスライムやケルベロスなど', 'ステージに木や岩、氷柱、溶岩岩などの障害物が出るようになった。プレイヤーも敵も通れないので、回り込んで進もう。一部の武器の弾は障害物で止まる', '宝箱やボスが画面の外にいるとき、画面の端に矢印で方向が出るようになった'] },
     { version: '1.29.1', date: '2026-12-24', notes: ['画面の文言を一部直した'] },
@@ -2596,7 +2597,7 @@
       evolutions: 0,
       evolvedMade: {},
       lastCardIds: [],
-      player: (function () { var hp = 100 + permLv('hp') * 10 + (currentChar().hpAdd || 0); return { x: 0, y: 0, r: 17, hp: hp, maxHp: hp, angle: 0, invuln: 0, walk: 0, moving: false }; })(),
+      player: (function () { var hp = 100 + permLv('hp') * 10 + (currentChar().hpAdd || 0); return { x: 0, y: 0, vx: 0, vy: 0, r: 17, hp: hp, maxHp: hp, angle: 0, invuln: 0, walk: 0, moving: false }; })(),
       weapons: (function () { var w = {}; if (!currentChar().boxStart) w[currentChar().weapon] = { lv: 1, gauge: 0 }; return w; })(),
       items: {},
       enemies: [],
@@ -3691,9 +3692,10 @@
   }
 
 
-  // ---- Stage obstacles (trees/rocks, ice pillars/snow mounds, lava
-  // rocks/black pillars). Player and enemies cannot pass; movement
-  // slides around them. Density is tuned so about 2-4 are on screen.
+  // ---- Stage obstacles. Since 1.32.0 every stage uses the repeating
+  // map terrain below instead of scattered obstacles, so this list
+  // stays empty in play (the debug hook can still place obstacles).
+  // Player and enemies cannot pass; movement slides around them.
   var OBSTACLE_R = { tree: 26, rock: 34, icepillar: 28, snowmound: 40, lavarock: 36, blackpillar: 28 };
   function obstacleTarget() {
     var far = Math.hypot(viewW, viewH) / 2 * 1.9 + 160;
@@ -3720,7 +3722,7 @@
   }
   function initObstacles() {
     game.obstacles = [];
-    if (isGrassTerrain()) return;
+    if (isMapTerrain()) return;
     // A few visible from the start, but never around the spawn point.
     for (var i = 0; i < 3; i++) {
       for (var t = 0; t < 24; t++) {
@@ -3732,7 +3734,7 @@
     maintainObstacles();
   }
   function maintainObstacles() {
-    if (isGrassTerrain()) { game.obstacles = []; return; }
+    if (isMapTerrain()) { game.obstacles = []; return; }
     var p = game.player;
     var halfDiag = Math.hypot(viewW, viewH) / 2;
     var far = halfDiag * 1.9 + 160;
@@ -3762,7 +3764,7 @@
         ent.y = o.y + dy / d * min;
       }
     }
-    resolveGrassTerrain(ent, radius);
+    resolveMapTerrain(ent, radius);
   }
   // If the desired velocity runs into an obstacle, add a tangential
   // component so the mover slides around it instead of sticking.
@@ -3802,7 +3804,7 @@
         best = { t: t, x: cx, y: cy, ob: o };
       }
     }
-    var terrainHit = segmentGrassTerrainHit(x1, y1, x2, y2, pad);
+    var terrainHit = segmentMapTerrainHit(x1, y1, x2, y2, pad);
     if (terrainHit && (!best || terrainHit.t < best.t)) best = terrainHit;
     return best;
   }
@@ -3813,75 +3815,153 @@
     }
   }
 
-  // ---- Grass map terrain (1.31.0) ----
-  // The grass stage is a repeating map tile: one river crossed by two
-  // bridges, one raised plateau reached by stone stairs, plus a few
-  // fences and cliffs. Snow and volcano keep the scattered obstacles
-  // for now, until their map previews are approved.
-  var GRASS_TILE_W = 3800, GRASS_TILE_H = 2800;
-  var GRASS_RIVER_Y = -650, GRASS_BRIDGES = [-950, 950];
-  var GRASS_PLATEAU = { x1: 620, y1: 220, x2: 1500, y2: 980 };
-  var GRASS_RECTS = [
-    // River, split by the two bridge gaps.
-    { kind: 'river', x1: -1900, y1: -770, x2: -1090, y2: -530 },
-    { kind: 'river', x1: -810, y1: -770, x2: 810, y2: -530 },
-    { kind: 'river', x1: 1090, y1: -770, x2: 1900, y2: -530 },
-    // Plateau cliff walls; gaps are the west and south stairs.
-    { kind: 'plateau', x1: 620, y1: 220, x2: 1500, y2: 276 },
-    { kind: 'plateau', x1: 1444, y1: 220, x2: 1500, y2: 980 },
-    { kind: 'plateau', x1: 620, y1: 220, x2: 676, y2: 520 },
-    { kind: 'plateau', x1: 620, y1: 760, x2: 676, y2: 980 },
-    { kind: 'plateau', x1: 620, y1: 924, x2: 980, y2: 980 },
-    { kind: 'plateau', x1: 1220, y1: 924, x2: 1500, y2: 980 },
-    // A cliff shelf north-east and a short cliff stub north-west.
-    { kind: 'cliff', x1: 250, y1: -1220, x2: 1450, y2: -1140 },
-    { kind: 'cliff', x1: -1680, y1: -1250, x2: -1600, y2: -950 },
-    // Wooden fences south-west (an open corner, never a trap) and a
-    // short fence north-west that stops short of the west bridge.
-    { kind: 'fence', x1: -1550, y1: 1080, x2: -650, y2: 1116 },
-    { kind: 'fence', x1: -1550, y1: 420, x2: -1514, y2: 1116 },
-    { kind: 'fence', x1: -1500, y1: -1050, x2: -1150, y2: -1014 }
-  ];
-  var GRASS_TREES = [
-    { x: -350, y: -250, r: 26 }, { x: 250, y: 430, r: 26 },
-    { x: -1250, y: 150, r: 26 }, { x: 1050, y: 520, r: 26 },
-    { x: 1350, y: 820, r: 26 }, { x: -450, y: -1050, r: 26 },
-    { x: 1600, y: -350, r: 26 }, { x: -1650, y: 850, r: 26 },
-    { x: 150, y: 1250, r: 26 }, { x: -1750, y: -250, r: 26 }
-  ];
-  var GRASS_GATES = [
-    [-950, -900], [-950, -400], [950, -900], [950, -400],
-    [540, 640], [720, 640], [1100, 1060], [1100, 880],
-    [-620, 1098], [-1532, 390], [220, -1180], [1480, -1180],
-    [-1120, -1032], [-1530, -1032], [-1560, -920]
-  ];
-  function isGrassTerrain() { return !!(game && game.stageId === 'grass'); }
+  // ---- Map terrain (grass 1.31.0, snow/volcano 1.32.0) ----
+  // Each stage is a repeating map tile: one river crossed by two
+  // bridges, one raised plateau reached by two stairs (snow: slopes),
+  // plus walls and cliffs. The grass river and the volcano lava river
+  // are solid. The snow frozen river is walkable but slippery; the
+  // wooden bridges over it are not, so enemies prefer a bridge when
+  // crossing it and only step on the ice when the player stands there.
+  var TERRAIN_TILE_W = 3800, TERRAIN_TILE_H = 2800;
+  var MAP_TERRAINS = {
+    grass: {
+      riverY: -650, bridges: [-950, 950], riverKind: 'river',
+      plateau: { x1: 620, y1: 220, x2: 1500, y2: 980 },
+      westGap: 640, southGap: 1100,
+      extraRects: [
+        // A cliff shelf north-east and a short cliff stub north-west.
+        { kind: 'cliff', x1: 250, y1: -1220, x2: 1450, y2: -1140 },
+        { kind: 'cliff', x1: -1680, y1: -1250, x2: -1600, y2: -950 },
+        // Wooden fences south-west (an open corner, never a trap) and a
+        // short fence north-west that stops short of the west bridge.
+        { kind: 'fence', x1: -1550, y1: 1080, x2: -650, y2: 1116 },
+        { kind: 'fence', x1: -1550, y1: 420, x2: -1514, y2: 1116 },
+        { kind: 'fence', x1: -1500, y1: -1050, x2: -1150, y2: -1014 }
+      ],
+      decor: [
+        { x: -350, y: -250, kind: 'tree' }, { x: 250, y: 430, kind: 'tree' },
+        { x: -1250, y: 150, kind: 'tree' }, { x: 1050, y: 520, kind: 'tree' },
+        { x: 1350, y: 820, kind: 'tree' }, { x: -450, y: -1050, kind: 'tree' },
+        { x: 1600, y: -350, kind: 'tree' }, { x: -1650, y: 850, kind: 'tree' },
+        { x: 150, y: 1250, kind: 'tree' }, { x: -1750, y: -250, kind: 'tree' }
+      ],
+      gates: [
+        [-950, -900], [-950, -400], [950, -900], [950, -400],
+        [540, 640], [720, 640], [1100, 1060], [1100, 880],
+        [-620, 1098], [-1532, 390], [220, -1180], [1480, -1180],
+        [-1120, -1032], [-1530, -1032], [-1560, -920]
+      ]
+    },
+    snow: {
+      riverY: -700, bridges: [-1050, 900], riverKind: null,
+      plateau: { x1: 700, y1: 260, x2: 1580, y2: 1020 },
+      westGap: 680, southGap: 1180,
+      extraRects: [
+        // An ice-cliff shelf north-east and a short stub north-west.
+        { kind: 'cliff', x1: 200, y1: -1260, x2: 1400, y2: -1180 },
+        { kind: 'cliff', x1: -1680, y1: -1250, x2: -1600, y2: -980 },
+        // Ice-pillar walls south-west (an open corner) and north-west.
+        { kind: 'icewall', x1: -1600, y1: 1080, x2: -700, y2: 1116 },
+        { kind: 'icewall', x1: -1600, y1: 460, x2: -1564, y2: 1116 },
+        { kind: 'icewall', x1: -1500, y1: -1080, x2: -1180, y2: -1044 }
+      ],
+      decor: [
+        { x: -350, y: -250, kind: 'pine' }, { x: 250, y: 430, kind: 'pine' },
+        { x: -1250, y: 150, kind: 'pine' }, { x: 1050, y: 560, kind: 'pine' },
+        { x: 1350, y: 860, kind: 'pine' }, { x: -450, y: -1120, kind: 'pine' },
+        { x: 1650, y: -350, kind: 'pine' }, { x: -1650, y: 850, kind: 'pine' },
+        { x: 150, y: 1250, kind: 'pine' }, { x: -1750, y: -250, kind: 'pine' }
+      ],
+      gates: [
+        [-1050, -955], [-1050, -445], [900, -955], [900, -445],
+        [620, 680], [800, 680], [1180, 1100], [1180, 920],
+        [-670, 1098], [-1582, 430], [170, -1220], [1430, -1220],
+        [-1150, -1062], [-1530, -1062], [-1560, -950]
+      ]
+    },
+    volcano: {
+      riverY: -600, bridges: [-850, 1050], riverKind: 'lava',
+      plateau: { x1: 560, y1: 180, x2: 1440, y2: 940 },
+      westGap: 580, southGap: 1040,
+      extraRects: [
+        // A black-cliff shelf north-east and a short stub north-west.
+        { kind: 'cliff', x1: 250, y1: -1180, x2: 1450, y2: -1100 },
+        { kind: 'cliff', x1: -1680, y1: -1150, x2: -1600, y2: -900 },
+        // Basalt-pillar walls south-west (an open corner) and north-west.
+        { kind: 'basaltwall', x1: -1550, y1: 1040, x2: -650, y2: 1076 },
+        { kind: 'basaltwall', x1: -1550, y1: 400, x2: -1514, y2: 1076 },
+        { kind: 'basaltwall', x1: -1500, y1: -1000, x2: -1150, y2: -964 }
+      ],
+      decor: [
+        { x: -350, y: -220, kind: 'burnttree' }, { x: 220, y: 400, kind: 'burnttree' },
+        { x: -1250, y: 180, kind: 'burnttree' }, { x: 980, y: 500, kind: 'burnttree' },
+        { x: 1280, y: 780, kind: 'burnttree' }, { x: -450, y: -980, kind: 'burnttree' },
+        { x: 1600, y: -300, kind: 'burnttree' }, { x: -1650, y: 820, kind: 'burnttree' },
+        { x: 150, y: 1200, kind: 'burnttree' }, { x: -1750, y: -220, kind: 'burnttree' }
+      ],
+      gates: [
+        [-850, -855], [-850, -345], [1050, -855], [1050, -345],
+        [480, 580], [660, 580], [1040, 1020], [1040, 840],
+        [-620, 1058], [-1532, 370], [220, -1140], [1480, -1140],
+        [-1120, -982], [-1530, -982], [-1560, -870]
+      ]
+    }
+  };
+  // Solid rects per stage: the river split by the two bridge gaps
+  // (not for the walkable frozen river) and the plateau cliff walls,
+  // whose gaps are the west and south stairs/slopes.
+  Object.keys(MAP_TERRAINS).forEach(function (id) {
+    var d = MAP_TERRAINS[id];
+    d.id = id;
+    d.decor.forEach(function (t) { t.r = 26; });
+    var rects = [];
+    if (d.riverKind) {
+      var edges = [-1900, d.bridges[0] - 140, d.bridges[0] + 140,
+        d.bridges[1] - 140, d.bridges[1] + 140, 1900];
+      for (var i = 0; i < edges.length; i += 2) {
+        rects.push({ kind: d.riverKind, x1: edges[i], y1: d.riverY - 120,
+          x2: edges[i + 1], y2: d.riverY + 120 });
+      }
+    }
+    var pl = d.plateau;
+    rects.push({ kind: 'plateau', x1: pl.x1, y1: pl.y1, x2: pl.x2, y2: pl.y1 + 56 });
+    rects.push({ kind: 'plateau', x1: pl.x2 - 56, y1: pl.y1, x2: pl.x2, y2: pl.y2 });
+    rects.push({ kind: 'plateau', x1: pl.x1, y1: pl.y1, x2: pl.x1 + 56, y2: d.westGap - 120 });
+    rects.push({ kind: 'plateau', x1: pl.x1, y1: d.westGap + 120, x2: pl.x1 + 56, y2: pl.y2 });
+    rects.push({ kind: 'plateau', x1: pl.x1, y1: pl.y2 - 56, x2: d.southGap - 120, y2: pl.y2 });
+    rects.push({ kind: 'plateau', x1: d.southGap + 120, y1: pl.y2 - 56, x2: pl.x2, y2: pl.y2 });
+    d.rects = rects.concat(d.extraRects);
+  });
+  function terrainDef() { return game ? (MAP_TERRAINS[game.stageId] || null) : null; }
+  function isMapTerrain() { return !!terrainDef(); }
   function terrainCopy(r, x, y) {
     var cx = (r.x1 + r.x2) / 2, cy = (r.y1 + r.y2) / 2;
-    var ox = Math.round((x - cx) / GRASS_TILE_W) * GRASS_TILE_W;
-    var oy = Math.round((y - cy) / GRASS_TILE_H) * GRASS_TILE_H;
+    var ox = Math.round((x - cx) / TERRAIN_TILE_W) * TERRAIN_TILE_W;
+    var oy = Math.round((y - cy) / TERRAIN_TILE_H) * TERRAIN_TILE_H;
     return { kind: r.kind, x1: r.x1 + ox, y1: r.y1 + oy, x2: r.x2 + ox, y2: r.y2 + oy };
   }
-  function pointInGrassTerrain(x, y, pad) {
-    if (!isGrassTerrain()) return false;
+  function pointInMapTerrain(x, y, pad) {
+    var def = terrainDef();
+    if (!def) return false;
     pad = pad || 0;
-    for (var i = 0; i < GRASS_RECTS.length; i++) {
-      var r = terrainCopy(GRASS_RECTS[i], x, y);
+    for (var i = 0; i < def.rects.length; i++) {
+      var r = terrainCopy(def.rects[i], x, y);
       if (x > r.x1 - pad && x < r.x2 + pad && y > r.y1 - pad && y < r.y2 + pad) return true;
     }
-    for (var j = 0; j < GRASS_TREES.length; j++) {
-      var t = GRASS_TREES[j];
-      var tx = t.x + Math.round((x - t.x) / GRASS_TILE_W) * GRASS_TILE_W;
-      var ty = t.y + Math.round((y - t.y) / GRASS_TILE_H) * GRASS_TILE_H;
+    for (var j = 0; j < def.decor.length; j++) {
+      var t = def.decor[j];
+      var tx = t.x + Math.round((x - t.x) / TERRAIN_TILE_W) * TERRAIN_TILE_W;
+      var ty = t.y + Math.round((y - t.y) / TERRAIN_TILE_H) * TERRAIN_TILE_H;
       if (dist2(x, y, tx, ty) < Math.pow(t.r + pad, 2)) return true;
     }
     return false;
   }
-  function resolveGrassTerrain(ent, radius) {
-    if (!isGrassTerrain()) return;
+  function resolveMapTerrain(ent, radius) {
+    var def = terrainDef();
+    if (!def) return;
     for (var pass = 0; pass < 2; pass++) {
-      for (var i = 0; i < GRASS_RECTS.length; i++) {
-        var r = terrainCopy(GRASS_RECTS[i], ent.x, ent.y);
+      for (var i = 0; i < def.rects.length; i++) {
+        var r = terrainCopy(def.rects[i], ent.x, ent.y);
         var cx = clamp(ent.x, r.x1, r.x2), cy = clamp(ent.y, r.y1, r.y2);
         var dx = ent.x - cx, dy = ent.y - cy;
         var d2 = dx * dx + dy * dy;
@@ -3901,10 +3981,10 @@
           else ent.y = r.y2 + radius;
         }
       }
-      for (var j = 0; j < GRASS_TREES.length; j++) {
-        var t = GRASS_TREES[j];
-        var tx = t.x + Math.round((ent.x - t.x) / GRASS_TILE_W) * GRASS_TILE_W;
-        var ty = t.y + Math.round((ent.y - t.y) / GRASS_TILE_H) * GRASS_TILE_H;
+      for (var j = 0; j < def.decor.length; j++) {
+        var t = def.decor[j];
+        var tx = t.x + Math.round((ent.x - t.x) / TERRAIN_TILE_W) * TERRAIN_TILE_W;
+        var ty = t.y + Math.round((ent.y - t.y) / TERRAIN_TILE_H) * TERRAIN_TILE_H;
         var tdx = ent.x - tx, tdy = ent.y - ty;
         var min = t.r + radius, td2 = tdx * tdx + tdy * tdy;
         if (td2 < min * min) {
@@ -3932,18 +4012,19 @@
     }
     return { t: t0, x: x1 + dx * t0, y: y1 + dy * t0, kind: r.kind };
   }
-  function segmentGrassTerrainHit(x1, y1, x2, y2, pad) {
-    if (!isGrassTerrain()) return null;
+  function segmentMapTerrainHit(x1, y1, x2, y2, pad) {
+    var def = terrainDef();
+    if (!def) return null;
     pad = pad || 0;
     var mx = (x1 + x2) / 2, my = (y1 + y2) / 2, best = null;
-    for (var i = 0; i < GRASS_RECTS.length; i++) {
-      var hit = segmentRectHit(x1, y1, x2, y2, terrainCopy(GRASS_RECTS[i], mx, my), pad);
+    for (var i = 0; i < def.rects.length; i++) {
+      var hit = segmentRectHit(x1, y1, x2, y2, terrainCopy(def.rects[i], mx, my), pad);
       if (hit && (!best || hit.t < best.t)) best = hit;
     }
-    for (var j = 0; j < GRASS_TREES.length; j++) {
-      var t = GRASS_TREES[j];
-      var tx = t.x + Math.round((mx - t.x) / GRASS_TILE_W) * GRASS_TILE_W;
-      var ty = t.y + Math.round((my - t.y) / GRASS_TILE_H) * GRASS_TILE_H;
+    for (var j = 0; j < def.decor.length; j++) {
+      var t = def.decor[j];
+      var tx = t.x + Math.round((mx - t.x) / TERRAIN_TILE_W) * TERRAIN_TILE_W;
+      var ty = t.y + Math.round((my - t.y) / TERRAIN_TILE_H) * TERRAIN_TILE_H;
       var dx = x2 - x1, dy = y2 - y1, len2 = dx * dx + dy * dy;
       if (len2 < 0.01) continue;
       var tt = clamp(((tx - x1) * dx + (ty - y1) * dy) / len2, 0, 1);
@@ -3954,37 +4035,108 @@
     }
     return best;
   }
-  function grassPlateauCopy(x, y) {
-    var cx = (GRASS_PLATEAU.x1 + GRASS_PLATEAU.x2) / 2;
-    var cy = (GRASS_PLATEAU.y1 + GRASS_PLATEAU.y2) / 2;
-    var ox = Math.round((x - cx) / GRASS_TILE_W) * GRASS_TILE_W;
-    var oy = Math.round((y - cy) / GRASS_TILE_H) * GRASS_TILE_H;
-    return { x1: GRASS_PLATEAU.x1 + ox, y1: GRASS_PLATEAU.y1 + oy,
-      x2: GRASS_PLATEAU.x2 + ox, y2: GRASS_PLATEAU.y2 + oy, ox: ox, oy: oy };
+  function plateauCopy(x, y) {
+    var pl = terrainDef().plateau;
+    var cx = (pl.x1 + pl.x2) / 2, cy = (pl.y1 + pl.y2) / 2;
+    var ox = Math.round((x - cx) / TERRAIN_TILE_W) * TERRAIN_TILE_W;
+    var oy = Math.round((y - cy) / TERRAIN_TILE_H) * TERRAIN_TILE_H;
+    return { x1: pl.x1 + ox, y1: pl.y1 + oy, x2: pl.x2 + ox, y2: pl.y2 + oy, ox: ox, oy: oy };
   }
-  function insideGrassPlateau(x, y) {
-    var r = grassPlateauCopy(x, y);
+  function insidePlateau(x, y) {
+    var r = plateauCopy(x, y);
     return x > r.x1 + 20 && x < r.x2 - 20 && y > r.y1 + 20 && y < r.y2 - 20;
   }
-  // Enemy routing on the grass map: cross the river at a bridge, enter
-  // or leave the plateau by its stairs, and walk around fences/cliffs
-  // via their end gaps instead of pressing against the wall.
-  function grassNavTarget(e, p) {
-    if (!isGrassTerrain()) return p;
-    var eIn = insideGrassPlateau(e.x, e.y), pIn = insideGrassPlateau(p.x, p.y);
-    var hit = segmentGrassTerrainHit(e.x, e.y, p.x, p.y, Math.min(e.r, 20));
+  function riverCenterY(y) {
+    var def = terrainDef();
+    return def.riverY + Math.round((y - def.riverY) / TERRAIN_TILE_H) * TERRAIN_TILE_H;
+  }
+  function nearestBridgeX(x) {
+    var def = terrainDef(), best = null, bestDist = Infinity;
+    def.bridges.forEach(function (bx) {
+      var copy = bx + Math.round((x - bx) / TERRAIN_TILE_W) * TERRAIN_TILE_W;
+      if (Math.abs(x - copy) < bestDist) { bestDist = Math.abs(x - copy); best = copy; }
+    });
+    return best;
+  }
+  function isOnBridge(x, y) {
+    if (!terrainDef()) return false;
+    return Math.abs(y - riverCenterY(y)) <= 156 && Math.abs(x - nearestBridgeX(x)) < 142;
+  }
+  // The frozen river surface: inside the river band, off the bridges.
+  function isOnIce(x, y) {
+    var def = terrainDef();
+    if (!def || def.id !== 'snow') return false;
+    if (Math.abs(y - riverCenterY(y)) > 120) return false;
+    return Math.abs(x - nearestBridgeX(x)) >= 132;
+  }
+  // Solid terrain plus the flat features pots must also avoid: the
+  // frozen river and the bridge decks.
+  function pointInTerrainFeature(x, y, pad) {
+    var def = terrainDef();
+    if (!def) return false;
+    pad = pad || 0;
+    if (pointInMapTerrain(x, y, pad)) return true;
+    if (Math.abs(y - riverCenterY(y)) < 120 + pad
+        && (def.id === 'snow' || Math.abs(x - nearestBridgeX(x)) < 142 + pad * 0.5)) return true;
+    return false;
+  }
+  // A chest dropped on the ice slides to the nearest bank or bridge,
+  // so it never sits in the slippery band.
+  function pushChestOffIce(chest) {
+    if (!isOnIce(chest.x, chest.y)) return;
+    var ry = riverCenterY(chest.y);
+    var candidates = [
+      { x: chest.x, y: ry - 175 }, { x: chest.x, y: ry + 175 },
+      { x: nearestBridgeX(chest.x), y: chest.y }
+    ];
+    var best = candidates[0], bestDist = Infinity;
+    candidates.forEach(function (c) {
+      var d = Math.hypot(c.x - chest.x, c.y - chest.y);
+      if (d < bestDist) { bestDist = d; best = c; }
+    });
+    chest.x = best.x; chest.y = best.y;
+    resolveMapTerrain(chest, 34);
+  }
+  // Slippery ice (snow only): velocity eases toward the desired
+  // velocity instead of snapping to it, so stopping and turning lag a
+  // little on the frozen river. Grip off the ice is near-instant, and
+  // other stages keep the exact direct movement they had.
+  var ICE_GRIP = 3.0, SNOW_GRIP = 16;
+  function applyMoveVelocity(ent, desiredX, desiredY, dt) {
+    var def = terrainDef();
+    if (!def || def.id !== 'snow') { ent.vx = desiredX; ent.vy = desiredY; return; }
+    var grip = isOnIce(ent.x, ent.y) ? ICE_GRIP : SNOW_GRIP;
+    var k = 1 - Math.exp(-grip * dt);
+    ent.vx = (ent.vx || 0) + (desiredX - (ent.vx || 0)) * k;
+    ent.vy = (ent.vy || 0) + (desiredY - (ent.vy || 0)) * k;
+  }
+  // Enemy routing on the map: cross the river at a bridge, enter or
+  // leave the plateau by its stairs/slopes, and walk around walls and
+  // cliffs via their end gaps instead of pressing against the wall.
+  function mapNavTarget(e, p) {
+    var def = terrainDef();
+    if (!def) return p;
+    var eIn = insidePlateau(e.x, e.y), pIn = insidePlateau(p.x, p.y);
+    var hit = segmentMapTerrainHit(e.x, e.y, p.x, p.y, Math.min(e.r, 20));
+    // Frozen river: prefer a bridge when crossing, unless either side
+    // is already on the ice (then they slide straight over).
+    if (def.id === 'snow' && !(eIn !== pIn && eIn)
+        && !isOnIce(e.x, e.y) && !isOnIce(p.x, p.y)) {
+      var ry = riverCenterY((e.y + p.y) / 2);
+      if ((e.y - ry) * (p.y - ry) < 0) return bridgeTarget(e, p);
+    }
     if (!hit && eIn === pIn) return p;
     // Leaving the plateau comes first, then the river, then entering.
-    if (eIn !== pIn && eIn) return grassStairTarget(e, p, true);
-    if (hit && hit.kind === 'river') return grassBridgeTarget(e, p);
-    if (eIn !== pIn) return grassStairTarget(e, p, false);
-    // Fence / cliff / tree in the way: head for the best gap end.
+    if (eIn !== pIn && eIn) return stairTarget(e, p, true);
+    if (hit && (hit.kind === 'river' || hit.kind === 'lava')) return bridgeTarget(e, p);
+    if (eIn !== pIn) return stairTarget(e, p, false);
+    // Wall / cliff / tree in the way: head for the best gap end.
     var best = null, bestCost = Infinity;
-    for (var i = 0; i < GRASS_GATES.length; i++) {
-      var g = GRASS_GATES[i];
-      var gx = g[0] + Math.round((e.x - g[0]) / GRASS_TILE_W) * GRASS_TILE_W;
-      var gy = g[1] + Math.round((e.y - g[1]) / GRASS_TILE_H) * GRASS_TILE_H;
-      var gateHit = segmentGrassTerrainHit(e.x, e.y, gx, gy, 6);
+    for (var i = 0; i < def.gates.length; i++) {
+      var g = def.gates[i];
+      var gx = g[0] + Math.round((e.x - g[0]) / TERRAIN_TILE_W) * TERRAIN_TILE_W;
+      var gy = g[1] + Math.round((e.y - g[1]) / TERRAIN_TILE_H) * TERRAIN_TILE_H;
+      var gateHit = segmentMapTerrainHit(e.x, e.y, gx, gy, 6);
       if (gateHit && gateHit.t < 0.9) continue;
       var cost = Math.hypot(gx - e.x, gy - e.y) + Math.hypot(p.x - gx, p.y - gy);
       if (cost < bestCost) { bestCost = cost; best = { x: gx, y: gy }; }
@@ -3992,13 +4144,14 @@
     if (best && Math.hypot(best.x - e.x, best.y - e.y) > 55) return best;
     return p;
   }
-  function grassBridgeTarget(e, p) {
+  function bridgeTarget(e, p) {
+    var def = terrainDef();
     var midY = (e.y + p.y) / 2;
-    var riverY = GRASS_RIVER_Y + Math.round((midY - GRASS_RIVER_Y) / GRASS_TILE_H) * GRASS_TILE_H;
+    var riverY = riverCenterY(midY);
     var best = null, bestCost = Infinity;
-    for (var i = 0; i < GRASS_BRIDGES.length; i++) {
+    for (var i = 0; i < def.bridges.length; i++) {
       for (var k = -1; k <= 1; k++) {
-        var bx = GRASS_BRIDGES[i] + (Math.round((e.x - GRASS_BRIDGES[i]) / GRASS_TILE_W) + k) * GRASS_TILE_W;
+        var bx = def.bridges[i] + (Math.round((e.x - def.bridges[i]) / TERRAIN_TILE_W) + k) * TERRAIN_TILE_W;
         var cost = Math.abs(e.x - bx) + Math.abs(p.x - bx);
         if (cost < bestCost) { bestCost = cost; best = bx; }
       }
@@ -4010,11 +4163,14 @@
     if (Math.hypot(e.x - exit.x, e.y - exit.y) > 60) return exit;
     return p;
   }
-  function grassStairTarget(e, p, leaving) {
-    var mid = grassPlateauCopy((e.x + p.x) / 2, (e.y + p.y) / 2);
+  function stairTarget(e, p, leaving) {
+    var def = terrainDef(), pl = def.plateau;
+    var mid = plateauCopy((e.x + p.x) / 2, (e.y + p.y) / 2);
     var stairs = [
-      { out: { x: 540 + mid.ox, y: 640 + mid.oy }, inn: { x: 730 + mid.ox, y: 640 + mid.oy } },
-      { out: { x: 1100 + mid.ox, y: 1070 + mid.oy }, inn: { x: 1100 + mid.ox, y: 870 + mid.oy } }
+      { out: { x: pl.x1 - 80 + mid.ox, y: def.westGap + mid.oy },
+        inn: { x: pl.x1 + 110 + mid.ox, y: def.westGap + mid.oy } },
+      { out: { x: def.southGap + mid.ox, y: pl.y2 + 90 + mid.oy },
+        inn: { x: def.southGap + mid.ox, y: pl.y2 - 110 + mid.oy } }
     ];
     var best = stairs[0], bestCost = Infinity;
     stairs.forEach(function (st) {
@@ -4022,7 +4178,7 @@
       var cost = Math.hypot(a.x - e.x, a.y - e.y) + Math.hypot(p.x - b.x, p.y - b.y);
       if (cost < bestCost) { bestCost = cost; best = st; }
     });
-    var eIn = insideGrassPlateau(e.x, e.y);
+    var eIn = insidePlateau(e.x, e.y);
     // Once inside the stair corridor, keep going through instead of
     // turning back to the gate just passed.
     var inCorridor = best.out.x < best.inn.x
@@ -4202,6 +4358,7 @@
     if (e.type === 'elite') {
       var chestDrop = { x: e.x, y: e.y, bob: rand(0, 6) };
       resolveObstacles(chestDrop, 34);
+      pushChestOffIce(chestDrop);
       game.chests.push(chestDrop);
       game.floaters.push({ x: e.x, y: e.y - 44, text: '宝箱！', until: game.time + 1.1, color: '#ffe45e' });
       beep(1046, 0.12, 'square', 0.03);
@@ -4241,7 +4398,7 @@
       game.obstacles.forEach(function (o) {
         if (dist2(x, y, o.x, o.y) < (o.r + 70) * (o.r + 70)) ok = false;
       });
-      if (pointInGrassTerrain(x, y, 70)) ok = false;
+      if (pointInTerrainFeature(x, y, 70)) ok = false;
       if (ok) return { x: x, y: y, r: 18 };
     }
     return null;
@@ -5151,15 +5308,23 @@
       nextQuestion();
     }
     var move = movementVector();
-    p.moving = move.strength > 0;
+    var desiredX = 0, desiredY = 0;
     if (move.strength > 0) {
       p.angle = Math.atan2(move.y, move.x);
       var speed = 228 * (1 + itemLv('shoes') * 0.08) * (1 + permLv('speed') * 0.04) * (currentChar().speedMul || 1) * move.strength;
       var pVel = steerAroundObstacles(p.x, p.y, p.r, move.x * speed, move.y * speed);
-      p.x += pVel.x * dt;
-      p.y += pVel.y * dt;
+      desiredX = pVel.x; desiredY = pVel.y;
+    }
+    // On the frozen river the velocity lags behind the input (and
+    // keeps sliding after release); everywhere else this is the same
+    // direct movement as before.
+    applyMoveVelocity(p, desiredX, desiredY, dt);
+    p.moving = move.strength > 0 || Math.hypot(p.vx, p.vy) > 24;
+    if (p.vx || p.vy) {
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
       resolveObstacles(p, p.r);
-      p.walk += dt * 10;
+      if (p.moving) p.walk += dt * 10;
     }
     if (game.time >= game.timeStopUntil) updateSpawning(dt);
     maintainObstacles();
@@ -5259,6 +5424,7 @@
       var ang = angleTo(e.x, e.y, p.x, p.y);
       var dist = Math.hypot(p.x - e.x, p.y - e.y);
       if (frozen) {
+        e.vx = 0; e.vy = 0;
         // Weapons still work on frozen enemies; movement/shots/contact do not.
         if (barrierActive && dist < barrierRadius + e.r && e.barrierCd <= 0) {
           e.barrierCd = 0.55;
@@ -5267,6 +5433,7 @@
         return;
       }
       if (game.time < (e.frozenUntil || 0)) {
+        e.vx = 0; e.vy = 0;
         // こおりのスペード: frozen solid; barrier/book still tick via
         // their own checks below the movement code is skipped entirely.
         if (barrierActive && dist < barrierRadius + e.r && e.barrierCd <= 0) {
@@ -5276,7 +5443,7 @@
         return;
       }
       var speedMul = game.time < e.slowUntil ? 0.45 : 1;
-      var nav = grassNavTarget(e, p);
+      var nav = mapNavTarget(e, p);
       var navAng = nav === p ? ang : angleTo(e.x, e.y, nav.x, nav.y);
       var vx = Math.cos(navAng) * e.speed * speedMul;
       var vy = Math.sin(navAng) * e.speed * speedMul;
@@ -5323,8 +5490,9 @@
         }
       }
       var eVel = steerAroundObstacles(e.x, e.y, e.r, vx, vy);
-      e.x += eVel.x * dt;
-      e.y += eVel.y * dt;
+      applyMoveVelocity(e, eVel.x, eVel.y, dt);
+      e.x += e.vx * dt;
+      e.y += e.vy * dt;
       resolveObstacles(e, e.r);
 
       if (barrierActive && dist < barrierRadius + e.r) {
@@ -5431,12 +5599,13 @@
       pr.x += pr.vx * dt;
       pr.y += pr.vy * dt;
       if (!pr.curve && !pr.homing) pr.angle = Math.atan2(pr.vy, pr.vx);
-      // Obstacles stop some shots: wand, dagger, ice shards and the
-      // boomerang on its way out. Flame and axe pass through.
+      // Solid terrain stops some shots: wand, dagger, ice shards and
+      // the boomerang on its way out. Flame and axe pass through. The
+      // flat frozen river stops nothing; ice walls and cliffs do.
       var blockedKind = pr.kind === 'magic' || pr.kind === 'dagger' || pr.kind === 'ice'
         || (pr.kind === 'boomerang' && !pr.returning);
       if (blockedKind) {
-        if (pointInGrassTerrain(pr.x, pr.y, pr.r * 0.55)) {
+        if (pointInMapTerrain(pr.x, pr.y, pr.r * 0.55)) {
           wallSpark(pr.x, pr.y, pr.color);
           return false;
         }
@@ -5499,7 +5668,7 @@
       s.life -= dt;
       s.x += s.vx * dt;
       s.y += s.vy * dt;
-      if (pointInGrassTerrain(s.x, s.y, s.r * 0.55)) {
+      if (pointInMapTerrain(s.x, s.y, s.r * 0.55)) {
         wallSpark(s.x, s.y, '#ff6b9d');
         return false;
       }
@@ -8285,87 +8454,213 @@
   }
 
 
-  // Grass map drawing: river + bridges, dirt paths, plateau top and
-  // stairs on the ground layer; cliff faces, fences and tree trunks on
-  // the wall layer (drawn before entities); canopies after the player.
-  function grassTileOrigins(camX, camY) {
+  // Map terrain drawing: river + bridges, paths, plateau top and
+  // stairs/slopes on the ground layer; cliff faces, walls and trunks
+  // on the wall layer (drawn before entities); canopies after the
+  // player. Everything is flat pixel blocks in the same palette and
+  // grain as the checker ground and the sprites: no gradients, no
+  // smooth shapes for the terrain features.
+  function terrainTileOrigins(camX, camY) {
     var out = [];
-    var ox0 = Math.floor(camX / GRASS_TILE_W) * GRASS_TILE_W;
-    var oy0 = Math.floor(camY / GRASS_TILE_H) * GRASS_TILE_H;
-    for (var ox = ox0 - GRASS_TILE_W; ox < camX + viewW + GRASS_TILE_W; ox += GRASS_TILE_W) {
-      for (var oy = oy0 - GRASS_TILE_H; oy < camY + viewH + GRASS_TILE_H; oy += GRASS_TILE_H) {
+    var ox0 = Math.floor(camX / TERRAIN_TILE_W) * TERRAIN_TILE_W;
+    var oy0 = Math.floor(camY / TERRAIN_TILE_H) * TERRAIN_TILE_H;
+    for (var ox = ox0 - TERRAIN_TILE_W; ox < camX + viewW + TERRAIN_TILE_W; ox += TERRAIN_TILE_W) {
+      for (var oy = oy0 - TERRAIN_TILE_H; oy < camY + viewH + TERRAIN_TILE_H; oy += TERRAIN_TILE_H) {
         out.push({ x: ox, y: oy });
       }
     }
     return out;
   }
-  function drawGrassTerrainGround(camX, camY) {
-    if (!isGrassTerrain()) return;
-    grassTileOrigins(camX, camY).forEach(function (o) {
+  function drawMapTerrainGround(camX, camY) {
+    var def = terrainDef();
+    if (!def) return;
+    var pl = def.plateau, riverY = def.riverY;
+    var pal = {
+      grass: { path: 'rgba(150,116,72,0.5)', top: '#35684a', topIn: '#3a7050', speckle: 'rgba(140,220,160,0.35)' },
+      snow: { path: 'rgba(120,155,180,0.45)', top: '#aecfe4', topIn: '#c2dcee', speckle: 'rgba(255,255,255,0.8)' },
+      volcano: { path: 'rgba(140,105,80,0.4)', top: '#4a3530', topIn: '#543d36', speckle: 'rgba(255,146,43,0.35)' }
+    }[def.id];
+    terrainTileOrigins(camX, camY).forEach(function (o) {
       var bx = o.x - camX, by = o.y - camY;
       function R(x, y, w, h, color) { drawPixelRect(bx + x, by + y, w, h, color); }
-      // Dirt paths linking bridges, start plain and plateau stairs.
-      ctx.fillStyle = 'rgba(150,116,72,0.5)';
-      GRASS_BRIDGES.forEach(function (bridgeX) {
-        ctx.fillRect(bx + bridgeX - 72, by - 530, 144, 710);
-        ctx.fillRect(bx + bridgeX - 72, by - 1280, 144, 510);
+      // Paths linking bridges, start plain and plateau stairs/slopes.
+      ctx.fillStyle = pal.path;
+      def.bridges.forEach(function (bridgeX) {
+        ctx.fillRect(bx + bridgeX - 72, by + riverY + 120, 144, (pl.y1 - 40) - (riverY + 120));
+        ctx.fillRect(bx + bridgeX - 72, by + riverY - 630, 144, 510);
       });
-      ctx.fillRect(bx - 950, by + 58, 1570, 124);
-      ctx.fillRect(bx + 300, by + 578, 330, 124);
-      ctx.fillRect(bx + 1028, by + 980, 144, 330);
-      // Plateau top: lighter grass with a worn edge.
-      R(620, 220, 880, 760, '#35684a');
-      R(648, 248, 824, 704, '#3a7050');
-      for (var px = 690; px < 1450; px += 108) {
-        for (var py = 300; py < 940; py += 108) {
-          if (hash2(px + o.x, py + o.y) > 0.55) R(px, py, 22, 8, 'rgba(140,220,160,0.35)');
+      ctx.fillRect(bx + def.bridges[0], by + pl.y1 - 162, pl.x1 - def.bridges[0], 124);
+      ctx.fillRect(bx + pl.x1 - 320, by + def.westGap - 62, 330, 124);
+      ctx.fillRect(bx + def.southGap - 72, by + pl.y2, 144, 330);
+      // Plateau top: a step lighter than the plain, with a worn edge.
+      R(pl.x1, pl.y1, pl.x2 - pl.x1, pl.y2 - pl.y1, pal.top);
+      R(pl.x1 + 28, pl.y1 + 28, pl.x2 - pl.x1 - 56, pl.y2 - pl.y1 - 56, pal.topIn);
+      for (var px = pl.x1 + 70; px < pl.x2 - 50; px += 108) {
+        for (var py = pl.y1 + 80; py < pl.y2 - 40; py += 108) {
+          if (hash2(px + o.x, py + o.y) > 0.55) R(px, py, 22, 8, pal.speckle);
         }
       }
-      // River: sandy banks, deep centre, animated flow dashes.
-      R(-1900, -788, 3800, 18, '#c2a15c');
-      R(-1900, -530, 3800, 18, '#c2a15c');
-      R(-1900, -770, 3800, 240, '#1767b8');
-      R(-1900, -712, 3800, 124, '#1b86c9');
-      ctx.fillStyle = 'rgba(190,245,255,0.65)';
-      for (var fx = -1900; fx < 1900; fx += 170) {
-        var flow = ((fx + game.time * 95) % 170 + 170) % 170;
-        var fy = -735 + (hash2(fx, o.y) * 150);
-        ctx.fillRect(bx + fx + flow, by + fy, 54, 6);
-        ctx.fillRect(bx + fx + flow + 26, by + fy + 34, 34, 5);
+      // River band.
+      if (def.id === 'grass') {
+        // Sandy banks, deep centre, animated flow dashes.
+        R(-1900, riverY - 138, 3800, 18, '#c2a15c');
+        R(-1900, riverY + 120, 3800, 18, '#c2a15c');
+        R(-1900, riverY - 120, 3800, 240, '#1767b8');
+        R(-1900, riverY - 62, 3800, 124, '#1b86c9');
+        ctx.fillStyle = 'rgba(190,245,255,0.65)';
+        for (var fx = -1900; fx < 1900; fx += 170) {
+          var flow = ((fx + game.time * 95) % 170 + 170) % 170;
+          var fy = riverY - 85 + (hash2(fx, o.y) * 150);
+          ctx.fillRect(bx + fx + flow, by + fy, 54, 6);
+          ctx.fillRect(bx + fx + flow + 26, by + fy + 34, 34, 5);
+        }
+      } else if (def.id === 'snow') {
+        // Frozen river: snow banks, flat ice bands, stepped cracks
+        // and sparse sparkle pixels. Kept mid-blue so the cyan XP
+        // gems still stand out on it.
+        R(-1900, riverY - 138, 3800, 18, '#ffffff');
+        R(-1900, riverY + 120, 3800, 18, '#ffffff');
+        R(-1900, riverY - 120, 3800, 240, '#5ea8d3');
+        R(-1900, riverY - 92, 3800, 184, '#74b9de');
+        R(-1900, riverY - 40, 3800, 80, '#8fcbe8');
+        for (var cx = -1900; cx < 1900; cx += 190) {
+          var h1 = hash2(cx, o.y + 7);
+          var crackY = riverY - 84 + Math.floor(h1 * 140);
+          var dir = h1 > 0.5 ? 1 : -1;
+          for (var seg = 0; seg < 4; seg++) {
+            R(cx + 24 + seg * 24, crackY + dir * seg * 9, 26, 5, 'rgba(23,103,184,0.55)');
+          }
+          R(cx + 60, crackY + dir * 27, 20, 5, 'rgba(23,103,184,0.4)');
+          if (h1 > 0.35) R(cx + 120, riverY - 70 + Math.floor(h1 * 120), 30, 6, 'rgba(255,255,255,0.85)');
+          if (h1 < 0.6) R(cx + 40, riverY + 40 - Math.floor(h1 * 90), 18, 5, 'rgba(255,255,255,0.7)');
+        }
+      } else {
+        // Lava river: dark crust banks, red/orange bands, crust
+        // plates and square bubbles. Mostly deep red so the gold XP
+        // gems do not sink into it.
+        R(-1900, riverY - 138, 3800, 18, '#241a16');
+        R(-1900, riverY + 120, 3800, 18, '#241a16');
+        R(-1900, riverY - 120, 3800, 240, '#b23210');
+        R(-1900, riverY - 84, 3800, 168, '#d9480f');
+        R(-1900, riverY - 26, 3800, 52, '#e85d04');
+        ctx.fillStyle = 'rgba(255,212,59,0.65)';
+        for (var lx = -1900; lx < 1900; lx += 170) {
+          var lflow = ((lx + game.time * 60) % 170 + 170) % 170;
+          var ly = riverY - 70 + (hash2(lx, o.y + 3) * 130);
+          ctx.fillRect(bx + lx + lflow, by + ly, 44, 6);
+          ctx.fillRect(bx + lx + lflow + 22, by + ly + 30, 28, 5);
+        }
+        for (var kx = -1900; kx < 1900; kx += 230) {
+          var h2 = hash2(kx + 31, o.y + 11);
+          R(kx + 30 + Math.floor(h2 * 90), riverY - 96 + Math.floor(h2 * 160), 74, 18, '#3a241c');
+          R(kx + 44 + Math.floor(h2 * 90), riverY - 96 + Math.floor(h2 * 160), 30, 6, '#54382c');
+          if (h2 > 0.3) R(kx + 150, riverY - 60 + Math.floor(h2 * 110), 11, 11, '#ffd43b');
+          if (h2 < 0.7) R(kx + 90, riverY + 30 - Math.floor(h2 * 80), 7, 7, '#fff3a1');
+        }
       }
-      // Bridges: plank deck over the river with side rails.
-      GRASS_BRIDGES.forEach(function (bridgeX) {
-        R(bridgeX - 142, -806, 284, 312, '#7a4f2a');
-        for (var py2 = -796; py2 < -510; py2 += 36) R(bridgeX - 132, py2, 264, 26, '#9e6238');
-        R(bridgeX - 142, -806, 16, 312, '#5c3a1e');
-        R(bridgeX + 126, -806, 16, 312, '#5c3a1e');
-        for (var post = -790; post < -510; post += 62) {
-          R(bridgeX - 148, post, 24, 24, '#6e4226');
-          R(bridgeX + 124, post, 24, 24, '#6e4226');
+      // Bridges over the river.
+      def.bridges.forEach(function (bridgeX) {
+        if (def.id === 'volcano') {
+          // Rock bridge: dark stone slabs with black side rails.
+          R(bridgeX - 142, riverY - 156, 284, 312, '#2e2226');
+          for (var sy = riverY - 146, si2 = 0; sy < riverY + 140; sy += 36, si2++) {
+            R(bridgeX - 132, sy, 264, 26, si2 % 2 ? '#4a3a40' : '#574650');
+            R(bridgeX - 132, sy, 264, 5, '#6b5548');
+          }
+          R(bridgeX - 142, riverY - 156, 16, 312, '#171214');
+          R(bridgeX + 126, riverY - 156, 16, 312, '#171214');
+          for (var post = riverY - 140; post < riverY + 140; post += 62) {
+            R(bridgeX - 148, post, 24, 24, '#241a1e');
+            R(bridgeX + 124, post, 24, 24, '#241a1e');
+            R(bridgeX - 142, post + 6, 6, 6, '#ff922b');
+            R(bridgeX + 136, post + 6, 6, 6, '#ff922b');
+          }
+          R(bridgeX - 60, riverY - 90, 8, 44, 'rgba(255,146,43,0.7)');
+          R(bridgeX + 52, riverY + 30, 8, 44, 'rgba(255,146,43,0.7)');
+        } else {
+          // Wooden bridge: plank deck with side rails (snow-capped
+          // on the snow stage).
+          R(bridgeX - 142, riverY - 156, 284, 312, '#7a4f2a');
+          for (var py2 = riverY - 146; py2 < riverY + 140; py2 += 36) R(bridgeX - 132, py2, 264, 26, '#9e6238');
+          R(bridgeX - 142, riverY - 156, 16, 312, '#5c3a1e');
+          R(bridgeX + 126, riverY - 156, 16, 312, '#5c3a1e');
+          for (var post2 = riverY - 140; post2 < riverY + 140; post2 += 62) {
+            R(bridgeX - 148, post2, 24, 24, '#6e4226');
+            R(bridgeX + 124, post2, 24, 24, '#6e4226');
+            if (def.id === 'snow') {
+              R(bridgeX - 148, post2, 24, 7, '#ffffff');
+              R(bridgeX + 124, post2, 24, 7, '#ffffff');
+            }
+          }
+          if (def.id === 'snow') {
+            R(bridgeX - 142, riverY - 156, 16, 8, '#ffffff');
+            R(bridgeX + 126, riverY - 156, 16, 8, '#ffffff');
+          }
         }
       });
-      // Stone stairs: west flight (steps run east) and south flight.
-      for (var si = 0; si < 5; si++) {
-        R(540 + si * 32, 520, 32, 240, si % 2 ? '#8b98a8' : '#aeb9c9');
-        R(540 + si * 32, 520, 32, 10, '#d0d7e2');
-      }
-      for (var sj = 0; sj < 5; sj++) {
-        R(980, 900 + sj * 32, 240, 32, sj % 2 ? '#8b98a8' : '#aeb9c9');
-        R(980, 900 + sj * 32, 240, 8, '#d0d7e2');
+      // Stairs (grass/volcano) or snow slopes: west flight and south
+      // flight into the plateau.
+      if (def.id === 'snow') {
+        var slopeCols = ['#94bad4', '#a8c8de', '#bcd6e8', '#cfe2ee', '#e2f0f8'];
+        for (var wi = 0; wi < 5; wi++) {
+          R(pl.x1 - 80 + wi * 32, def.westGap - 120, 32, 240, slopeCols[wi]);
+        }
+        for (var sj = 0; sj < 5; sj++) {
+          R(def.southGap - 120, pl.y2 - 80 + sj * 32, 240, 32, slopeCols[4 - sj]);
+        }
+        // Chevron pixels pointing up each slope, snow banks at sides.
+        for (var ch = 0; ch < 3; ch++) {
+          var chx = pl.x1 - 52 + ch * 44, chy = def.westGap;
+          R(chx, chy - 26, 10, 10, 'rgba(23,103,184,0.6)');
+          R(chx + 12, chy - 12, 10, 10, 'rgba(23,103,184,0.6)');
+          R(chx + 24, chy + 2, 10, 10, 'rgba(23,103,184,0.6)');
+          R(chx + 12, chy + 16, 10, 10, 'rgba(23,103,184,0.6)');
+          R(chx, chy + 30, 10, 10, 'rgba(23,103,184,0.6)');
+          var csx = def.southGap, csy = pl.y2 + 52 - ch * 44;
+          R(csx - 26, csy, 10, 10, 'rgba(23,103,184,0.6)');
+          R(csx - 12, csy - 12, 10, 10, 'rgba(23,103,184,0.6)');
+          R(csx + 2, csy - 24, 10, 10, 'rgba(23,103,184,0.6)');
+          R(csx + 16, csy - 12, 10, 10, 'rgba(23,103,184,0.6)');
+          R(csx + 30, csy, 10, 10, 'rgba(23,103,184,0.6)');
+        }
+        R(pl.x1 - 80, def.westGap - 132, 160, 12, '#ffffff');
+        R(pl.x1 - 80, def.westGap + 120, 160, 12, '#ffffff');
+        R(def.southGap - 132, pl.y2 - 80, 12, 160, '#ffffff');
+        R(def.southGap + 120, pl.y2 - 80, 12, 160, '#ffffff');
+      } else {
+        var stepA = def.id === 'volcano' ? '#574650' : '#aeb9c9';
+        var stepB = def.id === 'volcano' ? '#3d3238' : '#8b98a8';
+        var stepEdge = def.id === 'volcano' ? '#8a6a58' : '#d0d7e2';
+        for (var si = 0; si < 5; si++) {
+          R(pl.x1 - 80 + si * 32, def.westGap - 120, 32, 240, si % 2 ? stepB : stepA);
+          R(pl.x1 - 80 + si * 32, def.westGap - 120, 32, 10, stepEdge);
+        }
+        for (var sj2 = 0; sj2 < 5; sj2++) {
+          R(def.southGap - 120, pl.y2 - 80 + sj2 * 32, 240, 32, sj2 % 2 ? stepB : stepA);
+          R(def.southGap - 120, pl.y2 - 80 + sj2 * 32, 240, 8, stepEdge);
+        }
       }
     });
   }
-  function drawGrassCliffRect(bx, by, r) {
+  function drawCliffRect(bx, by, r, def) {
     var x = bx + r.x1, y = by + r.y1, w = r.x2 - r.x1, h = r.y2 - r.y1;
-    drawPixelRect(x, y, w, h + 30, '#66584a');
-    drawPixelRect(x, y, w, Math.min(20, h), '#96836a');
-    drawPixelRect(x, y, w, 8, '#4cd964');
-    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    var pal = {
+      grass: { face: '#66584a', top: '#96836a', cap: '#4cd964', line: 'rgba(0,0,0,0.28)', streak: 'rgba(255,235,200,0.35)' },
+      snow: { face: '#5ea8d3', top: '#8fcbe8', cap: '#ffffff', line: 'rgba(23,103,184,0.35)', streak: 'rgba(255,255,255,0.55)' },
+      volcano: { face: '#2e2226', top: '#4a3530', cap: '#6b4a3a', line: 'rgba(0,0,0,0.45)', streak: 'rgba(255,146,43,0.38)', streakSeg: true }
+    }[def.id];
+    drawPixelRect(x, y, w, h + 30, pal.face);
+    drawPixelRect(x, y, w, Math.min(20, h), pal.top);
+    drawPixelRect(x, y, w, 8, pal.cap);
+    ctx.fillStyle = pal.line;
     for (var ly = y + 34; ly < y + h + 22; ly += 26) ctx.fillRect(x + 6, ly, w - 12, 5);
-    ctx.fillStyle = 'rgba(255,235,200,0.35)';
-    for (var vx = x + 30; vx < x + w - 20; vx += 92) ctx.fillRect(vx, y + 16, 7, h + 8);
+    ctx.fillStyle = pal.streak;
+    for (var vx = x + 30; vx < x + w - 20; vx += 92) {
+      if (pal.streakSeg) ctx.fillRect(vx, y + 18 + hash2(vx, y) * 22, 5, (h + 8) * 0.45);
+      else ctx.fillRect(vx, y + 16, 7, h + 8);
+    }
   }
-  function drawGrassFenceRect(bx, by, r) {
+  function drawFenceRect(bx, by, r) {
     var x = bx + r.x1, y = by + r.y1, w = r.x2 - r.x1, h = r.y2 - r.y1;
     var horizontal = w >= h;
     ctx.fillStyle = 'rgba(0,0,0,0.25)';
@@ -8386,30 +8681,128 @@
       }
     }
   }
-  function drawGrassTerrainWalls(camX, camY) {
-    if (!isGrassTerrain()) return;
-    grassTileOrigins(camX, camY).forEach(function (o) {
+  // One stepped ice shard, base at (cx, baseY).
+  function drawIceShard(cx, baseY, w, h) {
+    drawPixelRect(cx - w / 2, baseY - h * 0.45, w, h * 0.45, '#38b6ff');
+    drawPixelRect(cx - w * 0.33, baseY - h * 0.78, w * 0.66, h * 0.36, '#74b9de');
+    drawPixelRect(cx - w * 0.17, baseY - h, w * 0.34, h * 0.26, '#cdeffd');
+    drawPixelRect(cx - w * 0.33, baseY - h * 0.78, 7, h * 0.78, 'rgba(255,255,255,0.75)');
+  }
+  function drawIceWallRect(bx, by, r) {
+    var x = bx + r.x1, y = by + r.y1, w = r.x2 - r.x1, h = r.y2 - r.y1;
+    ctx.fillStyle = 'rgba(0,0,0,0.18)';
+    ctx.fillRect(x, y + h - 4, w, 10);
+    if (w >= h) {
+      for (var sx = x + 28; sx < x + w - 10; sx += 56) {
+        drawIceShard(sx, y + h, 52, 102 + (hash2(sx, y) > 0.5 ? 24 : 0));
+      }
+      drawPixelRect(x, y + h - 8, w, 8, '#ffffff');
+    } else {
+      for (var sy = y + 28; sy < y + h - 10; sy += 56) {
+        drawIceShard(x + w / 2, sy + 28, 52, 102 + (hash2(x, sy) > 0.5 ? 24 : 0));
+      }
+      drawPixelRect(x, y, 8, h, '#ffffff');
+    }
+  }
+  // One basalt column, base at (cx, baseY).
+  function drawBasaltColumn(cx, baseY) {
+    drawPixelRect(cx - 19, baseY - 96, 38, 96, '#3d3238');
+    drawPixelRect(cx - 19, baseY - 96, 12, 96, '#5c4a52');
+    drawPixelRect(cx - 23, baseY - 108, 46, 14, '#171214');
+    drawPixelRect(cx + 5, baseY - 82, 6, 30, 'rgba(255,146,43,0.8)');
+    drawPixelRect(cx - 2, baseY - 48, 6, 24, 'rgba(255,212,59,0.7)');
+  }
+  function drawBasaltWallRect(bx, by, r) {
+    var x = bx + r.x1, y = by + r.y1, w = r.x2 - r.x1, h = r.y2 - r.y1;
+    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+    ctx.fillRect(x, y + h - 4, w, 10);
+    if (w >= h) {
+      for (var sx = x + 26; sx < x + w - 8; sx += 52) drawBasaltColumn(sx, y + h);
+      drawPixelRect(x, y + h - 8, w, 8, '#171214');
+    } else {
+      for (var sy = y + 26; sy < y + h - 8; sy += 52) drawBasaltColumn(x + w / 2, sy + 26);
+      drawPixelRect(x, y, 8, h, '#171214');
+    }
+  }
+  function drawDecorTrunk(t, x, y) {
+    if (t.kind === 'tree') {
+      drawObstacle({ kind: 'tree', r: t.r }, x, y);
+      return;
+    }
+    ctx.save();
+    ctx.translate(x, y);
+    drawShadow(0, t.r * 0.72, t.r);
+    if (t.kind === 'pine') {
+      drawPixelRect(-11, -30, 22, 54, '#5c3a1e');
+      drawPixelRect(-11, -30, 7, 54, '#7a4f2a');
+      drawPixelRect(-20, 16, 14, 8, '#5c3a1e');
+      drawPixelRect(7, 16, 14, 8, '#5c3a1e');
+      drawPixelRect(-30, 20, 60, 8, 'rgba(255,255,255,0.85)');
+    } else {
+      // Burnt tree trunk with stub branches and ember pixels.
+      drawPixelRect(-11, -38, 22, 62, '#241a16');
+      drawPixelRect(-11, -38, 7, 62, '#3a2a22');
+      drawPixelRect(-30, -30, 20, 8, '#241a16');
+      drawPixelRect(11, -20, 18, 8, '#241a16');
+      drawPixelRect(-20, 16, 14, 8, '#241a16');
+      drawPixelRect(7, 16, 14, 8, '#241a16');
+      drawPixelRect(-4, -26, 6, 6, '#ff922b');
+      drawPixelRect(2, -8, 5, 5, '#ffd43b');
+    }
+    ctx.restore();
+  }
+  function drawMapTerrainWalls(camX, camY) {
+    var def = terrainDef();
+    if (!def) return;
+    terrainTileOrigins(camX, camY).forEach(function (o) {
       var bx = o.x - camX, by = o.y - camY;
-      GRASS_RECTS.forEach(function (r) {
-        if (r.kind === 'river') return;
-        if (bx + r.x2 < -80 || bx + r.x1 > viewW + 80 || by + r.y2 < -120 || by + r.y1 > viewH + 120) return;
-        if (r.kind === 'fence') drawGrassFenceRect(bx, by, r);
-        else drawGrassCliffRect(bx, by, r);
+      def.rects.forEach(function (r) {
+        if (r.kind === 'river' || r.kind === 'lava') return;
+        if (bx + r.x2 < -80 || bx + r.x1 > viewW + 80 || by + r.y2 < -140 || by + r.y1 > viewH + 120) return;
+        if (r.kind === 'fence') drawFenceRect(bx, by, r);
+        else if (r.kind === 'icewall') drawIceWallRect(bx, by, r);
+        else if (r.kind === 'basaltwall') drawBasaltWallRect(bx, by, r);
+        else drawCliffRect(bx, by, r, def);
       });
-      GRASS_TREES.forEach(function (t) {
+      def.decor.forEach(function (t) {
         var x = bx + t.x, y = by + t.y;
         if (x < -130 || y < -190 || x > viewW + 130 || y > viewH + 130) return;
-        drawObstacle({ kind: 'tree', r: t.r }, x, y);
+        drawDecorTrunk(t, x, y);
       });
     });
   }
-  function drawGrassCanopies(camX, camY) {
-    if (!isGrassTerrain()) return;
-    grassTileOrigins(camX, camY).forEach(function (o) {
-      GRASS_TREES.forEach(function (t) {
+  function drawPineCanopy(x, y, burnt) {
+    // Stepped pixel triangle, snow rows on the pine, embers on the
+    // burnt tree. Slightly translucent so the player stays readable.
+    ctx.save();
+    ctx.globalAlpha = 0.92;
+    var rows = 8;
+    for (var i = 0; i < rows; i++) {
+      var w = 26 + i * 11;
+      var ry = y - 118 + i * 13;
+      var color = burnt ? (i % 2 ? '#2e2226' : '#241a16') : (i % 2 ? '#1d7038' : '#165c29');
+      drawPixelRect(x - w / 2, ry, w, 14, color);
+      if (!burnt && i % 2 === 0) {
+        drawPixelRect(x - w / 2 + 6, ry, Math.min(30, w - 12), 5, 'rgba(255,255,255,0.9)');
+      }
+      if (burnt && i % 3 === 1) {
+        drawPixelRect(x - w / 4, ry + 4, 6, 6, '#ff922b');
+        drawPixelRect(x + w / 5, ry + 7, 5, 5, '#ffd43b');
+      }
+    }
+    drawPixelRect(x - 7, y - 132, 14, 16, burnt ? '#241a16' : '#165c29');
+    if (!burnt) drawPixelRect(x - 7, y - 132, 14, 6, '#ffffff');
+    ctx.restore();
+  }
+  function drawMapCanopies(camX, camY) {
+    var def = terrainDef();
+    if (!def) return;
+    terrainTileOrigins(camX, camY).forEach(function (o) {
+      def.decor.forEach(function (t) {
         var x = o.x - camX + t.x, y = o.y - camY + t.y;
-        if (x > -130 && y > -190 && x < viewW + 130 && y < viewH + 130) {
-          drawTreeCanopy({ kind: 'tree', r: t.r }, x, y);
+        if (x > -130 && y > -210 && x < viewW + 130 && y < viewH + 130) {
+          if (t.kind === 'tree') drawTreeCanopy({ kind: 'tree', r: t.r }, x, y);
+          else drawPineCanopy(x, y, t.kind === 'burnttree');
         }
       });
     });
@@ -8584,7 +8977,7 @@
     var camX = p.x - viewW / 2 + shakeX;
     var camY = p.y - viewH / 2 + shakeY;
     drawBackground(camX, camY);
-    drawGrassTerrainGround(camX, camY);
+    drawMapTerrainGround(camX, camY);
 
     // Dash warnings.
     game.enemies.forEach(function (e) {
@@ -8625,7 +9018,10 @@
       ctx.closePath();
       ctx.fillStyle = big ? '#ffd23f' : '#35c8ff';
       ctx.fill();
-      ctx.lineWidth = 4;
+      ctx.lineWidth = 7;
+      ctx.strokeStyle = 'rgba(20,24,40,0.85)';
+      ctx.stroke();
+      ctx.lineWidth = 3;
       ctx.strokeStyle = '#ffffff';
       ctx.stroke();
       // Top facet + bright core.
@@ -8743,7 +9139,7 @@
       ctx.restore();
     }
 
-    drawGrassTerrainWalls(camX, camY);
+    drawMapTerrainWalls(camX, camY);
     game.obstacles.forEach(function (o) {
       var ox = o.x - camX, oy = o.y - camY;
       if (ox > -130 && oy > -170 && ox < viewW + 130 && oy < viewH + 130) drawObstacle(o, ox, oy);
@@ -8755,7 +9151,7 @@
       if (x > -90 && y > -90 && x < viewW + 90 && y < viewH + 90) drawEnemy(e, x, y);
     });
     drawPlayer(p.x - camX, p.y - camY);
-    drawGrassCanopies(camX, camY);
+    drawMapCanopies(camX, camY);
     game.obstacles.forEach(function (o) {
       if (o.kind !== 'tree') return;
       var ox2 = o.x - camX, oy2 = o.y - camY;
@@ -10121,14 +10517,14 @@
         state: game.state, time: game.time, grade: selectedGrade,
         question: game.question, weapons: Object.keys(game.weapons),
         enemies: game.enemies.length,
-        enemyPositions: game.enemies.map(function (e) { return { id: e.id, type: e.type, x: Math.round(e.x), y: Math.round(e.y), frozen: game.time < (e.frozenUntil || 0) }; }),
+        enemyPositions: game.enemies.map(function (e) { return { id: e.id, type: e.type, x: Math.round(e.x), y: Math.round(e.y), vx: Math.round(e.vx || 0), vy: Math.round(e.vy || 0), frozen: game.time < (e.frozenUntil || 0) }; }),
         pots: game.pots.map(function (pot) { return { x: Math.round(pot.x), y: Math.round(pot.y) }; }),
         drops: game.drops.map(function (dr) { return { kind: dr.kind, x: Math.round(dr.x), y: Math.round(dr.y) }; }),
         gems: game.gems.length,
         gemXp: game.gems.reduce(function (s, g) { return s + g.value; }, 0),
         xp: Math.floor(game.xp),
         timeStop: Math.max(0, game.timeStopUntil - game.time),
-        player: { x: game.player.x, y: game.player.y, hp: game.player.hp, angle: game.player.angle },
+        player: { x: game.player.x, y: game.player.y, vx: game.player.vx || 0, vy: game.player.vy || 0, hp: game.player.hp, angle: game.player.angle },
         view: { w: Math.round(viewW), h: Math.round(viewH), zoomOut: VIEW_ZOOM_OUT },
         weaponState: Object.keys(game.weapons).map(function (id) {
           return { id: id, lv: game.weapons[id].lv, gauge: Math.round(game.weapons[id].gauge) };
@@ -10230,10 +10626,12 @@
       },
       clearObstacles: function () { game.obstacles = []; },
       obstacles: function () { return game.obstacles.map(function (o) { return { kind: o.kind, x: Math.round(o.x), y: Math.round(o.y), r: o.r }; }); },
-      terrainAt: function (x, y) { return pointInGrassTerrain(x, y, 0); },
+      terrainAt: function (x, y) { return pointInMapTerrain(x, y, 0); },
+      iceAt: function (x, y) { return isOnIce(x, y); },
+      bridgeAt: function (x, y) { return isOnBridge(x, y); },
       resolveAt: function (x, y, r) { var ent = { x: x, y: y }; resolveObstacles(ent, r || 17); return ent; },
       navTarget: function (x, y) {
-        var nav = grassNavTarget({ x: x, y: y, r: 17 }, game.player);
+        var nav = mapNavTarget({ x: x, y: y, r: 17 }, game.player);
         return { x: Math.round(nav.x), y: Math.round(nav.y), isPlayer: nav === game.player };
       },
       spawnBoss: function (x, y) {
