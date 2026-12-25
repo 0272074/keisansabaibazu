@@ -307,7 +307,7 @@
     align-items: center;
     justify-content: center;
     min-height: 76px;
-    padding: 8px 8px 8px 38px;
+    padding: 8px 8px 8px 30px;
     border: 3px solid #fff;
     border-radius: 9px;
     background: linear-gradient(180deg, #3156c9, #1c3384);
@@ -321,10 +321,10 @@
   .answerButton.small { font-size: clamp(19px, 2.1vw, 29px); }
   .answerButton .keyHint {
     position: absolute;
-    left: 7px;
-    top: 7px;
-    width: 22px;
-    height: 22px;
+    left: 5px;
+    top: 5px;
+    width: 20px;
+    height: 20px;
     display: grid;
     place-items: center;
     border: 2px solid rgba(255,255,255,.8);
@@ -1027,7 +1027,8 @@
     #historyList { max-height: 62dvh; }
     #bugText { width: 100%; font-size: 16px; }
 
-    /* --- Portrait rework: battlefield ~70% of the height, quiz ~30%.
+    /* --- Portrait rework: battlefield ~62% of the height, quiz ~38%,
+       so the answer buttons stay big and easy to tap.
        The HUD is no longer a band: its pieces are scattered small
        over the battlefield corners (XP line across the very top,
        HP top-left, items down the left edge, weapons down the
@@ -1035,7 +1036,7 @@
        as much as possible. Everything except the buttons lets
        drags pass through to the battlefield. --- */
     #app {
-      grid-template-rows: minmax(0, 2.1fr) minmax(0, .9fr);
+      grid-template-rows: minmax(0, 1.85fr) minmax(0, 1.15fr);
       grid-template-areas: "stage" "quiz";
     }
     #hud {
@@ -1093,7 +1094,7 @@
     /* Sound / pause: small, bottom-right corner of the battlefield. */
     #hudButtons {
       position: absolute; right: 6px;
-      bottom: calc(30% + 8px);
+      bottom: calc(38% + 8px);
       gap: 4px;
     }
     .smallButton {
@@ -1105,12 +1106,12 @@
     #quizTop { min-height: 19px; }
     #questionMeta { font-size: 11px; }
     #comboChip { font-size: 12px; padding: 1px 7px; }
-    #questionText { font-size: clamp(27px, 8.6vw, 36px); min-height: 1.25em; margin-top: 0; }
-    #questionText.long { font-size: clamp(17px, 5.2vw, 23px); }
+    #questionText { font-size: clamp(27px, 8.6vw, 36px); min-height: 1.15em; margin-top: 0; }
+    #questionText.long { font-size: clamp(17px, 5.2vw, 23px); line-height: 1.25; }
     #quizFeedback { min-height: 17px; font-size: 14px; }
-    #answers { flex: 1; min-height: 0; gap: 6px; }
-    .answerButton { min-height: 0; font-size: 27px; padding: 4px 4px 4px 26px; }
-    .answerButton.small { font-size: 19px; }
+    #answers { flex: 1; min-height: 0; gap: 8px; }
+    .answerButton { min-height: 0; font-size: 30px; padding: 4px 4px 4px 28px; }
+    .answerButton.small { font-size: 22px; }
 
     /* Level-up / chest / free-choice: the panel is exactly the screen,
        cards share the leftover height equally, tools stay visible.
@@ -1808,7 +1809,7 @@
     { id: 'curse',  name: '挑発の旗',   icon: 'flag',       max: 5, base: 300, desc: '敵の湧きとHPが段階ごとに+10%。敵が増えて強くなる分、倒せば経験値もコインも増える。買った段階の範囲で有効段階を下げられる' }
   ];
   var SAVE_KEY = 'keisan-survivors-save-v1';
-  var VERSION = '1.37.1';
+  var VERSION = '1.37.2';
   var LOG_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSfkM2QAu7lGp0jmrO1sSVtiEhAS8w3RLZM7Z24A8jcpw1_W7A/formResponse';
   var SHEET_ID = '10W6KMFLIqbFZuEvnd5yDXq8ruZfG9QyUQKzrs0HdY0Q'; /* 記録用スプレッドシートのID（読み戻し用） */
   var currentUser = null;
@@ -1974,6 +1975,7 @@
   }
   document.getElementById('versionLabel').textContent = 'バージョン ' + VERSION;
   var UPDATE_HISTORY = [
+    { version: '1.37.2', date: '2026-12-25', notes: ['かんじモードで、読みが同じで両方正しくなる選択肢が出ないように直した', 'スマホ縦持ちで問題文が長くても枠に収まるようにし、選択肢ボタンを大きく押しやすくした'] },
     { version: '1.37.1', date: '2026-12-25', notes: ['問題を間違えたとき、正しい答えのボタンが緑色に光って分かるようになった', 'スマホ縦持ちの画面で、HPや武器の表示を隅に小さく置いて、戦場を広く見られるようにした', 'バランス調整'] },
     { version: '1.37.0', date: '2026-12-25', notes: ['準備画面に「チャレンジ」が増えた。レベル7〜9（中学生の内容）が選べるようになり、けいさんは正負の数や方程式、かんじは難しい熟語や四字熟語が出る', '準備画面のレベルと敵の強さは「− ＋」ボタンで変える形にした'] },
     { version: '1.36.0', date: '2026-12-25', notes: ['新しいステージが3つ増えた。「いせき」は動かない敵が待ち構えるステージ、「とう」は縦長、「かいがん」は横長のステージ。新しいトロフィーを取ると、それぞれのステージが開くようになる'] },
@@ -3184,32 +3186,22 @@
   var HOMOPHONE_CONTEXT = {
     '漢字': { context: '□を書く', alts: ['感じ', '幹事'] },
     '機械': { context: '□を動かす', alts: ['機会'] },
-    '科学': { context: '□の実験', alts: ['化学'] },
-    '天気': { context: '□がいい', alts: ['転機'] },
-    '週間': { context: '一□', alts: ['習慣'] },
-    '協力': { context: 'みんなで□する', alts: ['強力'] },
-    '公害': { context: '□をなくす', alts: ['郊外'] },
-    '記者': { context: '新聞□', alts: ['汽車'] },
-    '記事': { context: '新聞の□', alts: ['生地'] },
-    '生産': { context: '工場で□する', alts: ['清算', '精算'] },
-    '平行': { context: '□な線', alts: ['並行'] },
-    '政党': { context: '□に入る', alts: ['正当', '聖堂'] },
-    '国会': { context: '□で決める', alts: ['黒海'] },
-    '先生': { context: '□に聞く', alts: ['宣誓'] },
-    '衛星': { context: '人工□', alts: ['衛生'] },
-    '回答': { context: '質問に□する', alts: ['解答'] },
-    '解答': { context: '問題の□', alts: ['回答'] },
-    '対象': { context: '調査の□', alts: ['対照'] },
-    '対照': { context: '二つを□する', alts: ['対象'] },
-    '保障': { context: '安全を□する', alts: ['保証', '補償'] },
-    '収集': { context: '資料を□する', alts: ['収拾'] },
-    '過程': { context: '成長の□', alts: ['課程', '家庭'] },
-    '意思': { context: '自分の□を伝える', alts: ['意志', '医師'] },
-    '意志': { context: '強い□を持つ', alts: ['意思', '医師'] },
+    '科学': { context: '自然□を学ぶ', alts: ['化学'] },
+    '天気': { context: '今日の□は晴れ', alts: ['転機'] },
+    '週間': { context: '一□の予定', alts: ['習慣'] },
+    '協力': { context: 'みんなで□して作る', alts: ['強力'] },
+    '公害': { context: '大気□をなくす', alts: ['郊外'] },
+    '記者': { context: '新聞□が取材する', alts: ['汽車'] },
+    '記事': { context: '新聞の□を読む', alts: ['生地'] },
+    '生産': { context: '□ラインを動かす', alts: ['清算', '精算'] },
+    '政党': { context: '選挙で□に投票する', alts: ['正当', '聖堂'] },
+    '国会': { context: '□で法律を決める', alts: ['黒海'] },
+    '先生': { context: '学校の□に聞く', alts: ['宣誓'] },
+    '衛星': { context: '人工□を打ち上げる', alts: ['衛生'] },
+    '保障': { context: '社会□制度', alts: ['保証', '補償'] },
+    '過程': { context: '成長していく□', alts: ['課程', '家庭'] },
     '意外': { context: '□な結果', alts: ['以外'] },
-    '態勢': { context: '受け入れ□', alts: ['体制', '体勢'] },
-    '制作': { context: '番組を□する', alts: ['製作'] },
-    '期間': { context: '申込□', alts: ['機関', '器官'] }
+    '期間': { context: '有効□を確認する', alts: ['機関', '器官'] }
   };
   // Other readings that are actually correct for the word, so they
   // must never be offered as wrong choices.
@@ -3217,7 +3209,8 @@
     '日本': ['にっぽん'], '大人': ['だいじん', 'たいじん'],
     '今日': ['こんにち'], '明日': ['あす', 'みょうにち'],
     '昨日': ['さくじつ'], '入口': ['いりくち'], '出口': ['でくち'],
-    '夕方': ['ゆうかた'], '友達': ['ゆうたつ'], '今年': ['こんねん']
+    '夕方': ['ゆうかた'], '友達': ['ゆうたつ', 'ゆうだち'], '今年': ['こんねん'],
+    '先生': ['せんしょう'], '先月': ['せんがつ'], '今月': ['こんがつ']
   };
   // Real words with the same sound as some entry: never offer them
   // as a wrong choice unless a context phrase disambiguates.
@@ -3225,7 +3218,9 @@
   ['衛生', '機会', '化学', '感じ', '幹事', '汽車', '生地', '強力', '郊外',
    '転機', '習慣', '並行', '正当', '聖堂', '黒海', '宣誓', '清算', '精算',
    '高専', '希少', '梨花', '巨視', '保証', '補償', '収拾', '課程', '家庭',
-   '医師', '以外', '体制', '体勢', '製作', '機関', '器官'].forEach(function (w) {
+   '医師', '以外', '体制', '体勢', '製作', '機関', '器官',
+   '回答', '解答', '対象', '対照', '意思', '意志', '政策',
+   '功業', '准備', '雑志', '国祭', '関系', '震動', '生', '努', '勤', '会'].forEach(function (w) {
     SAME_READING_REAL_WORDS[w] = true;
   });
   var ALL_KANJI_ENTRIES = [];
@@ -3466,8 +3461,13 @@
     }
     return out;
   }
-  // Swap one kanji of the word for a look-alike / same-radical /
-  // same-sound kanji: 学校 -> 学枝・楽校・学高.
+  // Swap one kanji of the word for a look-alike / same-radical
+  // kanji: 学校 -> 字校・学枝. Same-sound swaps are deliberately
+  // not used: they too often spell another real word with the
+  // same reading (理科 -> 理化, 音楽 -> 音学, 制作 -> 製作), which
+  // would make two choices correct. The only same-sound wrong
+  // choices offered are the curated HOMOPHONE_CONTEXT alts, whose
+  // context phrase rules them out.
   function substitutedWords(entry, replacersFor) {
     var out = [];
     var chars = entry.word.split('');
@@ -3492,28 +3492,6 @@
     });
     return out;
   }
-  function sameSoundKanji(entry) {
-    // Kanji sharing the reading segment this kanji has in the word.
-    var reading = entry.reading;
-    var chars = entry.word.split('');
-    return function (ch, idx) {
-      var segs = kanjiAltReadings(ch).filter(function (seg) {
-        if (idx === 0) return reading.indexOf(seg) === 0;
-        if (idx === chars.length - 1) {
-          return reading.length > seg.length &&
-            reading.lastIndexOf(seg) === reading.length - seg.length;
-        }
-        return reading.indexOf(seg, 1) > 0;
-      });
-      var out = [];
-      segs.forEach(function (seg) {
-        (READING_TO_KANJI[seg] || []).forEach(function (other) {
-          if (other !== ch && out.indexOf(other) < 0) out.push(other);
-        });
-      });
-      return out;
-    };
-  }
   function writingDistractors(entry, pool, hard) {
     var homo = HOMOPHONE_CONTEXT[entry.word];
     var tiers = [];
@@ -3521,7 +3499,6 @@
     tiers.push(substitutedWords(entry, function (ch) {
       return similarKanjiList(ch);
     }));
-    tiers.push(substitutedWords(entry, sameSoundKanji(entry)));
     tiers.push(substitutedWords(entry, function (ch) {
       return radicalKanjiList(ch);
     }));
@@ -4376,6 +4353,10 @@
   function fitOneLine(box, content, reservedPx, minPx, allowWrap) {
     box.style.fontSize = '';
     content.style.whiteSpace = 'nowrap';
+    content.style.width = '';
+    content.style.maxWidth = '';
+    content.style.textAlign = '';
+    content.style.overflowWrap = '';
     var avail = box.clientWidth - reservedPx;
     if (avail <= 0) return;
     var size = parseFloat(window.getComputedStyle(box).fontSize);
@@ -4384,14 +4365,31 @@
       size -= 1;
       box.style.fontSize = size + 'px';
     }
-    if (allowWrap && content.offsetWidth > avail) content.style.whiteSpace = 'normal';
+    if (allowWrap && content.offsetWidth > avail) {
+      // Long question text (kanji context phrases, wordy keisan
+      // problems): wrap to two lines inside the box instead of
+      // overflowing it. The width must be constrained explicitly,
+      // or the flex item keeps its one-line max-content width and
+      // simply gets clipped.
+      content.style.whiteSpace = 'normal';
+      content.style.width = '100%';
+      content.style.maxWidth = '100%';
+      content.style.textAlign = 'center';
+      content.style.overflowWrap = 'anywhere';
+    }
   }
   function fitQuizText() {
     if (!game || !game.question) return;
-    fitOneLine(questionText, questionInner, 4, 17, true);
+    fitOneLine(questionText, questionInner, 4, 18, true);
     Array.prototype.forEach.call(answersEl.children, function (b) {
       var span = b.querySelector('.answerText');
-      if (span) fitOneLine(b, span, 48, 15, false);
+      if (!span) return;
+      // Reserve the button's own padding (which clears the number
+      // badge on the left), so a long choice shrinks instead of
+      // running under the badge.
+      var cs = window.getComputedStyle(b);
+      var reserved = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 4;
+      fitOneLine(b, span, reserved, 12, false);
     });
   }
   function renderQuestion() {
