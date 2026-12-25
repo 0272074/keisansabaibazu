@@ -1166,7 +1166,7 @@
     <div id="timerChip" class="stageChip">0:00</div>
     <div id="scoreChip" class="stageChip">スコア 0</div>
     <div id="timeStopChip" class="stageChip">時止め</div>
-    <div id="bossBarWrap"><div>ボス　まおうドラゴン</div><div id="bossTimer">1:30</div><div class="barOuter"><div id="bossBar" class="barFill"></div></div></div>
+    <div id="bossBarWrap"><div>ボス　<span id="bossName">まおうドラゴン</span></div><div id="bossTimer">1:30</div><div class="barOuter"><div id="bossBar" class="barFill"></div></div></div>
     <div id="banner" aria-live="polite"></div>
     <div id="toast" aria-live="polite"></div>
   </section>
@@ -1585,11 +1585,17 @@
   // still comes down to answering fast and accurately.
   var STAGES = [
     { id: 'grass', name: '草原', desc: 'いつもの草原', speedMul: 1, hpMul: 1, coinMul: 1, xpMul: 1,
-      tileA: '#2a4636', tileB: '#243d2f', decor: 'rgba(120,200,140,0.5)', dot: 'rgba(255,220,120,0.65)' },
+      tileA: '#2a4636', tileB: '#243d2f', decor: 'rgba(120,200,140,0.5)', dot: 'rgba(255,220,120,0.65)',
+      enemyNames: { slime: 'スライム', bat: 'コウモリ', skeleton: '盾の兵士', mage: '魔法使い', elite: '大狼', boss: 'まおうドラゴン' },
+      obstacles: ['tree', 'rock'] },
     { id: 'snow', name: '雪原', desc: '敵が少し速い・コイン多め', speedMul: 1.12, hpMul: 1.08, coinMul: 1.3, xpMul: 1.15,
-      tileA: '#b9c9d6', tileB: '#a9bccb', decor: 'rgba(255,255,255,0.8)', dot: 'rgba(140,190,230,0.8)' },
+      tileA: '#b9c9d6', tileB: '#a9bccb', decor: 'rgba(255,255,255,0.8)', dot: 'rgba(140,190,230,0.8)',
+      enemyNames: { slime: '雪だるま', bat: '氷のコウモリ', skeleton: 'ペンギン兵士', mage: '氷の魔法使い', elite: 'イエティ', boss: '氷のドラゴン' },
+      obstacles: ['icepillar', 'snowmound'] },
     { id: 'volcano', name: '火山', desc: '敵が少し強い・経験値多め', speedMul: 1.08, hpMul: 1.25, coinMul: 1.5, xpMul: 1.3,
-      tileA: '#3a2a28', tileB: '#322423', decor: 'rgba(255,120,60,0.55)', dot: 'rgba(255,190,80,0.8)' }
+      tileA: '#3a2a28', tileB: '#322423', decor: 'rgba(255,120,60,0.55)', dot: 'rgba(255,190,80,0.8)',
+      enemyNames: { slime: 'マグマスライム', bat: '炎のコウモリ', skeleton: '溶岩ゴーレム', mage: '炎の小鬼', elite: 'ケルベロス', boss: '溶岩ドラゴン' },
+      obstacles: ['lavarock', 'blackpillar'] }
   ];
   var PERM_DEFS = [
     { id: 'power',  name: 'ちから',     icon: 'pencil',     max: 5, base: 180,  desc: '武器のダメージが段階ごとに+5%（最大+25%）' },
@@ -1607,7 +1613,7 @@
     { id: 'curse',  name: '挑発の旗',   icon: 'flag',       max: 5, base: 300, desc: '敵の湧きとHPが段階ごとに+10%。敵が増えて強くなる分、倒せば経験値もコインも増える。買った段階の範囲で有効段階を下げられる' }
   ];
   var SAVE_KEY = 'keisan-survivors-save-v1';
-  var VERSION = '1.29.1';
+  var VERSION = '1.30.0';
   var LOG_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSfkM2QAu7lGp0jmrO1sSVtiEhAS8w3RLZM7Z24A8jcpw1_W7A/formResponse';
   var SHEET_ID = '10W6KMFLIqbFZuEvnd5yDXq8ruZfG9QyUQKzrs0HdY0Q'; /* 記録用スプレッドシートのID（読み戻し用） */
   var currentUser = null;
@@ -1772,6 +1778,7 @@
   }
   document.getElementById('versionLabel').textContent = 'バージョン ' + VERSION;
   var UPDATE_HISTORY = [
+    { version: '1.30.0', date: '2026-12-25', notes: ['ステージごとに敵とボスの見た目が変わるようになった。雪原は雪だるまやペンギン兵士、火山はマグマスライムやケルベロスなど', 'ステージに木や岩、氷柱、溶岩岩などの障害物が出るようになった。プレイヤーも敵も通れないので、回り込んで進もう。一部の武器の弾は障害物で止まる', '宝箱やボスが画面の外にいるとき、画面の端に矢印で方向が出るようになった'] },
     { version: '1.29.1', date: '2026-12-24', notes: ['画面の文言を一部直した'] },
     { version: '1.29.0', date: '2026-12-24', notes: ['秘密の何かが増えた'] },
     { version: '1.28.0', date: '2026-12-24', notes: ['秘密の何かが増えた'] },
@@ -2592,6 +2599,8 @@
       weapons: (function () { var w = {}; if (!currentChar().boxStart) w[currentChar().weapon] = { lv: 1, gauge: 0 }; return w; })(),
       items: {},
       enemies: [],
+      obstacles: [],
+      stageId: stage().id,
       pots: [],
       drops: [],
       chests: [],
@@ -3562,7 +3571,20 @@
       var needlePool = game.enemies.filter(function (e) { return !e.dead && dist2(p.x, p.y, e.x, e.y) < 920 * 920; });
       if (!needlePool.length) return false;
       var needleCount = 1 + Math.floor(lv / 2) + extra;
-      shuffle(needlePool).slice(0, Math.min(needlePool.length, needleCount)).forEach(function (e) {
+      var needleShuffled = shuffle(needlePool);
+      needleShuffled.sort(function (a, b) {
+        var ah = segmentObstacleHit(p.x, p.y - 8, a.x, a.y, 4) ? 1 : 0;
+        var bh = segmentObstacleHit(p.x, p.y - 8, b.x, b.y, 4) ? 1 : 0;
+        return ah - bh;
+      });
+      needleShuffled.slice(0, Math.min(needlePool.length, needleCount)).forEach(function (e) {
+        var wall = segmentObstacleHit(p.x, p.y - 8, e.x, e.y, 4);
+        if (wall) {
+          // ときどめの針は障害物で止まる。
+          game.effects.push({ kind: 'needle', x: wall.x, y: wall.y, x2: p.x, y2: p.y - 8, until: game.time + 0.3 });
+          wallSpark(wall.x, wall.y, '#9ee0ff');
+          return;
+        }
         var stopSec = e.type === 'boss' ? 0.4 + lv * 0.12 : (e.type === 'elite' ? (1.6 + lv * 0.5) / 2 : 1.6 + lv * 0.5);
         e.frozenUntil = Math.max(e.frozenUntil || 0, game.time + stopSec);
         game.effects.push({ kind: 'needle', x: e.x, y: e.y, x2: p.x, y2: p.y - 8, until: game.time + 0.3 });
@@ -3667,6 +3689,132 @@
     return null;
   }
 
+
+  // ---- Stage obstacles (trees/rocks, ice pillars/snow mounds, lava
+  // rocks/black pillars). Player and enemies cannot pass; movement
+  // slides around them. Density is tuned so about 2-4 are on screen.
+  var OBSTACLE_R = { tree: 26, rock: 34, icepillar: 28, snowmound: 40, lavarock: 36, blackpillar: 28 };
+  function obstacleTarget() {
+    var far = Math.hypot(viewW, viewH) / 2 * 1.9 + 160;
+    return Math.round(3 * Math.PI * far * far / (viewW * viewH));
+  }
+  function obstacleSpotOk(x, y, minPlayerDist) {
+    var p = game.player;
+    if (dist2(x, y, p.x, p.y) < minPlayerDist * minPlayerDist) return false;
+    for (var i = 0; i < game.obstacles.length; i++) {
+      var o = game.obstacles[i];
+      if (dist2(x, y, o.x, o.y) < 360 * 360) return false;
+    }
+    for (var j = 0; j < game.pots.length; j++) {
+      if (dist2(x, y, game.pots[j].x, game.pots[j].y) < 150 * 150) return false;
+    }
+    return true;
+  }
+  function addObstacle(x, y) {
+    var kinds = stage().obstacles || ['rock'];
+    var kind = kinds[Math.floor(Math.random() * kinds.length)];
+    var ob = { x: x, y: y, kind: kind, r: OBSTACLE_R[kind] || 32, seed: Math.random() * 100 };
+    game.obstacles.push(ob);
+    return ob;
+  }
+  function initObstacles() {
+    game.obstacles = [];
+    // A few visible from the start, but never around the spawn point.
+    for (var i = 0; i < 3; i++) {
+      for (var t = 0; t < 24; t++) {
+        var ang = rand(0, Math.PI * 2), dist = rand(540, 980);
+        var x = Math.cos(ang) * dist, y = Math.sin(ang) * dist;
+        if (obstacleSpotOk(x, y, 460)) { addObstacle(x, y); break; }
+      }
+    }
+    maintainObstacles();
+  }
+  function maintainObstacles() {
+    var p = game.player;
+    var halfDiag = Math.hypot(viewW, viewH) / 2;
+    var far = halfDiag * 1.9 + 160;
+    game.obstacles = game.obstacles.filter(function (o) {
+      return dist2(p.x, p.y, o.x, o.y) < far * far;
+    });
+    var target = obstacleTarget();
+    var guard = 0;
+    while (game.obstacles.length < target && guard++ < 30) {
+      var ang = rand(0, Math.PI * 2);
+      var dist = rand(halfDiag * 1.04, far * 0.96);
+      var x = p.x + Math.cos(ang) * dist, y = p.y + Math.sin(ang) * dist;
+      if (obstacleSpotOk(x, y, 460)) addObstacle(x, y);
+    }
+  }
+  // Push a circle out of every obstacle it overlaps (sliding contact).
+  function resolveObstacles(ent, radius) {
+    for (var i = 0; i < game.obstacles.length; i++) {
+      var o = game.obstacles[i];
+      var dx = ent.x - o.x, dy = ent.y - o.y;
+      var min = o.r + radius;
+      var d2 = dx * dx + dy * dy;
+      if (d2 < min * min) {
+        var d = Math.sqrt(d2);
+        if (d < 0.01) { dx = 1; dy = 0; d = 1; }
+        ent.x = o.x + dx / d * min;
+        ent.y = o.y + dy / d * min;
+      }
+    }
+  }
+  // If the desired velocity runs into an obstacle, add a tangential
+  // component so the mover slides around it instead of sticking.
+  function steerAroundObstacles(x, y, radius, vx, vy) {
+    var sp = Math.hypot(vx, vy);
+    if (sp < 1) return { x: vx, y: vy };
+    var dirx = vx / sp, diry = vy / sp;
+    for (var i = 0; i < game.obstacles.length; i++) {
+      var o = game.obstacles[i];
+      var dx = x - o.x, dy = y - o.y;
+      var d = Math.hypot(dx, dy);
+      var reach = o.r + radius + 34;
+      if (d > reach || d < 0.01) continue;
+      var nx = dx / d, ny = dy / d;
+      var into = -(dirx * nx + diry * ny);
+      if (into < 0.25) continue;
+      // Tangent around the obstacle, on the side the mover already leans.
+      var tx = -ny, ty = nx;
+      if (tx * dirx + ty * diry < 0) { tx = -tx; ty = -ty; }
+      var push = sp * 0.95 * into;
+      vx += tx * push;
+      vy += ty * push;
+    }
+    return { x: vx, y: vy };
+  }
+  function segmentObstacleHit(x1, y1, x2, y2, pad) {
+    var best = null;
+    for (var i = 0; i < game.obstacles.length; i++) {
+      var o = game.obstacles[i];
+      var dx = x2 - x1, dy = y2 - y1;
+      var len2 = dx * dx + dy * dy;
+      if (len2 < 0.01) continue;
+      var t = clamp(((o.x - x1) * dx + (o.y - y1) * dy) / len2, 0, 1);
+      var cx = x1 + dx * t, cy = y1 + dy * t;
+      var rr = o.r + (pad || 0);
+      if (dist2(cx, cy, o.x, o.y) < rr * rr && (!best || t < best.t)) {
+        best = { t: t, x: cx, y: cy, ob: o };
+      }
+    }
+    return best;
+  }
+  function wallSpark(x, y, color) {
+    for (var i = 0; i < 7; i++) {
+      game.particles.push({ x: x, y: y, vx: rand(-150, 150), vy: rand(-170, 30),
+        life: rand(0.18, 0.4), color: color || '#ffe45e', size: randInt(3, 6) });
+    }
+  }
+  function enemySpriteName(type, frameB) {
+    var prefix = (!game.stageId || game.stageId === 'grass') ? '' : game.stageId + '_';
+    return prefix + type + (frameB ? 'B' : '');
+  }
+  function stageEnemyName(type) {
+    var st = STAGES.filter(function (s) { return s.id === game.stageId; })[0] || stage();
+    return (st.enemyNames && st.enemyNames[type]) || type;
+  }
+
   function spawnEnemy(type, x, y) {
     var d = difficulty();
     // Endless: past 5:00 enemy HP compounds +18% per minute on top of the
@@ -3691,6 +3839,7 @@
       shootTimer: rand(1.4, 2.8), dashState: 'chase', dashTimer: rand(2.2, 3.4), dashAngle: 0,
       hitFlash: 0, bookCd: 0, barrierCd: 0, slowUntil: 0, dead: false, wobble: rand(0, Math.PI * 2)
     };
+    resolveObstacles(e, e.r);
     game.enemies.push(e);
     return e;
   }
@@ -3729,8 +3878,9 @@
       // every 5 seconds with a grown build) kills it well inside 90s,
       // even when positioning is rough.
       game.boss.hp = game.boss.maxHp = Math.round(7600 * difficulty().hp * (1 + game.curseLv * 0.10) * (1 + itemLv('flag') * 0.10) * (1 + (cloverMul() - 1) * 0.25));
+      document.getElementById('bossName').textContent = stageEnemyName('boss');
       bossBarWrap.classList.add('show');
-      showBanner('ボス出現！ 90秒以内に倒そう', 2.4);
+      showBanner(stageEnemyName('boss') + '出現！ 90秒以内に倒そう', 2.4);
       beep(130, 0.5, 'sawtooth', 0.05);
       beep(98, 0.6, 'sawtooth', 0.05, 0.25);
     }
@@ -3778,7 +3928,7 @@
         game.eliteTimer = 60;
         var ep = spawnPosition();
         spawnEnemy('elite', ep.x, ep.y);
-        showBanner('エリート出現！ 倒すと宝箱', 1.8);
+        showBanner(stageEnemyName('elite') + '出現！ 倒すと宝箱', 1.8);
       }
     }
   }
@@ -3797,6 +3947,7 @@
       var resist = e.type === 'elite' ? 0.25 : 1;
       e.x += Math.cos(angle) * knockback * 0.045 * resist;
       e.y += Math.sin(angle) * knockback * 0.045 * resist;
+      resolveObstacles(e, e.r);
     }
     if (game.floaters.length < 42) {
       game.floaters.push({ x: e.x + rand(-8, 8), y: e.y - e.r - 4, text: (crit ? '会心 ' : '') + Math.round(amount), until: game.time + 0.55, color: crit ? '#ffe45e' : '#fff' });
@@ -3817,7 +3968,9 @@
       game.gems.push({ x: e.x + rand(-8, 8), y: e.y + rand(-8, 8), value: e.xp, vx: 0, vy: 0, bob: rand(0, 6) });
     }
     if (e.type === 'elite') {
-      game.chests.push({ x: e.x, y: e.y, bob: rand(0, 6) });
+      var chestDrop = { x: e.x, y: e.y, bob: rand(0, 6) };
+      resolveObstacles(chestDrop, 34);
+      game.chests.push(chestDrop);
       game.floaters.push({ x: e.x, y: e.y - 44, text: '宝箱！', until: game.time + 1.1, color: '#ffe45e' });
       beep(1046, 0.12, 'square', 0.03);
       beep(1568, 0.16, 'square', 0.028, 0.09);
@@ -3831,7 +3984,12 @@
     }
   }
   function enemyColor(type) {
-    return { slime: '#38b6ff', bat: '#8a2be2', skeleton: '#d0d7e2', mage: '#4cd964', elite: '#94a3b8', boss: '#c0392b' }[type] || '#fff';
+    var byStage = {
+      grass: { slime: '#38b6ff', bat: '#8a2be2', skeleton: '#d0d7e2', mage: '#4cd964', elite: '#94a3b8', boss: '#c0392b' },
+      snow: { slime: '#ffffff', bat: '#38b6ff', skeleton: '#454e66', mage: '#9ee0ff', elite: '#cbd5e1', boss: '#38b6ff' },
+      volcano: { slime: '#ff922b', bat: '#e63946', skeleton: '#7e8ba3', mage: '#ff7582', elite: '#781d14', boss: '#e74c3c' }
+    };
+    return (byStage[game.stageId] || byStage.grass)[type] || '#fff';
   }
   // ---- Breakable pots and their drops (bread / compass / vacuum magnet) ----
   function potSpawnPoint() {
@@ -3847,6 +4005,9 @@
       var ok = true;
       game.pots.forEach(function (pot) {
         if (dist2(x, y, pot.x, pot.y) < 280 * 280) ok = false;
+      });
+      game.obstacles.forEach(function (o) {
+        if (dist2(x, y, o.x, o.y) < (o.r + 70) * (o.r + 70)) ok = false;
       });
       if (ok) return { x: x, y: y, r: 18 };
     }
@@ -4759,11 +4920,14 @@
     if (move.strength > 0) {
       p.angle = Math.atan2(move.y, move.x);
       var speed = 228 * (1 + itemLv('shoes') * 0.08) * (1 + permLv('speed') * 0.04) * (currentChar().speedMul || 1) * move.strength;
-      p.x += move.x * speed * dt;
-      p.y += move.y * speed * dt;
+      var pVel = steerAroundObstacles(p.x, p.y, p.r, move.x * speed, move.y * speed);
+      p.x += pVel.x * dt;
+      p.y += pVel.y * dt;
+      resolveObstacles(p, p.r);
       p.walk += dt * 10;
     }
     if (game.time >= game.timeStopUntil) updateSpawning(dt);
+    maintainObstacles();
     updatePotsAndDrops();
     if (game.bossSpawned && !game.cleared && game.boss && !game.boss.dead && game.time >= game.bossDeadline) {
       finishGame(false, 'timeout');
@@ -4918,8 +5082,10 @@
           }
         }
       }
-      e.x += vx * dt;
-      e.y += vy * dt;
+      var eVel = steerAroundObstacles(e.x, e.y, e.r, vx, vy);
+      e.x += eVel.x * dt;
+      e.y += eVel.y * dt;
+      resolveObstacles(e, e.r);
 
       if (barrierActive && dist < barrierRadius + e.r) {
         var pushAng = angleTo(p.x, p.y, e.x, e.y);
@@ -4958,6 +5124,8 @@
         }
       }
     }
+
+    game.enemies.forEach(function (e) { if (!e.dead) resolveObstacles(e, e.r); });
 
     // Rotating books.
     var bookInfo = activeBook();
@@ -5021,6 +5189,19 @@
       pr.x += pr.vx * dt;
       pr.y += pr.vy * dt;
       if (!pr.curve && !pr.homing) pr.angle = Math.atan2(pr.vy, pr.vx);
+      // Obstacles stop some shots: wand, dagger, ice shards and the
+      // boomerang on its way out. Flame and axe pass through.
+      var blockedKind = pr.kind === 'magic' || pr.kind === 'dagger' || pr.kind === 'ice'
+        || (pr.kind === 'boomerang' && !pr.returning);
+      if (blockedKind) {
+        for (var oi = 0; oi < game.obstacles.length; oi++) {
+          var ob = game.obstacles[oi];
+          if (dist2(pr.x, pr.y, ob.x, ob.y) < Math.pow(ob.r + pr.r * 0.55, 2)) {
+            wallSpark(pr.x, pr.y, pr.color);
+            return false;
+          }
+        }
+      }
       for (var i = 0; i < game.enemies.length; i++) {
         var e = game.enemies[i];
         if (e.dead || pr.hitIds[e.id]) continue;
@@ -5072,6 +5253,13 @@
       s.life -= dt;
       s.x += s.vx * dt;
       s.y += s.vy * dt;
+      for (var oi2 = 0; oi2 < game.obstacles.length; oi2++) {
+        var ob2 = game.obstacles[oi2];
+        if (dist2(s.x, s.y, ob2.x, ob2.y) < Math.pow(ob2.r + s.r * 0.55, 2)) {
+          wallSpark(s.x, s.y, '#ff6b9d');
+          return false;
+        }
+      }
       if (dist2(s.x, s.y, p.x, p.y) < Math.pow(s.r + p.r - 3, 2)) {
         hurtPlayer(s.damage, Math.atan2(s.vy, s.vx));
         return false;
@@ -5608,6 +5796,484 @@
       "................"
     ]
   };
+  // Stage-original enemies: snow (snowman/ice bat/penguin/ice mage/
+  // yeti/ice dragon) and volcano (magma slime/flame bat/lava golem/
+  // fire imp/cerberus/lava dragon). Same roles as the grass set.
+  var STAGE_SPRITE_DEFS = {
+    snow_slime: [
+      ".....tttttt.....",
+      "....dttttttd....",
+      "....rrrrrrrr....",
+      ".....kkkkkk.....",
+      "....kwwwwwwk....",
+      "....kwkwwkwk....",
+      "b...kwwowwwk...b",
+      "b...kwwooooo..bb",
+      ".bb.rrrrrrrr.bb.",
+      "...brrrrrrnnb...",
+      "...kwCwwwwnnk...",
+      "...kwwwkwwnnk...",
+      "...kwwwwwwCwk...",
+      "...kwwwkwwwwk...",
+      "....kwwwwwwk....",
+      ".....kkkkkk....."
+    ],
+    snow_slimeB: [
+      ".....tttttt.....",
+      "....dttttttd....",
+      "....rrrrrrrr....",
+      ".....kkkkkk.....",
+      "....kwwwwwwk....",
+      "b...kwkwwkwk...b",
+      "b...kwwowwwk..bb",
+      ".bb.kwwooooo.bb.",
+      "...brrrrrrrrb...",
+      "....rrrrrrnn....",
+      "...kwCwwwwnnk...",
+      "...kwwwkwwnnk...",
+      "...kwwwwwwCwk...",
+      "...kwwwkwwwwk...",
+      "....kwwwwwwk....",
+      ".....kkkkkk....."
+    ],
+    snow_bat: [
+      "..................",
+      "k.....u....u....k.",
+      ".Ck...uu..uu..kCk.",
+      "..CCk.uuuuuukCkC..",
+      "..CCCCukkkkukCCC..",
+      "..CccCkuuuukCccC..",
+      "...ccckwuuCkccc...",
+      "....uckuuuukuc....",
+      "..u.uckuwwukccu...",
+      ".......kCCk.......",
+      "........CC........",
+      ".......CCCC.......",
+      "......C....C......",
+      ".................."
+    ],
+    snow_batB: [
+      "..................",
+      "......u....u......",
+      "......uu..uu......",
+      "......uuuuuu......",
+      "k.k.k.ukkkku..k.k.",
+      "..CCkCkuuuukkCCC..",
+      "..CCCCkwuuCkCCCC..",
+      "..ccuckuuuukuccc..",
+      "..ucuckuwwukccu...",
+      ".......kCCk.......",
+      "........CC........",
+      ".......CCCC.......",
+      "......C....C......",
+      ".................."
+    ],
+    snow_skeleton: [
+      ".......yy....g..",
+      "....rrryyrrr.g..",
+      "....rrrrrrrr.g..",
+      ".....kddddk.ggg.",
+      "....kdkddwdk.b..",
+      "...kkdoooodkkb..",
+      "...kdkdoodkdkb..",
+      ".kkkkdkkkkddkb..",
+      ".kkkkkwwwwktkb..",
+      ".kkkkkwwwwkttb..",
+      ".kkkkkwwwwktttt.",
+      ".kkkkkwwwwktkb..",
+      ".kkkkkwwwwkdkb..",
+      ".kkkkkwwwwkdkb..",
+      "....kkwwwwkk.b..",
+      ".....kkkkkk..b..",
+      "....oookkooo....",
+      "....ooo..ooo...."
+    ],
+    snow_skeletonB: [
+      ".......yy....g..",
+      "....rrryyrrr.g..",
+      "....rrrrrrrr.g..",
+      ".....kddddk.ggg.",
+      "....kdkddwdk.b..",
+      "...kkdoooodkkb..",
+      "...kdkdoodkdkb..",
+      ".kkkkdkkkkddkb..",
+      ".kkkkkwwwwktkb..",
+      ".kkkkkwwwwkttb..",
+      ".kkkkkwwwwkttt..",
+      ".kkkkkwwwwktttt.",
+      ".kkkkkwwwwkdkb..",
+      ".kkkkkwwwwkdkb..",
+      "....kkwwwwkk.b..",
+      ".....kkkkkk..b..",
+      "...oookkkkooo...",
+      "...ooo....ooo..."
+    ],
+    snow_mage: [
+      ".............C..",
+      ".......CC....C..",
+      "......CCCC..CCC.",
+      ".....CCCCCC.CwC.",
+      "....CCCCCCCccccc",
+      "...wwwkwwkwwccc.",
+      ".....kffffk..c..",
+      ".....kkFFkk..b..",
+      ".....uuccuu..b..",
+      ".....wwwwww..b..",
+      ".....wwwwww..b..",
+      "....uuccccuu.b..",
+      "....uuCcccuu.b..",
+      "....uuccccuu.b..",
+      "...uuccccwcuub..",
+      "...uuccccccuub..",
+      "..uudddccdddub..",
+      "....ddd..ddd...."
+    ],
+    snow_mageB: [
+      ".............C..",
+      ".......CC....C..",
+      "......CCCC..CCC.",
+      ".....CCCCCC.CwC.",
+      "....CCCCCCCccccc",
+      "...wwwkwwkwwccc.",
+      ".....kffffk..c..",
+      ".....kkFFkk..b..",
+      ".....uuccuu..b..",
+      ".....wwwwww..b..",
+      ".....wwwwww..b..",
+      "....uuccccuu.b..",
+      "....uuCcccuu.b..",
+      "....uuccccuu.b..",
+      "...uuccccwcuub..",
+      "...uuccccccuub..",
+      "..udddccccdddb..",
+      "...ddd....ddd..."
+    ],
+    snow_elite: [
+      ".....C........C.....",
+      "......CCCkkCCC......",
+      "......CkkwwkkC......",
+      "......kwwkkwwk......",
+      "......kwkffkwk......",
+      "..kk..kkffffkk...kk.",
+      ".kwwkkkwwwwwwkk.kwwk",
+      ".kwwkwwkwkkwkwwkkwwk",
+      ".kwwkwwwkkkkwwwkkwwk",
+      ".kwwkwwkAAAAkwwkkwwk",
+      ".kwwkwkAAAAAAkwkkwwk",
+      ".kwwkwkAAAAAAkwkkwwk",
+      ".kwwkkkAAAAAAkk.kwwk",
+      ".sks.CkkCAACkkC.sks.",
+      ".....sssskkssss.....",
+      ".....ssss..ssss....."
+    ],
+    snow_eliteB: [
+      ".....C........C.....",
+      "......CCCkkCCC......",
+      "......CkkwwkkC......",
+      "......kwwkkwwk......",
+      "..kk..kwkffkwk...kk.",
+      ".kwwk.kkffffkk..kwwk",
+      ".kwwkkkwwwwwwkk.kwwk",
+      ".kwwkwwkwkkwkwwkkwwk",
+      ".kwwkwwwkkkkwwwkkwwk",
+      ".kwwkwwkAAAAkwwkkwwk",
+      ".kwwkwkAAAAAAkwkkwwk",
+      ".kwwkwkAAAAAAkwkkwwk",
+      ".sks.kkAAAAAAkk.sks.",
+      ".....CkkCAACkkC.....",
+      "....sssskkkkssss....",
+      "....ssss....ssss...."
+    ],
+    snow_boss: [
+      "......................w..Cw.....",
+      "......................w..Cw.....",
+      ".....................cw.CwCC....",
+      "......C...C..w....w..cw.CwCC....",
+      "......C...C.w.....w.cwcCCwCC....",
+      "......CC..Cww..C.CwCcwcCcuu.C...",
+      "......CCk.www..C.CwCcwcCcuu.....",
+      "....kCCCCCCww.CCCwCCCuCCCuu.....",
+      "...kccckccckw.CCCwCCCcCCCuu.....",
+      "..kkkkkcccckkCCCCCCCCCCCCCu.....",
+      ".kkcccckccckccccccccCkkccuuu.w..",
+      ".kccccckccckccccccccccck.....w.c",
+      ".wwwwwwkccckckcccccccccck....ww.",
+      "..wkkwkcckkkuCkukcuccccck...wwww",
+      "......kkkuCCuCCuCkucccccckccc...",
+      "........kuCCuCCuCCuccccckccc....",
+      "........kuCCuCCuCCuccccckcc.....",
+      "........kuCCuCCuCCucccck.c......",
+      ".........uCCuCCuCkucckk..c......",
+      "........ccccuCkukkucccc.........",
+      "........cccc.k..k..cccc.........",
+      "........cccc.......cccc.........",
+      ".......wwwww......wwwww.........",
+      ".......wwwww......wwwww........."
+    ],
+    snow_bossB: [
+      "..........................w.....",
+      "..........................w.....",
+      "......................w..Cw.....",
+      "......C...C..w........w.CwCC....",
+      "......C...C.w........cwCCwCC....",
+      "......CC..Cww..C..wCcwcCuuu.C...",
+      "......CCk.www..C..wCcwcCucu.....",
+      "....kCCCCCCww.CCCCCCCuCCCuu.....",
+      "...kccckccckw.CCCwCCCuCCCuu..w..",
+      "..kkkkkcccckkCCCCCCCCCCCCCu..w.c",
+      ".kkcccckccckccccccccCkkccuuu.ww.",
+      ".kccccckccckccccccccccck....wwww",
+      ".wwwwwwkccckckcccccccccck...cc..",
+      "..wkkwkcckkkuCkukcuccccck..cc...",
+      "......kkkuCCuCCuCkucccccckcc....",
+      "........kuCCuCCuCCuccccckccc....",
+      "........kuCCuCCuCCuccccckcc.....",
+      "........kuCCuCCuCCucccck.c......",
+      ".........uCCuCCuCkucckk..c......",
+      ".......cccckuCkukkukcccc........",
+      ".......cccc..k..k...cccc........",
+      ".......cccc.........cccc........",
+      "......wwwww........wwwww........",
+      "......wwwww........wwwww........"
+    ],
+    volcano_slime: [
+      "................",
+      "................",
+      "................",
+      "......q.........",
+      "......y....t....",
+      ".....qqq..to....",
+      "....qqqqktttt...",
+      "...qqqqqtttttt..",
+      "..kzkooooookzk..",
+      "..kzkooooookzk..",
+      "..kzzkkkkkyzzk..",
+      "..kzzzzzzzzzyk..",
+      "..kyzzqqqqzyzk..",
+      "...kyzwzzwzyk...",
+      "....kykokkyk....",
+      "................"
+    ],
+    volcano_slimeB: [
+      "................",
+      "................",
+      "................",
+      "................",
+      "......q.........",
+      "......y....t....",
+      ".....qqq..to....",
+      "....qqqqktttt...",
+      "...qqqqqtttttt..",
+      "..kzkooooookzk..",
+      "..kzkkooooykzk..",
+      "..kzzkkkkkkzyk..",
+      "..kyzzqqqqzyzk..",
+      "..kzyzwzzwzyzk..",
+      "...kkyzozzykk...",
+      ".....kkkkkk....."
+    ],
+    volcano_bat: [
+      "k....z......z...k.",
+      ".oy...z....z..k.y.",
+      "..ook.zz..zz..ko..",
+      "..ook.zzzzzzkooo..",
+      "..ozzozkkkkzkzzo..",
+      "...ozzkqqqqkzzo...",
+      "...ozzkyqqykzzo...",
+      "....ozkqqqqkzo....",
+      ".....zkqwwqkz.....",
+      ".......kokk.......",
+      "........oo........",
+      "........y.........",
+      ".......o..........",
+      ".................."
+    ],
+    volcano_batB: [
+      ".....z......z.....",
+      "......z....z......",
+      "......zz..zz......",
+      "k.k...zzzzzz....k.",
+      "..yok.zkkkkzkokoy.",
+      "..ooookqqqqkoooo..",
+      "...zzzkyqqykzzz...",
+      "...ozzkqqqqkzzo...",
+      ".....zkqwwqkz.....",
+      ".......kokk.......",
+      "........oo........",
+      "........y.........",
+      ".......o..........",
+      ".................."
+    ],
+    volcano_skeleton: [
+      "...o.........o..",
+      "....oootttooo...",
+      ".....ottttto....",
+      ".....tyttyt.....",
+      ".....tttttt.....",
+      "....ttkkkktt....",
+      "..kktttttttt.kk.",
+      ".kttdoddddddkttk",
+      ".kttddokkddokttk",
+      ".kttddkookodkttk",
+      ".kttddkoykodkttk",
+      ".kttdddkyoddkttk",
+      ".kttdqqyqqqdkttk",
+      ".kttdqyqqqqdkttk",
+      "..kkqqq..qqq.kk.",
+      "....qqq..qqq....",
+      "...tttttttttt...",
+      "...tttttttttt..."
+    ],
+    volcano_skeletonB: [
+      "...o.........o..",
+      "....oootttooo...",
+      ".....ottttto....",
+      ".....tyttyt.....",
+      ".....tttttt.....",
+      "....ttkkkktt....",
+      "..kktttttttt.kk.",
+      ".kttdoddddddkttk",
+      ".kttddokkddokttk",
+      ".kttddkookodkttk",
+      ".kttddkoykodkttk",
+      ".kttdddkyoddkttk",
+      ".kttdqqyqqqdkttk",
+      ".kttdqyqqqqdkttk",
+      "..kqqq....qqqkk.",
+      "...qqq....qqq...",
+      "..ttttt..ttttt..",
+      "..ttttt..ttttt.."
+    ],
+    volcano_mage: [
+      "..q..........q..",
+      "...qq......qqy..",
+      "....qqqkkqqy.y.y",
+      "....qkkRRkky.y.y",
+      ".R...kRRRRky.yRy",
+      "..RRRRyRRyRyyyyy",
+      "...RRkRRRRkRRy..",
+      "....RkqqqqkR.y..",
+      ".......wk....y..",
+      ".......nn....y..",
+      "o.....nnnn...y..",
+      "oo....nzzn...y..",
+      "ooo..nnyznn..y..",
+      "ozz..nnzznn..y..",
+      "...znnzzzznn.y..",
+      "....nnzzzznn.y..",
+      "...nqqqzzqqqny..",
+      "....qqq..qqq...."
+    ],
+    volcano_mageB: [
+      "..q..........q..",
+      "...qq......qqy..",
+      "....qqqkkqqy.y.y",
+      "....qkkRRkky.y.y",
+      ".R...kRRRRky.yRy",
+      "..RRRRyRRyRyyyyy",
+      "...RRkRRRRkRRy..",
+      "....RkqqqqkR.y..",
+      ".......wk....y..",
+      "o......nn....y..",
+      "oo....nnnn...y..",
+      "ooo...nzzn...y..",
+      "oz...nnyznn..y..",
+      "..z..nnzznn..y..",
+      "...znnzzzznn.y..",
+      "....nnzzzznn.y..",
+      "...qqqzzzzqqqy..",
+      "...qqq....qqq..."
+    ],
+    volcano_elite: [
+      ".......q...q............",
+      "..q....qqq.q............",
+      "...q..kqkqqqq.q.......o.",
+      "...qqktrtrqk..q.......o.",
+      "..kqkkktttoqo.o.......oo",
+      ".kqrkttktkokoqoq.....ooo",
+      ".kkqqwkwkqooooook.....qq",
+      "kttkqqqkkooooooookkk.qq.",
+      ".wkwkkkkttkqqqkqqqqqqqq.",
+      "......kqwkwkkkkkkqqqqq..",
+      ".....kqqqktttttytkqqqk..",
+      "......kqktttttttttkqk...",
+      "......kqqktttttttkoqk...",
+      ".......kqqqkktkkkqqq....",
+      "........qqqkkkkkkqqq....",
+      ".......kkkkk....kkkkk..."
+    ],
+    volcano_eliteB: [
+      ".......q...q............",
+      "..q....qqq.q..........o.",
+      "...q..kqkqqqq.q.......o.",
+      "...qqktrtrqk..q.......oo",
+      "..kqkkktttoqo.o......ooo",
+      ".kqrkttktkokoqoq......qq",
+      ".kkqqwkwkqooooook....qqq",
+      "kttkqqqkkooooooookkk.qq.",
+      ".wkwkkkkttkqqqkqqqqqqqq.",
+      "......kqwkwkkkkkkqqqqq..",
+      ".....kqqqktttttytkqqqk..",
+      "......kqktttttttttkqk...",
+      "......kqqktttttttkoqk...",
+      ".......qqqkkktkkkkqqq...",
+      ".......qqqkkkkkkk.qqq...",
+      "......kkkkk......kkkkk.."
+    ],
+    volcano_boss: [
+      "......................k.........",
+      "..........k..........kq...q.....",
+      "....k.....k.........kqq..qq.....",
+      ".....k....kk........kqq.qqq.....",
+      ".....kk...kk.......kqzqqqzq.....",
+      "......kk..kkk..k..kkqqqkzqq.....",
+      "......kkkkkkkk.k.kqkzqokzqq.....",
+      "....kkkzzkk...kkkqkkkokkkqq.....",
+      "...kzzzkzzzk..kkkqkkkqkkkqq.....",
+      "..kkkkkzzzzkkkkkkkkkkkkkkkq.....",
+      ".kkzzzzkzzzkzzkzzzzzzkkzzqqq.y..",
+      ".kzzzzzkzzzkzzzzzzozzzzk.....y.z",
+      ".wwwwwwkzzzkykzzzzzozzzzk....yy.",
+      "..wkkwkzzkkkyokykzyzozzzk...yyyy",
+      "......kkkyoyyooyokyzzozzzkzzz...",
+      "........kyooyooyooyzzyozkzzz....",
+      "........kyooyyoyooyzzzzzkzz.....",
+      "........kyooyoyyooyzzzzk.z......",
+      ".........yooyooookyzzkk..z......",
+      "........zzzzyokykkyzzzz.........",
+      "........zzzz.k..k..zzzz.........",
+      "........zzzz.......zzzz.........",
+      ".......yyyyy......yyyyy.........",
+      ".......yyyyy......yyyyy........."
+    ],
+    volcano_bossB: [
+      "................................",
+      "..........k.....................",
+      "....k.....k...........k.........",
+      ".....k....kk.........kq...q.....",
+      ".....kk...kk........kqq..qq.....",
+      "......kk..kkk..k...kqqqkqqq.....",
+      "......kkkkkkkk.k..kkqzqkqzq.....",
+      "....kkkzzkk...kkkkkkkqkkkqq.....",
+      "...kzzzkzzzk..kkkqkkkokkkqq..y..",
+      "..kkkkkzzzzkkkkkkkkkkkkkkkq..y.z",
+      ".kkzzzzkzzzkzzkzzzzzzkkzzqqq.yy.",
+      ".kzzzzzkzzzkzzzzzzozzzzk....yyyy",
+      ".wwwwwwkzzzkykzzzzzozzzzk...zz..",
+      "..wkkwkzzkkkyokykzyzozzzk..zz...",
+      "......kkkyoyyooyokyzzozzzkzz....",
+      "........kyooyooyooyzzyozkzzz....",
+      "........kyooyyoyooyzzzzzkzz.....",
+      "........kyooyoyyooyzzzzk.z......",
+      ".........yooyooookyzzkk..z......",
+      ".......zzzzkyokykkykzzzz........",
+      ".......zzzz..k..k...zzzz........",
+      ".......zzzz.........zzzz........",
+      "......yyyyy........yyyyy........",
+      "......yyyyy........yyyyy........"
+    ]
+  };
+  Object.keys(STAGE_SPRITE_DEFS).forEach(function (name) { SPRITE_DEFS[name] = STAGE_SPRITE_DEFS[name]; });
   var SPRITES = {};
   Object.keys(SPRITE_DEFS).forEach(function (name) {
     var rows = SPRITE_DEFS[name];
@@ -7293,8 +7959,10 @@
   function drawEnemy(e, x, y) {
     var flash = e.hitFlash > 0;
     var frameB = Math.floor(e.wobble * 1.7) % 2 === 1;
-    var name = e.type + (frameB ? 'B' : '');
+    var name = enemySpriteName(e.type, frameB);
+    if (!SPRITES[name]) name = e.type + (frameB ? 'B' : '');
     var scale = { slime: 3.4, bat: 3.4, skeleton: 3.4, mage: 3.4, elite: 4.5, boss: 4.5 }[e.type] || 3.4;
+    if (e.type === 'elite' && game.stageId === 'volcano') scale = 4.0;
     var flip = false, lift = 0;
     if (e.type === 'bat') { lift = -8; flip = game.player.x < e.x; }
     else if (e.type === 'skeleton' || e.type === 'elite' || e.type === 'boss') flip = game.player.x > e.x;
@@ -7363,6 +8031,169 @@
       }
     });
     ctx.restore();
+  }
+
+  function drawObstacle(o, x, y) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(1.3, 1.3);
+    x = 0; y = 0;
+    drawShadow(x, y + o.r * 0.72, o.r);
+    if (o.kind === 'tree') {
+      // Trunk (the collision part) with roots.
+      drawPixelRect(x - 11, y - 34, 22, 58, '#6e4226');
+      drawPixelRect(x - 11, y - 34, 7, 58, '#9e6238');
+      drawPixelRect(x - 20, y + 16, 14, 8, '#6e4226');
+      drawPixelRect(x + 7, y + 16, 14, 8, '#6e4226');
+      drawPixelRect(x - 3, y - 20, 4, 26, '#454e66');
+    } else if (o.kind === 'rock') {
+      ctx.fillStyle = '#7e8ba3';
+      ctx.beginPath();
+      ctx.moveTo(x - 38, y + 24); ctx.lineTo(x - 30, y - 12); ctx.lineTo(x - 8, y - 34);
+      ctx.lineTo(x + 20, y - 28); ctx.lineTo(x + 38, y + 2); ctx.lineTo(x + 34, y + 24);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#aeb9c9';
+      ctx.beginPath();
+      ctx.moveTo(x - 30, y - 12); ctx.lineTo(x - 8, y - 34); ctx.lineTo(x + 8, y - 8); ctx.lineTo(x - 12, y + 6);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#454e66';
+      ctx.beginPath();
+      ctx.moveTo(x + 8, y - 8); ctx.lineTo(x + 20, y - 28); ctx.lineTo(x + 38, y + 2); ctx.lineTo(x + 16, y + 18);
+      ctx.closePath(); ctx.fill();
+      drawPixelRect(x - 22, y + 8, 12, 5, 'rgba(120,200,140,0.55)');
+    } else if (o.kind === 'icepillar') {
+      var shards = [[-24, 46, 30], [-6, 78, 38], [14, 56, 30]];
+      shards.forEach(function (sh, i) {
+        ctx.fillStyle = i === 1 ? '#9ee0ff' : '#38b6ff';
+        ctx.beginPath();
+        ctx.moveTo(x + sh[0] - sh[2] / 2, y + 26);
+        ctx.lineTo(x + sh[0], y + 26 - sh[1]);
+        ctx.lineTo(x + sh[0] + sh[2] / 2, y + 26);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.75)';
+        ctx.beginPath();
+        ctx.moveTo(x + sh[0] - sh[2] / 4, y + 26);
+        ctx.lineTo(x + sh[0], y + 26 - sh[1]);
+        ctx.lineTo(x + sh[0] + 3, y + 26);
+        ctx.closePath(); ctx.fill();
+      });
+      drawPixelRect(x - 34, y + 22, 68, 8, 'rgba(255,255,255,0.8)');
+    } else if (o.kind === 'snowmound') {
+      ctx.fillStyle = '#dbe9f2';
+      ctx.beginPath(); ctx.ellipse(x, y + 16, 54, 22, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.ellipse(x, y + 6, 46, 28, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(x - 28, y + 14, 28, 18, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(x + 30, y + 15, 26, 16, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(158,224,255,0.45)';
+      ctx.beginPath(); ctx.ellipse(x + 16, y + 18, 32, 12, 0, 0, Math.PI * 2); ctx.fill();
+      drawPixelRect(x - 18, y - 14, 7, 7, '#ffffff');
+      drawPixelRect(x + 12, y - 8, 6, 6, '#ffffff');
+      drawPixelRect(x - 2, y + 2, 5, 5, 'rgba(158,224,255,0.9)');
+    } else if (o.kind === 'lavarock') {
+      ctx.fillStyle = '#4a3530';
+      ctx.beginPath();
+      ctx.moveTo(x - 42, y + 26); ctx.lineTo(x - 32, y - 16); ctx.lineTo(x - 6, y - 38);
+      ctx.lineTo(x + 24, y - 30); ctx.lineTo(x + 42, y + 4); ctx.lineTo(x + 36, y + 26);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#57403a';
+      ctx.beginPath();
+      ctx.moveTo(x - 32, y - 16); ctx.lineTo(x - 6, y - 38); ctx.lineTo(x + 6, y - 10); ctx.lineTo(x - 14, y + 8);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#ff922b'; ctx.lineWidth = 4; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(x - 18, y - 20); ctx.lineTo(x - 6, y - 2); ctx.lineTo(x - 14, y + 16); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x + 16, y - 24); ctx.lineTo(x + 10, y - 4); ctx.lineTo(x + 22, y + 14); ctx.stroke();
+      ctx.strokeStyle = '#ffd43b'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x - 6, y - 2); ctx.lineTo(x + 8, y + 8); ctx.stroke();
+      drawPixelRect(x - 4, y - 34, 8, 8, '#ff922b');
+    } else if (o.kind === 'blackpillar') {
+      drawPixelRect(x - 22, y - 72, 44, 98, '#3d3238');
+      drawPixelRect(x - 22, y - 72, 14, 98, '#5c4a52');
+      drawPixelRect(x - 26, y - 80, 52, 12, '#171214');
+      drawPixelRect(x - 26, y + 18, 52, 10, '#171214');
+      ctx.strokeStyle = '#ff922b'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(x + 4, y - 66); ctx.lineTo(x - 2, y - 30); ctx.lineTo(x + 8, y + 4); ctx.stroke();
+      ctx.strokeStyle = '#ffd43b'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x - 12, y - 44); ctx.lineTo(x - 6, y - 14); ctx.stroke();
+      drawPixelRect(x - 5, y - 88, 10, 10, '#ff6b00');
+      drawPixelRect(x - 2, y - 85, 4, 4, '#ffd43b');
+    }
+    ctx.restore();
+  }
+  function drawTreeCanopy(o, x, y) {
+    // Leaves are translucent so the player stays visible underneath.
+    ctx.save();
+    ctx.globalAlpha = 0.58;
+    var blobs = [[0, -78, 52], [-38, -58, 36], [38, -58, 36], [-18, -96, 34], [20, -94, 32]];
+    blobs.forEach(function (b, i) {
+      ctx.fillStyle = i % 2 ? '#26913f' : '#165c29';
+      ctx.beginPath(); ctx.arc(x + b[0], y + b[1], b[2], 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.globalAlpha = 0.5;
+    blobs.forEach(function (b) {
+      ctx.fillStyle = '#4cd964';
+      ctx.beginPath(); ctx.arc(x + b[0] - 10, y + b[1] - 12, b[2] * 0.42, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.restore();
+    drawPixelRect(x - 26, y - 66, 6, 6, 'rgba(255,117,130,0.9)');
+    drawPixelRect(x + 18, y - 84, 6, 6, 'rgba(255,117,130,0.9)');
+    drawPixelRect(x + 2, y - 52, 6, 6, 'rgba(255,212,59,0.9)');
+  }
+  // Off-screen direction arrows for chests (gold) and the boss (red,
+  // with the boss sprite), clamped to the battlefield edge.
+  function drawOffscreenArrows(camX, camY) {
+    if (game.state !== 'playing') return;
+    var margin = 88;
+    var placed = [];
+    function arrow(wx, wy, color, drawIcon) {
+      var sx = wx - camX, sy = wy - camY;
+      if (sx > -20 && sx < viewW + 20 && sy > -20 && sy < viewH + 20) return;
+      var ax = clamp(sx, margin, viewW - margin);
+      var ay = clamp(sy, margin, viewH - margin);
+      // Keep arrows clear of the boss bar / score chip along the top.
+      if (ay < 252 && ax > viewW * 0.2) ay = 252;
+      // Nudge overlapping arrows apart along the edge.
+      for (var pi = 0; pi < placed.length; pi++) {
+        if (Math.abs(placed[pi].x - ax) < 96 && Math.abs(placed[pi].y - ay) < 96) {
+          if (ay <= margin + 4 || ay >= viewH - margin - 4 || ay === 252) ax = clamp(ax - 104, margin, viewW - margin);
+          else ay = clamp(ay + 104, margin, viewH - margin);
+        }
+      }
+      placed.push({ x: ax, y: ay });
+      var ang = Math.atan2(sy - viewH / 2, sx - viewW / 2);
+      var bob = Math.sin(game.time * 6) * 5;
+      ax += Math.cos(ang) * bob;
+      ay += Math.sin(ang) * bob;
+      ctx.save();
+      ctx.translate(ax, ay);
+      ctx.fillStyle = 'rgba(20,18,29,0.72)';
+      ctx.beginPath(); ctx.arc(0, 0, 40, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.stroke();
+      drawIcon();
+      ctx.rotate(ang);
+      ctx.fillStyle = color;
+      ctx.strokeStyle = 'rgba(20,18,29,0.9)'; ctx.lineWidth = 3; ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(58, 0); ctx.lineTo(34, -17); ctx.lineTo(40, 0); ctx.lineTo(34, 17);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+    game.chests.forEach(function (chest) {
+      arrow(chest.x, chest.y, '#ffd43b', function () {
+        drawPixelRect(-17, -8, 34, 24, '#9e6238');
+        drawPixelRect(-17, -14, 34, 10, '#6e4226');
+        drawPixelRect(-17, -3, 34, 4, '#ffd43b');
+        drawPixelRect(-4, -6, 8, 12, '#ffd43b');
+      });
+    });
+    if (game.boss && !game.boss.dead) {
+      var boss = game.boss;
+      arrow(boss.x, boss.y, '#ff4757', function () {
+        var name = enemySpriteName('boss', false);
+        if (!SPRITES[name]) name = 'boss';
+        drawSprite(name, 0, 2, 1.7, false, false);
+      });
+    }
   }
   function drawGame() {
     var p = game.player;
@@ -7529,12 +8360,22 @@
       ctx.restore();
     }
 
+    game.obstacles.forEach(function (o) {
+      var ox = o.x - camX, oy = o.y - camY;
+      if (ox > -130 && oy > -170 && ox < viewW + 130 && oy < viewH + 130) drawObstacle(o, ox, oy);
+    });
+
     var sorted = game.enemies.slice().sort(function (a, b) { return a.y - b.y; });
     sorted.forEach(function (e) {
       var x = e.x - camX, y = e.y - camY;
       if (x > -90 && y > -90 && x < viewW + 90 && y < viewH + 90) drawEnemy(e, x, y);
     });
     drawPlayer(p.x - camX, p.y - camY);
+    game.obstacles.forEach(function (o) {
+      if (o.kind !== 'tree') return;
+      var ox2 = o.x - camX, oy2 = o.y - camY;
+      if (ox2 > -130 && oy2 > -190 && ox2 < viewW + 130 && oy2 < viewH + 130) drawTreeCanopy(o, ox2, oy2);
+    });
 
     var bookDraw = activeBook();
     if (game.time < game.bookUntil && bookDraw) {
@@ -7768,6 +8609,7 @@
       ctx.stroke();
       ctx.restore();
     }
+    drawOffscreenArrows(camX, camY);
     if (performance.now() > bannerUntil) banner.classList.remove('show');
   }
 
@@ -7793,6 +8635,7 @@
       spawnEnemy('slime', Math.cos(ang) * 480, Math.sin(ang) * 480);
     });
     maintainPots();
+    initObstacles();
     renderInventory();
     updateHud();
     nextQuestion();
@@ -8893,7 +9736,7 @@
         state: game.state, time: game.time, grade: selectedGrade,
         question: game.question, weapons: Object.keys(game.weapons),
         enemies: game.enemies.length,
-        enemyPositions: game.enemies.map(function (e) { return { type: e.type, x: Math.round(e.x), y: Math.round(e.y) }; }),
+        enemyPositions: game.enemies.map(function (e) { return { type: e.type, x: Math.round(e.x), y: Math.round(e.y), frozen: game.time < (e.frozenUntil || 0) }; }),
         pots: game.pots.map(function (pot) { return { x: Math.round(pot.x), y: Math.round(pot.y) }; }),
         drops: game.drops.map(function (dr) { return { kind: dr.kind, x: Math.round(dr.x), y: Math.round(dr.y) }; }),
         gems: game.gems.length,
@@ -8914,6 +9757,8 @@
         bossTimeLeft: game.bossSpawned ? Math.max(0, game.bossDeadline - game.time) : null,
         bossHpPct: game.boss ? Math.max(0, game.boss.hp / game.boss.maxHp * 100) : null,
         chests: game.chests.length,
+        obstacles: game.obstacles.length,
+        stageId: game.stageId,
         circles: game.circles.length,
         drills: game.drills.length, trenches: game.trenches.length,
         songRings: game.songRings.length, cats: game.cats.length,
@@ -8989,7 +9834,34 @@
       },
       openLevelUp: function () { openLevelUp('level'); },
       finish: function (cleared) { finishGame(!!cleared); },
-      enemyHp: function () { return game.enemies.map(function (e) { return { type: e.type, hp: Math.round(e.maxHp) }; }); }
+      enemyHp: function () { return game.enemies.map(function (e) { return { type: e.type, hp: Math.round(e.maxHp) }; }); },
+      setStage: function (i) { selectedStage = i; },
+      forcePlaying: function () { game.pendingLevels = 0; game.chestQueue = 0; levelOverlay.classList.remove('show'); pauseOverlay.classList.remove('show'); if (game.state !== 'playing') game.state = 'playing'; },
+      spawnAt: function (type, x, y) { var e = spawnEnemy(type, x, y); return e.id; },
+      addChest: function (x, y) { game.chests.push({ x: x, y: y, bob: 0 }); },
+      addObstacleAt: function (kind, x, y) {
+        var ob = { x: x, y: y, kind: kind, r: OBSTACLE_R[kind] || 32, seed: 1 };
+        game.obstacles.push(ob); return ob;
+      },
+      clearObstacles: function () { game.obstacles = []; },
+      obstacles: function () { return game.obstacles.map(function (o) { return { kind: o.kind, x: Math.round(o.x), y: Math.round(o.y), r: o.r }; }); },
+      spawnBoss: function (x, y) {
+        game.bossSpawned = true; game.bossSpawnedAt = game.time;
+        game.bossDeadline = game.time + BOSS_TIME;
+        game.boss = spawnEnemy('boss', x, y);
+        document.getElementById('bossName').textContent = stageEnemyName('boss');
+        bossBarWrap.classList.add('show');
+        return game.boss.id;
+      },
+      bossName: function () { return stageEnemyName('boss'); },
+      enemyName: function (type) { return stageEnemyName(type); },
+      projectilesCount: function () { return game.projectiles.length; },
+      enemyShotsCount: function () { return game.enemyShots.length; },
+      fireProjectile: function (kind, angle) {
+        addProjectile({ x: game.player.x, y: game.player.y, vx: Math.cos(angle) * 560, vy: Math.sin(angle) * 560,
+          r: 10, damage: 1, life: 2, pierce: 99, kind: kind, color: '#fff', angle: angle,
+          returnAt: kind === 'boomerang' ? 10 : 0 });
+      }
     }
   };
 })();
