@@ -497,6 +497,20 @@
   #trumpGrid *, #cardRow.freeMode * { touch-action: pan-y; }
   @media (max-width: 700px) { #trophyGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   #charOverlay { z-index: 32; }
+  #charDetailOverlay { z-index: 33; }
+  .charCard .cDetail { margin-top: 7px; font: inherit; font-size: 12px; font-weight: 900; color: #17213f; background: linear-gradient(180deg,#ffe45e,#ffb52e); border: 2px solid #ffd700; border-radius: 8px; padding: 5px 12px; cursor: pointer; }
+  #charDetailOverlay .panel { display: flex; flex-direction: column; max-height: 96dvh; }
+  #charDetailList { overflow-y: auto; touch-action: pan-y; text-align: left; display: grid; grid-template-columns: 1fr 1fr; gap: 5px 18px; padding-right: 4px; }
+  #charDetailList * { touch-action: pan-y; }
+  .statRow { display: grid; grid-template-columns: 118px 1fr 62px; align-items: center; gap: 7px; font-size: 13px; font-weight: 900; }
+  .statBar { height: 12px; background: rgba(255,255,255,.14); border-radius: 6px; overflow: hidden; }
+  .statFill { height: 100%; border-radius: 6px; background: #8ea2c9; }
+  .statRow.up .statFill { background: #51e07a; } .statRow.down .statFill { background: #ff6b6b; }
+  .statRow.up .statVal { color: #8ce99a; } .statRow.down .statVal { color: #ffa8a8; }
+  #charDetailHead { display: flex; align-items: center; gap: 12px; justify-content: center; }
+  #charDetailHead img { width: 54px; height: 54px; image-rendering: pixelated; }
+  @media (max-width: 640px) { #charDetailList { grid-template-columns: 1fr; } .statRow { grid-template-columns: 108px 1fr 58px; font-size: 12.5px; } }
+
   #transferOverlay { z-index: 70; }
   #historyOverlay { z-index: 34; }
   #setupOverlay { z-index: 29; }
@@ -1345,6 +1359,16 @@
 </section>
 
 
+
+<section id="charDetailOverlay" class="overlay" aria-label="キャラクターのくわしい強さ">
+  <div class="panel window" style="width:min(760px,100%)">
+    <div id="charDetailHead"><img id="charDetailImg" alt=""><h2 id="charDetailName"></h2></div>
+    <p class="panelLead" id="charDetailDesc"></p>
+    <div id="charDetailList"></div>
+    <div class="buttonRow"><button id="charDetailCloseButton" class="primaryButton" type="button">閉じる</button></div>
+  </div>
+</section>
+
 <section id="bugOverlay" class="overlay" aria-label="バグ報告">
   <div class="panel window" style="width:min(640px,100%)">
     <h2>バグ報告</h2>
@@ -1613,7 +1637,7 @@
     { id: 'curse',  name: '挑発の旗',   icon: 'flag',       max: 5, base: 300, desc: '敵の湧きとHPが段階ごとに+10%。敵が増えて強くなる分、倒せば経験値もコインも増える。買った段階の範囲で有効段階を下げられる' }
   ];
   var SAVE_KEY = 'keisan-survivors-save-v1';
-  var VERSION = '1.32.1';
+  var VERSION = '1.33.0';
   var LOG_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSfkM2QAu7lGp0jmrO1sSVtiEhAS8w3RLZM7Z24A8jcpw1_W7A/formResponse';
   var SHEET_ID = '10W6KMFLIqbFZuEvnd5yDXq8ruZfG9QyUQKzrs0HdY0Q'; /* 記録用スプレッドシートのID（読み戻し用） */
   var currentUser = null;
@@ -1778,6 +1802,7 @@
   }
   document.getElementById('versionLabel').textContent = 'バージョン ' + VERSION;
   var UPDATE_HISTORY = [
+    { version: '1.33.0', date: '2026-12-25', notes: ['キャラごとにステータスの個性が付いた。キャラ画面の「くわしく」ボタンで、HPや攻撃力、武器の枠数、運などの詳しい強さが見られるようになった'] },
     { version: '1.32.1', date: '2026-12-25', notes: ['「ひかりのムチ」と進化「いのちのムチ」が、1回で何度も振るようになった', '「あばれ猫」と進化「百獣の王」の猫の数が増えた'] },
     { version: '1.32.0', date: '2026-12-25', notes: ['雪原と火山にもマップ地形ができた。雪原は凍った川の上が滑るので、木の橋や雪の坂道を使おう。火山は溶岩の川と岩の橋、黒い崖の高台がある'] },
     { version: '1.31.0', date: '2026-12-25', notes: ['草原の地形がマップらしくなった。川と2つの橋、石段で上がれる高台、木の柵や崖がある。橋や階段を通って回り込もう'] },
@@ -2568,14 +2593,14 @@
       chestQueue: 0,
       choiceSource: 'level',
       eraserCharges: 0,
-      reviveCharges: permLv('revive') + (currentChar().reviveAdd || 0) + (trumpFeatureUnlocked() && selectedTrump === 'awake' ? 1 : 0),
+      reviveCharges: permLv('revive') + charStats().revive + (trumpFeatureUnlocked() && selectedTrump === 'awake' ? 1 : 0),
       awakeBuffs: 0,
       leafShield: 0,
       bookWasActive: false,
       barrierWasActive: false,
-      rerollCharges: permLv('reroll'),
-      skipCharges: permLv('skip'),
-      banishCharges: permLv('banish'),
+      rerollCharges: permLv('reroll') + charStats().reroll,
+      skipCharges: permLv('skip') + charStats().skip,
+      banishCharges: permLv('banish') + charStats().banish,
       usedBox: 0, usedNandemoya: 0, usedSkip: 0, usedBanish: 0, usedReroll: 0,
       questionShownAt: 0,
       banished: {},
@@ -2598,7 +2623,7 @@
       evolutions: 0,
       evolvedMade: {},
       lastCardIds: [],
-      player: (function () { var hp = 100 + permLv('hp') * 10 + (currentChar().hpAdd || 0); return { x: 0, y: 0, vx: 0, vy: 0, r: 17, hp: hp, maxHp: hp, angle: 0, invuln: 0, walk: 0, moving: false }; })(),
+      player: (function () { var hp = charStats().hp + permLv('hp') * 10; return { x: 0, y: 0, vx: 0, vy: 0, r: 17, hp: hp, maxHp: hp, angle: 0, invuln: 0, walk: 0, moving: false }; })(),
       weapons: (function () { var w = {}; if (!currentChar().boxStart) w[currentChar().weapon] = { lv: 1, gauge: 0 }; return w; })(),
       items: {},
       enemies: [],
@@ -2656,7 +2681,7 @@
   }
   function awakeMul() { return 1 + (game.awakeBuffs || 0) * 0.05; }
   function durationMul() { return awakeMul(); }
-  function piggyMul() { return (1 + itemLv('piggybank') * 0.2) * cloverMul(); }
+  function piggyMul() { return (1 + itemLv('piggybank') * 0.2) * cloverMul() * charStats().coin; }
   // Coin rate: the difficulty/stage bonus is discounted by calculation
   // level, so farming low-level problems on oni/volcano no longer beats
   // playing at a higher calculation level. Score keeps the raw bonus.
@@ -2668,12 +2693,12 @@
   }
   function damageMul() {
     var pinchMul = trumpIs('pinch') ? 1 + (1 - clamp(game.player.hp / game.player.maxHp, 0, 1)) * 0.8 : 1;
-    return pinchMul * awakeMul() * (1 + itemLv('pencil') * 0.10) * (1 + permLv('power') * 0.05) * (currentChar().dmgMul || 1) * (1 + (game.limit.power || 0) * 0.02);
+    return pinchMul * awakeMul() * (1 + itemLv('pencil') * 0.10) * (1 + permLv('power') * 0.05) * charStats().atk * (1 + (game.limit.power || 0) * 0.02);
   }
-  function areaMul() { return awakeMul() * (1 + itemLv('notebook') * 0.12) * (1 + permLv('area') * 0.05) * (currentChar().areaMul || 1) * (1 + (game.limit.area || 0) * 0.02); }
+  function areaMul() { return awakeMul() * (1 + itemLv('notebook') * 0.12) * (1 + permLv('area') * 0.05) * charStats().area * (1 + (game.limit.area || 0) * 0.02); }
   function extraShots() { return Math.min(2, itemLv('twins')); }
   function weaponCost(id) {
-    return WEAPONS[id].cost * (1 - itemLv('speedbook') * 0.07) * (currentChar().costMul || 1);
+    return WEAPONS[id].cost * (1 - itemLv('speedbook') * 0.07);
   }
   function xpNextFor(level) {
     if (level <= 1) return 3;
@@ -2934,8 +2959,7 @@
     grid.innerHTML = '';
     TRUMPS.forEach(function (t) {
       var unlocked = trumpUnlocked(t);
-      var card = document.createElement('button');
-      card.type = 'button';
+      var card = document.createElement('div');
       card.className = 'trumpCard' + (unlocked ? '' : ' locked') + (selectedTrump === t.id ? ' selected' : '');
       card.innerHTML = '<div class="trumpName"></div><div class="trumpDesc"></div><div class="trumpCond"></div>';
       card.insertBefore(drawTrumpArt(t, unlocked), card.firstChild);
@@ -3323,7 +3347,7 @@
     var base = 34 + (selectedGrade - 1) * 4;
     var stageBonus = [0, 2, 5][game.questionStage] || 0;
     var comboBonus = Math.min(5, Math.floor(game.combo / 5));
-    var charMul = (currentChar().gaugeMul || 1) * (currentChar().comboGauge ? (1 + Math.min(0.5, game.combo * 0.01)) : 1);
+    var charMul = charStats().gauge * (currentChar().comboGauge ? (1 + Math.min(0.5, game.combo * 0.01)) : 1);
     return (base + stageBonus + comboBonus) * (1 + itemLv('abacus') * 0.15) * (1 + permLv('gauge') * 0.05) * charMul * (1 + (game.limit.gauge || 0) * 0.02);
   }
   function addGauge(amount) {
@@ -3368,7 +3392,7 @@
   }
   var TRUMP_PROJ_KINDS = { magic: 1, dagger: 1, ice: 1, flame: 1 };
   function addProjectile(opts) {
-    var spd = awakeMul(); // ふっかつのクローバー: projectile speed +5% per revive
+    var spd = awakeMul() * charStats().projSpeed; // ふっかつのクローバー: projectile speed +5% per revive
     var kind = opts.kind || 'magic';
     game.projectiles.push({
       x: opts.x, y: opts.y, vx: opts.vx * spd, vy: opts.vy * spd,
@@ -4466,7 +4490,7 @@
     // share first; the cap keeps compass and magnet reachable.
     var hpRatio = game.player.hp / game.player.maxHp;
     var breadChance = Math.min(0.6,
-      0.30 + itemLv('clover') * 0.04 + (cloverMul() - 1) * 0.10 + (hpRatio < 0.35 ? 0.28 : hpRatio < 0.6 ? 0.13 : 0));
+      0.30 + itemLv('clover') * 0.04 + (cloverMul() - 1) * 0.10 + (charStats().luck - 1) * 0.20 + (hpRatio < 0.35 ? 0.28 : hpRatio < 0.6 ? 0.13 : 0));
     var roll = Math.random();
     if (roll < breadChance) {
       game.drops.push({ kind: 'bread', x: pot.x, y: pot.y, bob: rand(0, 6), readyAt: game.time + 0.8 });
@@ -4589,7 +4613,7 @@
       updateHud();
       return;
     }
-    amount = Math.max(1, amount * (1 - itemLv('coat') * 0.08) * (1 - permLv('armor') * 0.04) * (currentChar().armorMul || 1) - (game.awakeBuffs || 0));
+    amount = Math.max(1, amount * (1 - itemLv('coat') * 0.08) * (1 - permLv('armor') * 0.04) * charStats().defense - (game.awakeBuffs || 0));
     p.hp -= amount;
     p.invuln = [1.3, 1.1, 0.9, 0.75][selectedDifficulty] || 1.1;
     game.shake = 7;
@@ -4636,7 +4660,7 @@
   }
 
   function gainXp(value) {
-    game.xp += value * stage().xpMul * (currentChar().xpMul || 1) * (1 + itemLv('dictionary') * 0.15) * (1 + permLv('xp') * 0.05) * cloverMul();
+    game.xp += value * stage().xpMul * charStats().growth * (1 + itemLv('dictionary') * 0.15) * (1 + permLv('xp') * 0.05) * cloverMul();
     while (game.xp >= game.xpNext) {
       game.xp -= game.xpNext;
       game.level++;
@@ -4669,7 +4693,7 @@
   function allMaxed() {
     var weaponIds = Object.keys(game.weapons);
     var itemIds = Object.keys(game.items);
-    if (weaponIds.length < 4 || itemIds.length < 4) return false;
+    if (weaponIds.length < weaponSlotLimit() || itemIds.length < itemSlotLimit()) return false;
     for (var i = 0; i < weaponIds.length; i++) {
       var w = game.weapons[weaponIds[i]];
       if (!WEAPONS[weaponIds[i]].evolved && w.lv < 5) return false;
@@ -4707,14 +4731,14 @@
       var owned = game.weapons[id];
       if (!owned && !weaponUnlocked(id)) return;
       if (owned && owned.lv < 5) pool.push({ kind: 'weapon', id: id, nextLv: owned.lv + 1, weight: variety('weapon', id, 4) });
-      else if (!owned && !(EVOLUTIONS[id] && game.weapons[EVOLUTIONS[id].to]) && Object.keys(game.weapons).length < 4) pool.push({ kind: 'weapon', id: id, nextLv: 1, weight: variety('weapon', id, 2.2) });
+      else if (!owned && !(EVOLUTIONS[id] && game.weapons[EVOLUTIONS[id].to]) && Object.keys(game.weapons).length < weaponSlotLimit()) pool.push({ kind: 'weapon', id: id, nextLv: 1, weight: variety('weapon', id, 2.2) });
     });
     Object.keys(ITEMS).forEach(function (id) {
       if (game.banished[id]) return;
       var lv = itemLv(id);
       var maxLv = ITEMS[id].maxLv || 5;
       if (lv > 0 && lv < maxLv) pool.push({ kind: 'item', id: id, nextLv: lv + 1, weight: variety('item', id, 4) });
-      else if (lv === 0 && Object.keys(game.items).length < 4) pool.push({ kind: 'item', id: id, nextLv: 1, weight: variety('item', id, 2.2) });
+      else if (lv === 0 && Object.keys(game.items).length < itemSlotLimit()) pool.push({ kind: 'item', id: id, nextLv: 1, weight: variety('item', id, 2.2) });
     });
     if (allMaxed()) {
       limitChoices().forEach(function (c) {
@@ -4756,7 +4780,7 @@
     var options = freeChoiceOptions(kind);
     if (!options.length) { applyChoice({ kind: 'bonus', id: 'freebonus' }); return; }
     document.querySelector('#levelOverlay h2').textContent = kind === 'weapon' ? '好きな武器を選ぼう！' : '好きな道具を選ぼう！';
-    var slotFull = kind === 'weapon' ? Object.keys(game.weapons).length >= 4 : Object.keys(game.items).length >= 4;
+    var slotFull = kind === 'weapon' ? Object.keys(game.weapons).length >= weaponSlotLimit() : Object.keys(game.items).length >= itemSlotLimit();
     document.querySelector('#levelOverlay .panelLead').textContent = (kind === 'weapon' ? '武器' : '道具') + 'を1つ選んでね' +
       (slotFull ? '（枠を超えて増やせるよ！）' : '');
     document.getElementById('choiceTools').style.display = 'none';
@@ -4845,16 +4869,16 @@
     var rerollBtn = document.getElementById('rerollButton');
     rerollBtn.textContent = '引き直す（残り' + game.rerollCharges + '回）';
     rerollBtn.disabled = game.rerollCharges <= 0 || game.banishMode;
-    rerollBtn.style.display = permLv('reroll') > 0 ? '' : 'none';
+    rerollBtn.style.display = permLv('reroll') + charStats().reroll > 0 ? '' : 'none';
     var skipBtn = document.getElementById('skipButton');
     skipBtn.textContent = 'スキップ（残り' + game.skipCharges + '回）';
     skipBtn.disabled = game.skipCharges <= 0 || game.banishMode;
-    skipBtn.style.display = permLv('skip') > 0 ? '' : 'none';
+    skipBtn.style.display = permLv('skip') + charStats().skip > 0 ? '' : 'none';
     var banishBtn = document.getElementById('banishButton');
     banishBtn.textContent = game.banishMode ? 'やめる' : '選択肢を消す（残り' + game.banishCharges + '回）';
     banishBtn.disabled = !game.banishMode &&
       (game.banishCharges <= 0 || !game.currentChoices.some(banishable));
-    banishBtn.style.display = permLv('banish') > 0 ? '' : 'none';
+    banishBtn.style.display = permLv('banish') + charStats().banish > 0 ? '' : 'none';
     banishBtn.classList.toggle('armed', !!game.banishMode);
   }
   // Banish: tap a card to arm it, tap again to confirm. The banished
@@ -5107,7 +5131,7 @@
     game.chestOpen = true;
     soundLevel();
     var roll = Math.random();
-    var luck = cloverMul();
+    var luck = cloverMul() * charStats().luck;
     var count = roll < 0.03 * luck ? 5 : (roll < 0.18 * luck ? 3 : 1);
     if (count === 5 && save.stats) save.stats.chest5Count = (save.stats.chest5Count || 0) + 1;
     var coinBase = count === 5 ? 150 : (count === 3 ? 80 : 30);
@@ -5342,7 +5366,7 @@
     var desiredX = 0, desiredY = 0;
     if (move.strength > 0) {
       p.angle = Math.atan2(move.y, move.x);
-      var speed = 228 * (1 + itemLv('shoes') * 0.08) * (1 + permLv('speed') * 0.04) * (currentChar().speedMul || 1) * move.strength;
+      var speed = 228 * (1 + itemLv('shoes') * 0.08) * (1 + permLv('speed') * 0.04) * charStats().speed * move.strength;
       var pVel = steerAroundObstacles(p.x, p.y, p.r, move.x * speed, move.y * speed);
       desiredX = pVel.x; desiredY = pVel.y;
     }
@@ -5399,7 +5423,7 @@
       }
     });
     // Milk: slow automatic regeneration.
-    var regen = itemLv('milk') * 0.35 + (currentChar().regen || 0);
+    var regen = itemLv('milk') * 0.35 + charStats().regen;
     if (regen > 0) p.hp = Math.min(p.maxHp, p.hp + dt * regen);
     // Sacred barrier slowly heals while active.
     var sacred = activeBarrier();
@@ -5867,7 +5891,7 @@
     });
   }
   function magnetRadius() {
-    return (165 + itemLv('magnet') * 72) * (1 + permLv('magnet') * 0.20) * (currentChar().magnetMul || 1);
+    return (165 + itemLv('magnet') * 72) * (1 + permLv('magnet') * 0.20) * charStats().magnet;
   }
   function updateGems(dt) {
     var p = game.player;
@@ -9666,34 +9690,34 @@
 
   // ---- Characters ----
   var CHARACTERS = [
-    { id: 'ice', name: '氷の魔法使い', weapon: 'wand', sprite: 'player', recolor: {}, price: 0, desc: '魔法の杖。バランス型', cond: '最初から使える' },
-    { id: 'healer', name: '回復のヒーラー', weapon: 'book', sprite: 'mage', recolor: {}, unlock: 'lv1', price: 300, desc: '回転する本。HPが少しずつ回復する', cond: 'レベル1クリアで開放', regen: 0.5 },
-    { id: 'knight', name: '盾の騎士', weapon: 'barrier', sprite: 'skeleton', recolor: {}, unlock: 'lv2', price: 400, desc: 'ひかりの結界。HPが多いけど足が少し遅い', cond: 'レベル2クリアで開放', hpAdd: 40, speedMul: 0.92 },
-    { id: 'archer', name: '雷の射手', weapon: 'thunder', sprite: 'player', recolor: { c: '#ffd43b', C: '#fff3a1', u: '#e8590c' }, unlock: 'lv3', price: 500, desc: '雷の指輪。攻撃の範囲が少し広い', cond: 'レベル3クリアで開放', areaMul: 1.15 },
-    { id: 'dancer', name: '月の踊り子', weapon: 'boomerang', sprite: 'mage', recolor: { l: '#8a2be2', L: '#bf80ff', m: '#5f3dc4' }, unlock: 'lv4', price: 600, desc: 'ひかりのブーメラン。足が少し速い', cond: 'レベル4クリアで開放', speedMul: 1.1 },
-    { id: 'witch', name: '炎の魔女', weapon: 'flame', sprite: 'player', recolor: { c: '#e63946', C: '#ff922b', u: '#911926' }, unlock: 'lv5', price: 700, desc: 'ほのおの扇。攻撃が強いけどHPが少ない', cond: 'レベル5クリアで開放', dmgMul: 1.15, hpAdd: -20 },
-    { id: 'scholar', name: '星読み学者', weapon: 'rune', sprite: 'mage', recolor: { l: '#38b6ff', L: '#9ee0ff', m: '#1767b8' }, unlock: 'lv6', price: 800, desc: '追尾ルーン。正解のゲージが多いけどHPが少ない', cond: 'レベル6クリアで開放', gaugeMul: 1.15, hpAdd: -20 },
-    { id: 'ninja', name: 'そろばん忍者', weapon: 'dagger', sprite: 'player', recolor: { c: '#343a40', C: '#868e96', u: '#212529' }, unlock: 'combo50', price: 800, desc: 'かげの短剣。コンボが伸びるほどゲージが増える', cond: 'れんぞく正解50で開放', comboGauge: true },
-    { id: 'oni', name: 'おにの武者', weapon: 'axe', sprite: 'skeleton', recolor: { g: '#e63946', s: '#911926', y: '#ffd43b' }, unlock: 'oni', price: 1000, desc: 'おおきな斧。HPと攻撃が高いけど足が遅い', cond: 'おに退治で開放', hpAdd: 30, dmgMul: 1.1, speedMul: 0.9 },
-    { id: 'dragon', name: 'ドラゴン使い', weapon: 'meteor', sprite: 'player', recolor: { c: '#8a2be2', C: '#ffd43b', u: '#5f3dc4' }, unlock: 'clear30', price: 2200, desc: 'メテオ。攻撃が一番強いけどHPが一番少ない', cond: '伝説の計算士で開放', dmgMul: 1.25, hpAdd: -30 },
-    { id: 'snowqueen', name: '雪の女王', weapon: 'ice', sprite: 'mage', recolor: { l: '#e7f5ff', L: '#ffffff', m: '#74c0fc' }, unlock: 'snow', price: 800, desc: '氷の結晶。攻撃の範囲が少し広い', cond: '雪原クリアで開放', areaMul: 1.15 },
-    { id: 'lavaknight', name: '溶岩の騎士', weapon: 'circle', sprite: 'skeleton', recolor: { g: '#e8590c', s: '#7a2d00', y: '#ffd43b' }, unlock: 'volcano', price: 1000, desc: '魔法陣。HPが多く攻撃も少し強いけど足が少し遅い', cond: '火山クリアで開放', hpAdd: 30, dmgMul: 1.1, speedMul: 0.94 },
-    { id: 'guardian', name: '命の守り手', weapon: 'barrier', sprite: 'mage', recolor: { l: '#2f9e44', L: '#8ce99a', m: '#1b5e20' }, unlock: 'hp80', price: 1000, desc: 'ひかりの結界。HPが少しずつ回復し、HPも多い', cond: '無傷に近いクリアで開放', regen: 0.8, hpAdd: 20 },
-    { id: 'berserk', name: '瀕死の剣士', weapon: 'dagger', sprite: 'skeleton', recolor: { g: '#343a40', s: '#e63946', y: '#ffffff' }, unlock: 'hp10', price: 1100, desc: 'かげの短剣。攻撃が強いけどHPが少ない', cond: '瀕死のクリアで開放', dmgMul: 1.2, hpAdd: -30, speedMul: 1.05 },
-    { id: 'glasscannon', name: 'ガラスの大砲', weapon: 'meteor', sprite: 'player', recolor: { c: '#a5d8ff', C: '#ffffff', u: '#1971c2' }, unlock: 'score60000', price: 1100, desc: 'メテオ。攻撃がとても強いけどHPがとても少なく足も遅い', cond: 'スコア60000で開放', dmgMul: 1.6, hpAdd: -60, speedMul: 0.9 },
-    { id: 'ironwall', name: '鉄壁の巨人', weapon: 'barrier', sprite: 'skeleton', recolor: { g: '#868e96', s: '#343a40', y: '#ffd43b' }, unlock: 'kills10000', price: 900, desc: 'ひかりの結界。HPがとても多く打たれ強いけど足がとても遅く攻撃も弱い', cond: '敵10000体で開放', hpAdd: 120, armorMul: 0.8, speedMul: 0.75, dmgMul: 0.8 },
-    { id: 'windrunner', name: '疾風の旅人', weapon: 'boomerang', sprite: 'player', recolor: { c: '#20c997', C: '#96f2d7', u: '#087f5b' }, unlock: 'combo25', price: 800, desc: 'ひかりのブーメラン。足がとても速くゲージも多いけどHPが少ない', cond: 'れんぞく正解25で開放', speedMul: 1.3, gaugeMul: 1.2, hpAdd: -40 },
-    { id: 'magnetprof', name: '磁石博士', weapon: 'rune', sprite: 'mage', recolor: { l: '#e8590c', L: '#ffa94d', m: '#1971c2' }, unlock: 'correct2000', price: 900, desc: '追尾ルーン。宝石が遠くから寄ってきて経験値も多いけど攻撃が弱い', cond: '正解2000問で開放', magnetMul: 2, xpMul: 1.3, dmgMul: 0.75 },
-    { id: 'oneshot', name: '一発屋の砲手', weapon: 'axe', sprite: 'player', recolor: { c: '#f08c00', C: '#ffe066', u: '#7a2d00' }, unlock: 'evo10', price: 1100, desc: 'おおきな斧。攻撃の範囲がとても広く強いけど、ゲージがたまりにくい', cond: '進化コレクターで開放', areaMul: 1.4, dmgMul: 1.3, costMul: 1.5 },
-    { id: 'boxmaster', name: 'なんでも屋の弟子', weapon: 'wand', sprite: 'player', recolor: {}, unlock: 'secretPots', hidden: true, boxStart: true, price: 2200, desc: '冒険の前に、好きな武器を1つ選んで始められる', cond: '秘密のトロフィーで開放' },
-    { id: 'starheir', name: '星屑の継承者', weapon: 'starwand', sprite: 'player', recolor: {}, unlock: ['secretHp1', 'evoStarwand'], hidden: true, price: 2600, desc: '星屑の杖。最初から進化武器を持っているけど、HPが少なく足も遅い', cond: '秘密のトロフィーで開放', hpAdd: -50, speedMul: 0.85 },
-    { id: 'dragonheir', name: '竜炎の使い手', weapon: 'dragonbreath', sprite: 'player', recolor: {}, unlock: 'evoDragonbreath', hidden: true, price: 2400, desc: '竜の息吹。最初から進化武器を持っているけど、HPが少なく足も遅い', cond: '秘密のトロフィーで開放', hpAdd: -40, speedMul: 0.9 },
-    { id: 'librarian', name: '図書館の番人', weapon: 'guardian', sprite: 'mage', recolor: {}, unlock: 'evoGuardian', hidden: true, price: 2200, desc: '図書館の守護者。最初から進化武器を持っているけど、足が遅くゲージもたまりにくい', cond: '秘密のトロフィーで開放', hpAdd: -20, speedMul: 0.85, costMul: 1.2 },
-    { id: 'stormprophet', name: '嵐の預言者', weapon: 'stormring', sprite: 'mage', recolor: {}, unlock: 'evoStormring', hidden: true, price: 2600, desc: '嵐の指輪。最初から進化武器を持っているけど、HPがとても少ない', cond: '秘密のトロフィーで開放', hpAdd: -50, speedMul: 0.92 },
-    { id: 'twinmoonheir', name: '双月の剣士', weapon: 'twinmoon', sprite: 'player', recolor: {}, unlock: 'evoTwinmoon', hidden: true, price: 2400, desc: '双月のブーメラン。最初から進化武器を持っているけど、HPが少なく攻撃も少し弱い', cond: '秘密のトロフィーで開放', hpAdd: -30, dmgMul: 0.9 },
-    { id: 'sacredmaiden', name: '聖域の巫女', weapon: 'sacred', sprite: 'mage', recolor: {}, unlock: 'evoSacred', hidden: true, price: 2800, desc: '聖なる結界。最初から進化武器を持っているけど、HPが少なく足も遅い', cond: '秘密のトロフィーで開放', hpAdd: -40, speedMul: 0.88, dmgMul: 0.9 },
-    { id: 'lifeheir', name: 'いのちの守り人', weapon: 'lifewhip', sprite: 'player', recolor: {}, unlock: 'evoLifewhip', hidden: true, price: 2300, desc: 'いのちのムチ。最初から進化武器を持っているけど、HPが少なく足も少し遅い', cond: '秘密のトロフィーで開放', hpAdd: -30, speedMul: 0.9 },
-    { id: 'phoenix', name: '不死鳥の子', weapon: 'flame', sprite: 'mage', recolor: { l: '#e63946', L: '#ffb703', m: '#911926' }, unlock: 'plays10', price: 700, desc: 'ほのおの扇。1回復活できるけどHPと攻撃が少し低い', cond: '常連さんで開放', reviveAdd: 1, hpAdd: -20, dmgMul: 0.9 }
+    { id: 'ice', name: '氷の魔法使い', weapon: 'wand', sprite: 'player', recolor: {}, price: 0, desc: '魔法の杖。バランス型', cond: '最初から使える', stats: {} },
+    { id: 'healer', name: '回復のヒーラー', weapon: 'book', sprite: 'mage', recolor: {}, unlock: 'lv1', price: 300, desc: '回転する本。HPが少しずつ回復する', cond: 'レベル1クリアで開放', stats: {hp: 90, atk: 0.95, regen: 0.5, luck: 1.1, skip: 1} },
+    { id: 'knight', name: '盾の騎士', weapon: 'barrier', sprite: 'skeleton', recolor: {}, unlock: 'lv2', price: 400, desc: 'ひかりの結界。HPが多いけど足が少し遅い', cond: 'レベル2クリアで開放', stats: {hp: 140, speed: 0.92, defense: 0.9, area: 0.95} },
+    { id: 'archer', name: '雷の射手', weapon: 'thunder', sprite: 'player', recolor: { c: '#ffd43b', C: '#fff3a1', u: '#e8590c' }, unlock: 'lv3', price: 500, desc: '雷の指輪。攻撃の範囲が少し広い', cond: 'レベル3クリアで開放', stats: {hp: 90, area: 1.15, projSpeed: 1.2, speed: 1.05} },
+    { id: 'dancer', name: '月の踊り子', weapon: 'boomerang', sprite: 'mage', recolor: { l: '#8a2be2', L: '#bf80ff', m: '#5f3dc4' }, unlock: 'lv4', price: 600, desc: 'ひかりのブーメラン。足が少し速い', cond: 'レベル4クリアで開放', stats: {speed: 1.1, projSpeed: 1.15, atk: 0.95, luck: 1.1, weaponSlots: 5, itemSlots: 3} },
+    { id: 'witch', name: '炎の魔女', weapon: 'flame', sprite: 'player', recolor: { c: '#e63946', C: '#ff922b', u: '#911926' }, unlock: 'lv5', price: 700, desc: 'ほのおの扇。攻撃が強いけどHPが少ない', cond: 'レベル5クリアで開放', hpAdd: -20, stats: {atk: 1.15, hp: 80, area: 1.1, defense: 1.05} },
+    { id: 'scholar', name: '星読み学者', weapon: 'rune', sprite: 'mage', recolor: { l: '#38b6ff', L: '#9ee0ff', m: '#1767b8' }, unlock: 'lv6', price: 800, desc: '追尾ルーン。正解のゲージが多いけどHPが少ない', cond: 'レベル6クリアで開放', hpAdd: -20, stats: {gauge: 1.15, hp: 80, growth: 1.1, reroll: 1} },
+    { id: 'ninja', name: 'そろばん忍者', weapon: 'dagger', sprite: 'player', recolor: { c: '#343a40', C: '#868e96', u: '#212529' }, unlock: 'combo50', price: 800, desc: 'かげの短剣。コンボが伸びるほどゲージが増える', cond: 'れんぞく正解50で開放', comboGauge: true, stats: {speed: 1.15, projSpeed: 1.25, hp: 85, banish: 1} },
+    { id: 'oni', name: 'おにの武者', weapon: 'axe', sprite: 'skeleton', recolor: { g: '#e63946', s: '#911926', y: '#ffd43b' }, unlock: 'oni', price: 1000, desc: 'おおきな斧。HPと攻撃が高いけど足が遅い', cond: 'おに退治で開放', stats: {hp: 130, atk: 1.1, speed: 0.9, defense: 0.92, area: 1.05} },
+    { id: 'dragon', name: 'ドラゴン使い', weapon: 'meteor', sprite: 'player', recolor: { c: '#8a2be2', C: '#ffd43b', u: '#5f3dc4' }, unlock: 'clear30', price: 2200, desc: 'メテオ。攻撃が一番強いけどHPが一番少ない', cond: '伝説の計算士で開放', hpAdd: -30, stats: {atk: 1.25, hp: 70, area: 1.15, gauge: 0.95, luck: 1.1} },
+    { id: 'snowqueen', name: '雪の女王', weapon: 'ice', sprite: 'mage', recolor: { l: '#e7f5ff', L: '#ffffff', m: '#74c0fc' }, unlock: 'snow', price: 800, desc: '氷の結晶。攻撃の範囲が少し広い', cond: '雪原クリアで開放', stats: {area: 1.15, defense: 0.95, speed: 0.95, growth: 1.05} },
+    { id: 'lavaknight', name: '溶岩の騎士', weapon: 'circle', sprite: 'skeleton', recolor: { g: '#e8590c', s: '#7a2d00', y: '#ffd43b' }, unlock: 'volcano', price: 1000, desc: '魔法陣。HPが多く攻撃も少し強いけど足が少し遅い', cond: '火山クリアで開放', stats: {hp: 130, atk: 1.1, speed: 0.94, defense: 0.92} },
+    { id: 'guardian', name: '命の守り手', weapon: 'barrier', sprite: 'mage', recolor: { l: '#2f9e44', L: '#8ce99a', m: '#1b5e20' }, unlock: 'hp80', price: 1000, desc: 'ひかりの結界。HPが少しずつ回復し、HPも多い', cond: '無傷に近いクリアで開放', stats: {regen: 0.8, hp: 120, defense: 0.9, atk: 0.92} },
+    { id: 'berserk', name: '瀕死の剣士', weapon: 'dagger', sprite: 'skeleton', recolor: { g: '#343a40', s: '#e63946', y: '#ffffff' }, unlock: 'hp10', price: 1100, desc: 'かげの短剣。攻撃が強いけどHPが少ない', cond: '瀕死のクリアで開放', hpAdd: -30, stats: {atk: 1.2, hp: 70, speed: 1.05, defense: 1.08, luck: 1.1} },
+    { id: 'glasscannon', name: 'ガラスの大砲', weapon: 'meteor', sprite: 'player', recolor: { c: '#a5d8ff', C: '#ffffff', u: '#1971c2' }, unlock: 'score60000', price: 1100, desc: 'メテオ。攻撃がとても強いけどHPがとても少なく足も遅い', cond: 'スコア60000で開放', hpAdd: -60, stats: {atk: 1.6, hp: 40, speed: 0.9, defense: 1.1, gauge: 0.9} },
+    { id: 'ironwall', name: '鉄壁の巨人', weapon: 'barrier', sprite: 'skeleton', recolor: { g: '#868e96', s: '#343a40', y: '#ffd43b' }, unlock: 'kills10000', price: 900, desc: 'ひかりの結界。HPがとても多く打たれ強いけど足がとても遅く攻撃も弱い', cond: '敵10000体で開放', stats: {hp: 220, defense: 0.8, speed: 0.75, atk: 0.8, area: 1.1, regen: 0.2, weaponSlots: 3, itemSlots: 5} },
+    { id: 'windrunner', name: '疾風の旅人', weapon: 'boomerang', sprite: 'player', recolor: { c: '#20c997', C: '#96f2d7', u: '#087f5b' }, unlock: 'combo25', price: 800, desc: 'ひかりのブーメラン。足がとても速くゲージも多いけどHPが少ない', cond: 'れんぞく正解25で開放', hpAdd: -40, stats: {speed: 1.3, gauge: 1.2, hp: 60, projSpeed: 1.2, skip: 1} },
+    { id: 'magnetprof', name: '磁石博士', weapon: 'rune', sprite: 'mage', recolor: { l: '#e8590c', L: '#ffa94d', m: '#1971c2' }, unlock: 'correct2000', price: 900, desc: '追尾ルーン。宝石が遠くから寄ってきて経験値も多いけど攻撃が弱い', cond: '正解2000問で開放', stats: {magnet: 2, growth: 1.3, atk: 0.75, coin: 1.1, luck: 1.15} },
+    { id: 'oneshot', name: '一発屋の砲手', weapon: 'axe', sprite: 'player', recolor: { c: '#f08c00', C: '#ffe066', u: '#7a2d00' }, unlock: 'evo10', price: 1100, desc: 'おおきな斧。攻撃の範囲がとても広く強いけど、ゲージがたまりにくい', cond: '進化コレクターで開放', stats: {area: 1.4, atk: 1.3, gauge: 0.67, projSpeed: 0.9, hp: 90, weaponSlots: 3} },
+    { id: 'boxmaster', name: 'なんでも屋の弟子', weapon: 'wand', sprite: 'player', recolor: {}, unlock: 'secretPots', hidden: true, boxStart: true, price: 2200, desc: '冒険の前に、好きな武器を1つ選んで始められる', cond: '秘密のトロフィーで開放', stats: {reroll: 2, banish: 1, skip: 1, luck: 1.2, atk: 0.92, hp: 90, weaponSlots: 5, itemSlots: 3} },
+    { id: 'starheir', name: '星屑の継承者', weapon: 'starwand', sprite: 'player', recolor: {}, unlock: ['secretHp1', 'evoStarwand'], hidden: true, price: 2600, desc: '星屑の杖。最初から進化武器を持っているけど、HPが少なく足も遅い', cond: '秘密のトロフィーで開放', hpAdd: -50, stats: {hp: 50, speed: 0.85, atk: 1.05, growth: 0.95} },
+    { id: 'dragonheir', name: '竜炎の使い手', weapon: 'dragonbreath', sprite: 'player', recolor: {}, unlock: 'evoDragonbreath', hidden: true, price: 2400, desc: '竜の息吹。最初から進化武器を持っているけど、HPが少なく足も遅い', cond: '秘密のトロフィーで開放', hpAdd: -40, stats: {hp: 60, speed: 0.9, atk: 1.05, area: 1.1} },
+    { id: 'librarian', name: '図書館の番人', weapon: 'guardian', sprite: 'mage', recolor: {}, unlock: 'evoGuardian', hidden: true, price: 2200, desc: '図書館の守護者。最初から進化武器を持っているけど、足が遅くゲージもたまりにくい', cond: '秘密のトロフィーで開放', hpAdd: -20, stats: {hp: 80, speed: 0.85, gauge: 0.83, growth: 1.15, weaponSlots: 3, itemSlots: 5} },
+    { id: 'stormprophet', name: '嵐の預言者', weapon: 'stormring', sprite: 'mage', recolor: {}, unlock: 'evoStormring', hidden: true, price: 2600, desc: '嵐の指輪。最初から進化武器を持っているけど、HPがとても少ない', cond: '秘密のトロフィーで開放', hpAdd: -50, stats: {hp: 50, speed: 0.92, projSpeed: 1.2, gauge: 1.05} },
+    { id: 'twinmoonheir', name: '双月の剣士', weapon: 'twinmoon', sprite: 'player', recolor: {}, unlock: 'evoTwinmoon', hidden: true, price: 2400, desc: '双月のブーメラン。最初から進化武器を持っているけど、HPが少なく攻撃も少し弱い', cond: '秘密のトロフィーで開放', hpAdd: -30, stats: {hp: 70, atk: 0.9, speed: 1.1, projSpeed: 1.15} },
+    { id: 'sacredmaiden', name: '聖域の巫女', weapon: 'sacred', sprite: 'mage', recolor: {}, unlock: 'evoSacred', hidden: true, price: 2800, desc: '聖なる結界。最初から進化武器を持っているけど、HPが少なく足も遅い', cond: '秘密のトロフィーで開放', hpAdd: -40, stats: {hp: 60, speed: 0.88, atk: 0.9, defense: 0.85, regen: 0.4} },
+    { id: 'lifeheir', name: 'いのちの守り人', weapon: 'lifewhip', sprite: 'player', recolor: {}, unlock: 'evoLifewhip', hidden: true, price: 2300, desc: 'いのちのムチ。最初から進化武器を持っているけど、HPが少なく足も少し遅い', cond: '秘密のトロフィーで開放', hpAdd: -30, stats: {hp: 70, speed: 0.9, regen: 0.3} },
+    { id: 'phoenix', name: '不死鳥の子', weapon: 'flame', sprite: 'mage', recolor: { l: '#e63946', L: '#ffb703', m: '#911926' }, unlock: 'plays10', price: 700, desc: 'ほのおの扇。1回復活できるけどHPと攻撃が少し低い', cond: '常連さんで開放', hpAdd: -20, stats: {revive: 1, hp: 80, atk: 0.9, luck: 1.15, regen: 0.2} }
   ];
   function charById(id) {
     for (var i = 0; i < CHARACTERS.length; i++) if (CHARACTERS[i].id === id) return CHARACTERS[i];
@@ -9708,10 +9732,18 @@
   var pendingCharBuy = null;
   var charBuyMsg = '';
   function currentChar() {
-    if (typeof CHARACTERS === 'undefined' || !CHARACTERS) return { id: 'ice', weapon: 'wand', hpAdd: 0 };
+    if (typeof CHARACTERS === 'undefined' || !CHARACTERS) return { id: 'ice', weapon: 'wand', stats: {} };
     var ch = charById(save.selectedChar);
     return (charUnlocked(ch) && charOwned(ch)) ? ch : CHARACTERS[0];
   }
+  var CHAR_STAT_DEFAULTS = { hp: 100, atk: 1, gauge: 1, defense: 1, speed: 1, projSpeed: 1, weaponSlots: 4, itemSlots: 4, growth: 1, reroll: 0, banish: 0, skip: 0, luck: 1, area: 1, regen: 0, magnet: 1, coin: 1, revive: 0 };
+  function charStats(ch) {
+    var out = {}, src = (ch || currentChar()).stats || {};
+    Object.keys(CHAR_STAT_DEFAULTS || { hp: 100, atk: 1, gauge: 1, defense: 1, speed: 1, projSpeed: 1, weaponSlots: 4, itemSlots: 4, growth: 1, reroll: 0, banish: 0, skip: 0, luck: 1, area: 1, regen: 0, magnet: 1, coin: 1, revive: 0 }).forEach(function (k) { out[k] = src[k] != null ? src[k] : (CHAR_STAT_DEFAULTS ? CHAR_STAT_DEFAULTS[k] : { hp: 100, atk: 1, gauge: 1, defense: 1, speed: 1, projSpeed: 1, weaponSlots: 4, itemSlots: 4, growth: 1, reroll: 0, banish: 0, skip: 0, luck: 1, area: 1, regen: 0, magnet: 1, coin: 1, revive: 0 }[k]); });
+    return out;
+  }
+  function weaponSlotLimit() { return charStats().weaponSlots; }
+  function itemSlotLimit() { return charStats().itemSlots; }
   function renderChars() {
     checkTrophies();
     var grid = document.getElementById('charGrid');
@@ -9719,11 +9751,10 @@
     CHARACTERS.forEach(function (ch) {
       var unlocked = charUnlocked(ch);
       var owned = charOwned(ch);
-      var card = document.createElement('button');
-      card.type = 'button';
+      var card = document.createElement('div');
       card.className = 'charCard' + (unlocked ? '' : ' locked') + (unlocked && !owned ? ' unowned' : '') + (currentChar().id === ch.id ? ' selected' : '');
       var sp = SPRITES['char_' + ch.id];
-      card.innerHTML = (sp ? '<img alt="" draggable="false">' : '') + '<div class="cName"></div><div class="cWeapon"></div><div class="cDesc"></div><div class="cCond"></div>';
+      card.innerHTML = (sp ? '<img alt="" draggable="false">' : '') + '<div class="cName"></div><div class="cWeapon"></div><div class="cDesc"></div><div class="cCond"></div><button type="button" class="cDetail">くわしく</button>';
       if (sp) card.querySelector('img').src = sp.canvas.toDataURL();
       if (ch.hidden && !unlocked) {
         var img = card.querySelector('img');
@@ -9745,7 +9776,11 @@
         }
         else card.querySelector('.cCond').textContent = currentChar().id === ch.id ? '使用中' : 'タップで使う';
       }
+      var detailBtn = card.querySelector('.cDetail');
+      if (ch.hidden && !unlocked) detailBtn.style.display = 'none';
+      else addTapHandler(detailBtn, function (ev) { ev.stopPropagation(); openCharDetail(ch); });
       if (unlocked) addTapHandler(card, function (ev) {
+        if (ev.target && ev.target.closest && ev.target.closest('.cDetail')) return;
         var boughtChar = false;
         if (!owned) {
           if (pendingCharBuy !== ch.id) {
@@ -9774,6 +9809,58 @@
       grid.appendChild(card);
     });
   }
+
+  var CHAR_STAT_ROWS = [
+    ['hp', 'HP', function (v) { return '' + v; }, 100, 220],
+    ['atk', '攻撃力', pct, 1, 1.6],
+    ['gauge', '攻撃の速さ', pct, 1, 1.4],
+    ['defense', 'ぼうぎょ力', function (v) { return Math.round(100 / v) + ''; }, 1, null],
+    ['speed', '足の速さ', pct, 1, 1.4],
+    ['projSpeed', '弾の速さ', pct, 1, 1.4],
+    ['area', '攻撃の広さ', pct, 1, 1.5],
+    ['weaponSlots', '武器の枠', function (v) { return v + '個'; }, 4, 5],
+    ['itemSlots', '道具の枠', function (v) { return v + '個'; }, 4, 5],
+    ['growth', '成長の速さ', pct, 1, 1.4],
+    ['reroll', '引き直し回数', count, 0, 3],
+    ['banish', '選択肢を消す回数', count, 0, 3],
+    ['skip', 'スキップ回数', count, 0, 3],
+    ['luck', '運', pct, 1, 1.4],
+    ['regen', '回復力', function (v) { return v ? v + '/秒' : 'なし'; }, 0, 1],
+    ['magnet', '宝石の引き寄せ', pct, 1, 2],
+    ['coin', 'コインの多さ', pct, 1, 1.4],
+    ['revive', '復活回数', count, 0, 2]
+  ];
+  function pct(v) { return Math.round(v * 100) + ''; }
+  function count(v) { return v + '回'; }
+  function openCharDetail(ch) {
+    var st = charStats(ch);
+    document.getElementById('charDetailName').textContent = ch.name;
+    document.getElementById('charDetailDesc').textContent = ch.desc + '（数字はふつうのキャラと比べたものだよ）';
+    var sp = SPRITES['char_' + ch.id];
+    var img = document.getElementById('charDetailImg');
+    if (sp) { img.src = sp.canvas.toDataURL(); img.style.display = ''; } else img.style.display = 'none';
+    var list = document.getElementById('charDetailList');
+    list.innerHTML = '';
+    CHAR_STAT_ROWS.forEach(function (row) {
+      var key = row[0], v = st[key], base = row[3];
+      var better = key === 'defense' ? v < base : v > base;
+      var worse = key === 'defense' ? v > base : v < base;
+      var ratio = key === 'defense' ? (1 / v) / 1.3 : v / row[4];
+      if (key === 'reroll' || key === 'banish' || key === 'skip' || key === 'revive') ratio = (v + 0.4) / row[4];
+      var div = document.createElement('div');
+      div.className = 'statRow' + (better ? ' up' : worse ? ' down' : '');
+      div.innerHTML = '<span></span><div class="statBar"><div class="statFill"></div></div><span class="statVal"></span>';
+      div.children[0].textContent = row[1];
+      div.querySelector('.statFill').style.width = Math.max(4, Math.min(100, ratio * 100)) + '%';
+      div.querySelector('.statVal').textContent = row[2](v) + (better ? ' ▲' : worse ? ' ▼' : '');
+      list.appendChild(div);
+    });
+    document.getElementById('charDetailOverlay').classList.add('show');
+  }
+  document.getElementById('charDetailCloseButton').addEventListener('pointerdown', function (ev) {
+    ev.preventDefault();
+    document.getElementById('charDetailOverlay').classList.remove('show');
+  });
   document.getElementById('charButton').addEventListener('pointerdown', function (ev) {
     ev.preventDefault(); renderChars();
     document.getElementById('charOverlay').classList.add('show');
