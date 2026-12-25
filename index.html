@@ -1715,7 +1715,7 @@
     { id: 'curse',  name: '挑発の旗',   icon: 'flag',       max: 5, base: 300, desc: '敵の湧きとHPが段階ごとに+10%。敵が増えて強くなる分、倒せば経験値もコインも増える。買った段階の範囲で有効段階を下げられる' }
   ];
   var SAVE_KEY = 'keisan-survivors-save-v1';
-  var VERSION = '1.35.0';
+  var VERSION = '1.35.1';
   var LOG_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSfkM2QAu7lGp0jmrO1sSVtiEhAS8w3RLZM7Z24A8jcpw1_W7A/formResponse';
   var SHEET_ID = '10W6KMFLIqbFZuEvnd5yDXq8ruZfG9QyUQKzrs0HdY0Q'; /* 記録用スプレッドシートのID（読み戻し用） */
   var currentUser = null;
@@ -1881,6 +1881,7 @@
   }
   document.getElementById('versionLabel').textContent = 'バージョン ' + VERSION;
   var UPDATE_HISTORY = [
+    { version: '1.35.1', date: '2026-12-25', notes: ['かんじモードの4択の間違いの選択肢を、間違えやすいものに変えた。似た形の漢字や同じ読みの漢字、音読みと訓読みの取り違えなどが出るようになった'] },
     { version: '1.35.0', date: '2026-12-25', notes: ['2つ目のモード「かんじサバイバーズ」を追加した。タイトル画面で「けいさん／かんじ」を切り替えられ、かんじは緑の画面で漢字の読み・書き問題が出る。コイン・キャラ・ショップ・トロフィーは共通で、ハイスコアだけモードで分かれる'] },
     { version: '1.34.0', date: '2026-12-25', notes: ['キャラごとに固有の特性が付いた。反撃する騎士、氷で滑らない巨人、HPが少ないほど強い剣士など。キャラ画面と「くわしく」で特性が見られる'] },
     { version: '1.33.0', date: '2026-12-25', notes: ['キャラごとにステータスの個性が付いた。キャラ画面の「くわしく」ボタンで、HPや攻撃力、武器の枠数、運などの詳しい強さが見られるようになった'] },
@@ -2681,49 +2682,538 @@
     var m = word.match(/[一-鿿]/g);
     return m ? m.length : 0;
   }
-  // Plausible wrong readings: toggle dakuten / small tsu / long vowel,
-  // swap look-alike kana, or borrow a reading from the same level.
-  var KANA_SWAPS = { 'し': 'ち', 'ち': 'し', 'つ': 'づ', 'づ': 'つ', 'じ': 'ぢ', 'ぢ': 'じ', 'は': 'わ', 'わ': 'は', 'へ': 'え', 'え': 'へ', 'お': 'を', 'を': 'お', 'か': 'が', 'が': 'か', 'さ': 'ざ', 'ざ': 'さ', 'た': 'だ', 'だ': 'た', 'は': 'ば', 'ば': 'は', 'す': 'ず', 'ず': 'す', 'き': 'ぎ', 'ぎ': 'き', 'く': 'ぐ', 'ぐ': 'く', 'こ': 'ご', 'ご': 'こ', 'と': 'ど', 'ど': 'と', 'ふ': 'ぶ', 'ぶ': 'ふ', 'う': 'ゆ', 'ゆ': 'う', 'よ': 'ゆ', 'あ': 'お', 'い': 'え', 'に': 'み', 'み': 'に', 'ら': 'な', 'な': 'ら', 'る': 'れ', 'れ': 'る', 'も': 'ほ', 'ほ': 'も' };
-  function readingDistractors(entry, pool, hard) {
+  // ---- かんじの誤答づくり ----
+  // Wrong choices must be ones a child might really pick: a reading
+  // confused between on/kun, the reading of a look-alike kanji, a
+  // kana-level slip (dakuten, small tsu, long vowel, youon), a
+  // look-alike kanji swapped into the word, or a kanji with the same
+  // sound swapped in. Unrelated words are only a last-resort filler.
+  // Readings of individual kanji (on first, then kun), used both to
+  // misread one kanji of a compound and to swap in a same-sound kanji.
+  var KANJI_ALT_DATA =
+    '日:にち,ひ,か,び 月:げつ,がつ,つき 山:さん,やま 川:せん,かわ 花:か,はな 犬:けん,いぬ 猫:びょう,ねこ 鳥:ちょう,とり 魚:ぎょ,さかな 馬:ば,うま 車:しゃ,くるま 本:ほん,もと 字:じ,あざ ' +
+    '手:しゅ,て 足:そく,あし 目:もく,め 耳:じ,みみ 口:こう,くち,ぐち 力:りょく,りき,ちから 雨:う,あめ 空:くう,そら,から 海:かい,うみ 森:しん,もり 林:りん,はやし 石:せき,いし ' +
+    '音:おん,いん,おと,ね 声:せい,こえ 人:じん,にん,ひと 子:し,す,こ 女:じょ,おんな 男:だん,なん,おとこ 父:ふ,ちち 母:ぼ,はは 学:がく,まな 校:こう 先:せん,さき ' +
+    '生:せい,しょう,い,う,なま 友:ゆう,とも 達:たつ,たち,だち 天:てん,あま 気:き,け 火:か,ひ,び 水:すい,みず 中:ちゅう,なか 入:にゅう,い 出:しゅつ,で 大:だい,たい,おお 供:きょう,とも,ども ' +
+    '今:こん,いま 明:めい,あか,あす,みょう 昨:さく 午:ご,うま 前:ぜん,まえ 後:ご,こう,あと,うし 店:てん,みせ 駅:えき 船:せん,ふね 池:ち,いけ 島:とう,しま 岩:がん,いわ 雪:せつ,ゆき ' +
+    '雲:うん,くも 風:ふう,かぜ 春:しゅん,はる 夏:か,なつ 秋:しゅう,あき 冬:とう,ふゆ 朝:ちょう,あさ 昼:ちゅう,ひる 夜:や,よる 顔:がん,かお 頭:とう,ず,あたま 首:しゅ,くび 歌:か,うた ' +
+    '絵:え,かい 紙:し,かみ 糸:し,いと 毛:もう,け 羽:う,はね 角:かく,つの,かど 弓:きゅう,ゆみ 刀:とう,かたな 門:もん,かど 戸:こ,と 家:か,け,いえ 電:でん 話:わ,はなし 会:かい,え,あ ' +
+    '社:しゃ,やしろ 族:ぞく 教:きょう,おし 室:しつ,むろ 図:と,ず 書:しょ,か 読:どく,よ 算:さん 数:すう,す,かず 国:こく,くに 語:ご,かた 理:り 科:か 楽:がく,らく,たの ' +
+    '体:たい,てい,からだ 育:いく,そだ 遠:えん,とお 旅:りょ,たび 行:こう,ぎょう,い,おこな 売:ばい,う 食:しょく,た,く 事:じ,こと 夕:せき,ゆう 牛:ぎゅう,うし 乳:にゅう,ちち 野:や,の ' +
+    '菜:さい,な 方:ほう,かた,がた 曜:よう 週:しゅう 間:かん,けん,あいだ,ま 時:じ,とき 言:げん,ごん,こと 葉:よう,は 文:ぶん,もん,ふみ 地:ち,じ 球:きゅう,たま 世:せい,せ,よ 乗:じょう,の ' +
+    '病:びょう,へい,やまい 薬:やく,くすり 運:うん,はこ 練:れん,ね 習:しゅう,なら 商:しょう,あきな 実:じつ,み 観:かん,み 植:しょく,う 動:どう,うご 温:おん,あたた 度:ど,たび 速:そく,はや ' +
+    '重:じゅう,ちょう,おも 軽:けい,かる 暗:あん,くら 広:こう,ひろ 深:しん,ふか 浅:せん,あさ 強:きょう,つよ,ごう 弱:じゃく,よわ 暑:しょ,あつ 寒:かん,さむ 忙:ぼう,いそが 勉:べん ' +
+    '質:しつ,しち,たち 問:もん,とい 題:だい 漢:かん 章:しょう 作:さく,さ,つく 界:かい 自:じ,し,みずか 転:てん 院:いん 元:げん,がん,もと 試:し,ため 合:ごう,がっ,あ 仕:し,つか 農:のう ' +
+    '業:ぎょう,ごう 工:こう,く 験:けん 察:さつ 物:ぶつ,もつ,もの 昆:こん 虫:ちゅう,むし 安:あん,やす 全:ぜん,まった 注:ちゅう,そそ 意:い 味:み,あじ 由:ゆう,ゆ,よし 法:ほう,はっ ' +
+    '道:どう,みち 具:ぐ 機:き 械:かい 発:はつ,ほつ 研:けん,と 究:きゅう,きわ 表:ひょう,おもて,あらわ 相:そう,しょう,あい 談:だん 協:きょう 努:ど,つと 功:こう,く 成:せい,じょう,な ' +
+    '失:しつ,うしな 敗:はい,やぶ 準:じゅん 備:び,そな 政:せい,まつりごと 治:ち,じ,おさ 経:けい,きょう,へ 済:さい,す 史:し,ふみ 化:か,け,ば 伝:でん,つた 統:とう,す 技:ぎ,わざ ' +
+    '術:じゅつ,すべ 然:ぜん,ねん 環:かん 境:きょう,けい,さかい 資:し 源:げん,みなもと 産:さん,う 漁:ぎょ,りょう 交:こう,まじ 通:つう,つ,とお 災:さい,わざわ 害:がい 震:しん,ふる ' +
+    '台:だい,たい 季:き 節:せつ,ふし 湿:しつ,しめ 測:そく,はか 記:き,しる 録:ろく 調:ちょう,しら,ととの 査:さ 説:せつ,ぜい,と 討:とう,う 論:ろん 見:けん,み 希:き,まれ ' +
+    '望:ぼう,もう,のぞ 競:きょう,けい,きそ 争:そう,あらそ 勝:しょう,か 利:り,き 北:ほく,きた 健:けん,すこ 康:こう 療:りょう 看:かん,み 護:ご,まも 栄:えい,さか 養:よう,やしな ' +
+    '筋:きん,すじ 肉:にく 血:けつ,ち 液:えき 心:しん,こころ 臓:ぞう 呼:こ,よ 吸:きゅう,す 貿:ぼう 易:えき,い,やさ 輸:ゆ 公:こう,おおやけ 防:ぼう,ふせ 情:じょう,せい,なさ 報:ほう,むく ' +
+    '信:しん 放:ほう,はな 送:そう,おく 新:しん,あたら 聞:ぶん,もん,き 雑:ざつ,ぞう,まじ 誌:し,しる 編:へん,あ 集:しゅう,あつ 者:しゃ,もの 取:しゅ,と 材:ざい 告:こく,つ 宣:せん,のたま ' +
+    '責:せき,せ 任:にん,まか 義:ぎ 務:む,つと 権:けん 平:へい,びょう,たい 等:とう,ひと 和:わ,お,やわら 戦:せん,たたか 条:じょう 約:やく 憲:けん 律:りつ 裁:さい,さば 判:はん 警:けい ' +
+    '消:しょう,き,け 救:きゅう,すく 急:きゅう,いそ 医:い 品:ひん,しな 費:ひ,つい 価:か,あたい 格:かく,こう 益:えき,やく 損:そん,そこ 貯:ちょ 金:きん,こん,かね 預:よ,あず 税:ぜい ' +
+    '予:よ,あらかじ 計:けい,はか 画:が,かく,えが 設:せつ,もう 建:けん,こん,た 築:ちく,きず 路:ろ,じ 港:こう,みなと 湾:わん 鉄:てつ 航:こう 宇:う 宙:ちゅう 衛:えい,まも ' +
+    '星:せい,しょう,ほし 均:きん 割:かつ,わ 比:ひ,くら 例:れい,たと 面:めん,おも,つら 積:せき,つ 容:よう,い 直:ちょく,じき,ただ,なお 径:けい 半:はん,なか 円:えん,まる 周:しゅう,まわ ' +
+    '垂:すい,た 対:たい,つい 称:しょう,とな 同:どう,おな 似:じ,に 内:ない,だい,うち 閣:かく 議:ぎ 選:せん,えら 挙:きょ,あ 投:とう,な 票:ひょう 党:とう 臣:しん,じん 所:しょ,ところ ' +
+    '際:さい,きわ 外:がい,げ,そと,ほか 財:ざい,さい,たから 福:ふく 祉:し 芸:げい 哲:てつ 断:だん,た 推:すい,お 原:げん,はら 因:いん,よ 結:けつ,むす 果:か,は 影:えい,かげ ' +
+    '響:きょう,ひび 関:かん,かか 係:けい,かか 件:けん,くだ 場:じょう,ば 程:てい,ほど 距:きょ 離:り,はな 量:りょう,はか 密:みつ 圧:あつ,お 流:りゅう,る,なが 磁:じ 摩:ま,こす 擦:さつ,す ' +
+    '振:しん,ふ 波:は,なみ 光:こう,ひかり 線:せん 反:はん,ほん,そ 射:しゃ,い 屈:くつ,かが 折:せつ,お 蒸:じょう,む 凝:ぎょう,こ 固:こ,かた 溶:よう,と 解:かい,げ,と 燃:ねん,も ' +
+    '焼:しょう,や 酸:さん,す 素:そ,す,もと 炭:たん,すみ 属:ぞく 鉱:こう 層:そう,かさ 津:しん,つ 象:しょう,ぞう,かたど 惑:わく,まど 恒:こう,つね 銀:ぎん 河:か,かわ ' +
+    '白:はく,びゃく,しろ,しら 旧:きゅう,ふる 旦:たん,だん 貝:ばい,かい 華:か,け,はな 太:たい,た,ふと 夫:ふ,ふう,おっと 描:びょう,えが 苗:びょう,なえ 烏:う,からす 東:とう,ひがし ' +
+    '木:ぼく,もく,き 末:まつ,ばつ,すえ 守:しゅ,す,まも 尾:び,お 走:そう,はし 定:てい,じょう,さだ 回:かい,え,まわ 古:こ,ふる 切:せつ,さい,き 穴:けつ,あな 毎:まい 梅:ばい,うめ ' +
+    '悔:かい,く 右:う,ゆう,みぎ 名:めい,みょう,な 八:はち,や 了:りょう 好:こう,す,この 田:でん,た 勇:ゆう,いさ 占:せん,し,うらな 点:てん 尺:しゃく 般:はん 沿:えん,そ 他:た,ほか ' +
+    '岸:がん,きし 着:ちゃく,じゃく,き,つ 奉:ほう,ぶ,たてまつ 秒:びょう 終:しゅう,お,おわ 潮:ちょう,しお 尽:じん,つ 役:やく,えき 額:がく,ひたい 欧:おう 欲:よく,ほ 給:きゅう 低:てい,ひく ' +
+    '氏:し,うじ 系:けい 引:いん,ひ 開:かい,あ,ひら 戻:れい,もど 嫁:か,よめ 舌:ぜつ,した 答:とう,こた 神:しん,じん,かみ,かん 伸:しん,の 効:こう,き 屋:おく,や 至:し,いた 続:ぞく,つづ ' +
+    '管:かん,くだ 玉:ぎょく,たま 埋:まい,う 里:り,さと 料:りょう 落:らく,お 休:きゅう,やす 有:ゆう,う,あ 骨:こつ,ほね 園:えん,その 猿:えん,さる 施:し,せ,ほどこ 買:ばい,か 置:ち,お ' +
+    '良:りょう,よ 飯:はん,めし 板:はん,ばん,いた 採:さい 多:た,おお 躍:やく,おど 進:しん,すす 持:じ,も 待:たい,ま 特:とく 侍:じ,さむらい 寺:じ,てら 棄:き 来:らい,く,きた 痛:つう,いた ' +
+    '疲:ひ,つか 錬:れん 翌:よく 高:こう,たか 適:てき 宝:ほう,たから 客:きゃく,かく 歓:かん 勧:かん 値:ち,ね,あたい 真:しん,ま 働:どう,はたら 混:こん,ま 顕:けん 渡:と,わた 席:せき ' +
+    '束:そく,たば 連:れん,つら 茎:けい,くき 闇:あん,やみ 朗:ろう 期:き,ご 応:おう,こた 探:たん,さが 沈:ちん,しず 銭:せん,ぜに 残:ざん,のこ 弘:こう 溺:でき 煮:しゃ,に 署:しょ ' +
+    '都:と,つ,みやこ 塞:さい,そく,ふさ 忘:ぼう,わす 亡:ぼう,もう,な 免:めん 貸:たい,か 難:なん,かた 童:どう,わらべ 彰:しょう 詐:さ 兄:きょう,けい,あに 式:しき 誠:せい,まこと 士:し ' +
+    '濃:のう 曲:きょく,ま 江:こう 険:けん 検:けん 祭:さい,まつ 独:どく,ひと 住:じゅう,す 柱:ちゅう,はしら 億:おく 未:み,び 妹:まい,いもうと 油:ゆ,あぶら 甲:こう,かん 申:しん,もう ' +
+    '万:まん,ばん 訪:ほう,おとず 去:きょ,こ,さ 導:どう,みち 県:けん 幾:き 磯:き,いそ 戒:かい 登:とう,と,のぼ 形:けい,ぎょう,かた,かたち 九:きゅう,く,ここの 衣:い,え,ころも 裏:り,うら ' +
+    '想:そう,おも 箱:そう,はこ 淡:たん 炎:えん,ほのお 十:じゅう,と,とお 奴:ど 怒:ど,いか,おこ 攻:こう,せ 城:じょう,しろ 矢:し,や 販:はん 准:じゅん 修:しゅう,しゅ,おさ 倫:りん 亭:てい ' +
+    '云:うん 正:せい,しょう,ただ 性:せい,しょう 千:せん,ち 専:せん 洗:せん,あら 泉:せん,いずみ 考:こう,かんが 構:こう,かま 講:こう 向:こう,む 幸:こう,さいわ,しあわ 厚:こう,あつ 候:こう ' +
+    '耕:こう,たがや 購:こう,か 降:こう,お,ふ 郷:きょう,ごう,さと 橋:きょう,はし 京:きょう,けい,みやこ 驚:きょう,おどろ 継:けい,つ 恵:けい,え,めぐ 掲:けい,かか 携:けい,たずさ 景:けい ' +
+    '傾:けい,かたむ 慶:けい 憩:けい,いこ 蛍:けい,ほたる 迎:げい,むか 鯨:げい,くじら 劇:げき 撃:げき,う 激:げき,はげ 隙:げき,すき 桁:けた 決:けつ,き 潔:けつ,いさぎよ 傑:けつ 欠:けつ,か ' +
+    '券:けん 圏:けん 堅:けん,かた 嫌:けん,きら 懸:けん,け,か 拳:けん,こぶし 捲:けん,ま 牽:けん,ひ 献:けん,こん 絹:けん,きぬ 肩:けん,かた 謙:けん 賢:けん,かしこ 軒:けん,のき ' +
+    '遣:けん,つか 鍵:けん,かぎ 騒:そう,さわ 巣:そう,す 捜:そう,さが 掃:そう,は 挿:そう,さ 早:そう,さっ,はや 曹:そう 槽:そう 燥:そう,かわ 爽:そう,さわや 疎:そ,うと 礎:そ,いしずえ 祖:そ ' +
+    '粗:そ,あら 組:そ,く 蘇:そ,よみがえ 訴:そ,うった 阻:そ,はば 双:そう,ふた 喪:そう,も 壮:そう 奏:そう,かな 窓:そう,まど 総:そう 綜:そう 聡:そう,さとい 草:そう,くさ 荘:そう ' +
+    '葬:そう,ほうむ 装:そう,しょう,よそお 遭:そう,あ 霜:そう,しも 上:じょう,しょう,うえ,あ,のぼ 常:じょう,つね,とこ 状:じょう 浄:じょう,きよ 剰:じょう 嬢:じょう,むすめ 杖:じょう,つえ ' +
+    '畳:じょう,たたみ,たた 譲:じょう,ゆず 錠:じょう 丈:じょう,たけ 冗:じょう 壌:じょう,つち 峰:ほう,みね 崩:ほう,くず 抱:ほう,だ,いだ,かか 捧:ほう,ささ 泡:ほう,あわ 炮:ほう 縫:ほう,ぬ ' +
+    '胞:ほう 芳:ほう,かんば 萌:ほう,も 豊:ほう,ゆた 邦:ほう 鋒:ほう,ほこ 飽:ほう,あ 鳳:ほう 階:かい 怪:かい,あや 懐:かい,ふところ,なつ 快:かい,こころよ 皆:かい,みな 芥:かい 蟹:かい,かに ' +
+    '街:がい,まち 崖:がい,がけ 涯:がい,はて 慨:がい 概:がい 骸:がい 感:かん 幹:かん,みき 官:かん 館:かん 監:かん 簡:かん 緩:かん,ゆる 汗:かん,あせ 甘:かん,あま 竿:かん,さお ' +
+    '肝:かん,きも 艦:かん 完:かん 刊:かん 巻:かん,ま 喚:かん 堪:かん,た 換:かん,か 敢:かん 棺:かん 款:かん 缶:かん 貫:かん,つらぬ 還:かん 鑑:かん 陥:かん,おちい 韓:かん 児:じ,に,こ ' +
+    '辞:じ,や 慈:じ,いつく 示:じ,し,しめ 汽:き 器:き,うつわ 基:き,もと,もとい 奇:き 寄:き,よ 忌:き,い 揮:き 机:き,つくえ 棋:き 帰:き,かえ 祈:き,いの 紀:き 規:き ' +
+    '貴:き,たっと,とうと 起:き,お 軌:き 輝:き,かがや 飢:き,う 騎:き 鬼:き,おに 亀:き,かめ 捨:しゃ,す 斜:しゃ,なな 謝:しゃ,あやま 遮:しゃ,さえぎ 赦:しゃ 邪:じゃ 蛇:じゃ,だ,へび ' +
+    '侵:しん,おか 唇:しん,くちびる 娠:しん 審:しん,つまび 寝:しん,ね 慎:しん,つつし 浸:しん,ひた 疹:しん 秦:しん 紳:しん 薪:しん,たきぎ 親:しん,おや,した 診:しん,み 身:しん,み ' +
+    '辛:しん,から 針:しん,はり 分:ぶん,ふん,ぶ,わ 雰:ふん 紛:ふん,まぎ 粉:ふん,こ,こな 変:へん,か 辺:へん,あたり,べ 返:へん,かえ 遍:へん 偏:へん,かたよ 片:へん,かた 就:しゅう,つ ' +
+    '州:しゅう,す 愁:しゅう,うれ 拾:しゅう,じゅう,ひろ 秀:しゅう,ひい 袖:しゅう,そで 襲:しゅう,おそ 酬:しゅう 醜:しゅう,みにく 黒:こく,くろ 穀:こく 酷:こく 赤:せき,しゃく,あか 跡:せき,あと ' +
+    '籍:せき 惜:せき,お 昔:せき,しゃく,むかし 析:せき 斥:せき 隻:せき 寂:せき,じゃく,さび 戚:せき 摂:せつ 絶:ぜつ,た 認:にん,みと 忍:にん,しの 妊:にん 梨:り,なし 璃:り 陸:りく ' +
+    '六:ろく,りく,む,むい 麓:ろく,ふもと 郵:ゆう 憂:ゆう,うれ,う 悠:ゆう 幽:ゆう 裕:ゆう 誘:ゆう,さそ 遊:ゆう,あそ 邑:ゆう,むら 雄:ゆう,お,おす 融:ゆう 兵:へい 丙:へい ' +
+    '並:へい,なみ,なら 柄:へい,え,がら 塀:へい 幣:へい,ぬさ 弊:へい 閉:へい,と,し 陛:へい 当:とう,あ 到:とう,いた 倒:とう,たお 凍:とう,こお 唐:とう 塔:とう 塘:とう 套:とう ' +
+    '嶋:とう,しま 悼:とう,いた 搭:とう 桃:とう,もも 棟:とう,むね,むな 盗:とう,ぬす 湯:とう,ゆ 灯:とう,ひ 痘:とう 筒:とう,つつ 糖:とう 董:とう 藤:とう,ふじ 謄:とう 豆:とう,ず,まめ ' +
+    '踏:とう,ふ 逃:とう,に,のが 透:とう,す 陶:とう 騰:とう 闘:とう,たたか 輪:りん,わ 扇:せん,おうぎ 栓:せん 染:せん,そ,し 潜:せん,ひそ,もぐ 煎:せん,い 旋:せん 繊:せん 羨:せん,うらや ' +
+    '腺:せん 舛:せん 荐:せん 詮:せん 賎:せん 践:せん 遷:せん 鮮:せん,あざ 訳:やく 立:りつ,りゅう,た 率:りつ,そつ,ひき 才:さい 再:さい,さ,ふたた 最:さい,もっと 催:さい,もよお 債:さい ' +
+    '妻:さい,つま 宰:さい 彩:さい,いろど 栽:さい 歳:さい,せ 犀:さい 砕:さい,くだ 斎:さい 細:さい,ほそ,こま 載:さい,の 坂:はん,さか 版:はん 犯:はん,おか 班:はん 畔:はん,ほとり 繁:はん ' +
+    '藩:はん 範:はん 搬:はん 頒:はん 殺:さつ,さい,せつ,ころ 札:さつ,ふだ 刷:さつ,す 小:しょう,ちい,こ,お 少:しょう,すく,すこ 承:しょう,うけたまわ 昇:しょう,のぼ 昭:しょう 晶:しょう ' +
+    '松:しょう,まつ 梢:しょう,こずえ 樟:しょう,くす 沼:しょう,ぬま 渉:しょう,わた 焦:しょう,こ,あせ 照:しょう,て 症:しょう 省:しょう,せい,かえりみ 硝:しょう 礁:しょう 祥:しょう ' +
+    '笑:しょう,わら,え 粧:しょう 紹:しょう 肖:しょう 菖:しょう 蒋:しょう 蕉:しょう 衝:しょう 裳:しょう 誦:しょう 証:しょう 詔:しょう,みことのり 詳:しょう,くわ 賞:しょう 賠:しょう ' +
+    '償:しょう,つぐな 醤:しょう 鐘:しょう,かね 障:しょう,さわ 霄:しょう 鞘:しょう,さや 頌:しょう 房:ぼう,ふさ 暴:ぼう,ばく,あば 棒:ぼう 帽:ぼう 某:ぼう 冒:ぼう,おか 剖:ぼう 坊:ぼう,ぼっ ' +
+    '妨:ぼう,さまた 慕:ぼう,した 暮:ぼう,く 簿:ぼ 菩:ぼ 募:ぼ,つの 墓:ぼ,はか 丘:きゅう,おか 久:きゅう,く,ひさ 仇:きゅう,あだ 及:きゅう,およ 宮:きゅう,ぐう,みや 朽:きゅう,く ' +
+    '求:きゅう,もと 汲:きゅう,く 泣:きゅう,な 灸:きゅう,やいと 窮:きゅう,きわ 笈:きゅう 級:きゅう 糾:きゅう 臼:きゅう,うす 舅:きゅう,しゅうと 嗅:きゅう,か 以:い 委:い 威:い 為:い ' +
+    '畏:い,おそ 異:い,こと 移:い,うつ 維:い 緯:い 胃:い 萎:い,な 違:い,ちが 遺:い,ゆい 井:せい,しょう,い 囲:い,かこ 壱:いち 逸:いつ 稲:とう,いな,いね 茨:し,いばら 芋:う,いも ' +
+    '印:いん,しるし 員:いん 姻:いん 淫:いん,みだ 飲:いん,の 隠:いん,かく 韻:いん 両:りょう 涼:りょう,すず 猟:りょう 瞭:りょう 稜:りょう 糧:りょう,ろう,かて 諒:りょう 遼:りょう ' +
+    '陵:りょう,みささぎ 領:りょう 色:しょく,しき,いろ 職:しょく 殖:しょく,ふ 触:しょく,ふ,さわ 飾:しょく,かざ 拭:しょく,ふ,ぬぐ 燭:しょく 貧:ひん,びん,まず 浜:ひん,はま 頻:ひん 彬:ひん ' +
+    '斌:ひん 瀕:ひん 精:せい,しょう 清:せい,しょう,きよ,す 晴:せい,は 勢:せい,いきお 姓:せい,しょう 征:せい 整:せい,ととの 斉:せい,さい 盛:せい,じょう,も,さか 聖:せい 製:せい ' +
+    '西:せい,さい,にし 誓:せい,ちか 請:せい,しん,こ,う 逝:せい,ゆ,い 青:せい,しょう,あお 静:せい,じょう,しず 三:さん,み,みっ,みつ 参:さん,まい 惨:さん,みじめ 散:さん,ち 桟:さん ' +
+    '飛:ひ,と 彼:ひ,かれ,か 悲:ひ,かな 扉:ひ,とびら 批:ひ 披:ひ 斐:ひ 泌:ひ,ひつ 皮:ひ,かわ 碑:ひ 秘:ひ,ひめ 被:ひ,こうむ 避:ひ,さ 非:ひ 妃:ひ 庇:ひ,かば 可:か 佳:か 加:か,くわ ' +
+    '嘉:か 寡:か 暇:か,ひま 架:か 珂:か 禍:か 稼:か,かせ 箇:か 荷:か,に 菓:か 蝦:か,えび 課:か 貨:か 迦:か 過:か,す,あやま 霞:か,かすみ 蚊:ぶん,か 靴:か,くつ 各:かく,おのおの ' +
+    '拡:かく 撹:かく 核:かく 殻:かく,から 獲:かく,え 確:かく,たし 穫:かく 覚:かく,おぼ,さ 赫:かく 革:かく,かわ 吏:り 履:り,は 痢:り 罹:り 裡:り,うち 疫:えき,やく 腋:えき ' +
+    '村:そん,むら 存:そん,ぞん 孫:そん,まご 尊:そん,たっと,とうと 遜:そん 七:しち,なな,なの 疾:しつ 漆:しつ,うるし 膝:しつ,ひざ 著:ちょ,あらわ 猪:ちょ,いのしし 樗:ちょ 楮:ちょ,こうぞ ' +
+    '瀦:ちょ,みずたまり 近:きん,ちか 勤:きん,ごん,つと 巾:きん 錦:きん,にしき 斤:きん 欣:きん 欽:きん 禁:きん 禽:きん,とり 菌:きん 衿:きん,えり 襟:きん,えり 謹:きん,つつし 吟:ぎん ' +
+    '余:よ,あま 与:よ,あた 誉:よ,ほまれ 畜:ちく 蓄:ちく,たくわ 竹:ちく,たけ 筑:ちく 逐:ちく 秩:ちつ 窒:ちつ 堂:どう 洞:どう,ほら 瞳:どう,ひとみ 胴:どう 銅:どう 呂:ろ 炉:ろ 露:ろ,つゆ ' +
+    '魯:ろ 腕:わん,うで 椀:わん 弯:わん 徹:てつ 撤:てつ 轍:てつ 卯:ぼう,う 鵜:てい,う 忠:ちゅう 抽:ちゅう 衷:ちゅう 酎:ちゅう 鋳:ちゅう,い 駐:ちゅう 英:えい 映:えい,うつ 永:えい,なが ' +
+    '泳:えい,およ 詠:えい,よ 鋭:えい,するど 曳:えい,ひ 洩:えい,も 盈:えい,み 翳:えい,かげ,かざ 側:そく,がわ 即:そく,つ 息:そく,いき 捉:そく,とら 葛:かつ,かずら 喝:かつ 渇:かつ,かわ ' +
+    '滑:かつ,こつ,すべ,なめ 褐:かつ,かっ 轄:かつ 仰:ぎょう,こう,あお,おお 暁:ぎょう,あかつき 御:ぎょ,ご,おん 礼:れい,らい 令:れい 冷:れい,つめ,ひ,さ 励:れい,はげ 嶺:れい,みね 怜:れい ' +
+    '玲:れい 苓:れい 鈴:れい,りん,すず 隷:れい 零:れい,ぜろ 霊:れい,りょう,たま 麗:れい,うるわ 齢:れい 麺:めん 綿:めん,わた 耐:たい,た 帯:たい,お 怠:たい,おこた,なま 態:たい ' +
+    '戴:たい,いただ 泰:たい 滞:たい,とどこお 胎:たい 腿:たい,もも 苔:たい,こけ 袋:たい,ふくろ 退:たい,しりぞ 逮:たい 隊:たい 黛:たい,まゆずみ 用:よう,もち 洋:よう 様:よう,さま 庸:よう ' +
+    '揚:よう,あ 揺:よう,ゆ 擁:よう 楊:よう,やなぎ 熔:よう 窯:よう,かま 羊:よう,ひつじ 翼:よく,つばさ 浴:よく,あ 抑:よく,おさ 沃:よく 知:ち,し 智:ち 遅:ち,おく,おそ 恥:ち,は,はじ ' +
+    '致:ち,いた 稚:ち 緻:ち 馳:ち,は 塩:えん,しお 援:えん 演:えん 煙:えん,けむり,けむ 燕:えん,つばめ 縁:えん,ふち 怨:えん,おん,うら 延:えん,の 土:ど,と,つち 徒:と 途:と 吹:すい,ふ ' +
+    '帥:すい 炊:すい,た 睡:すい,ねむ 粋:すい,いき 翠:すい,みどり 衰:すい,おとろ 遂:すい,と 酔:すい,よ 錐:すい,きり 随:ずい 髄:ずい ';  var KANJI_ALT = {};
+  KANJI_ALT_DATA.split(' ').forEach(function (token) {
+    var parts = token.split(':');
+    if (parts.length !== 2) return;
+    var list = KANJI_ALT[parts[0]] || (KANJI_ALT[parts[0]] = []);
+    parts[1].split(',').forEach(function (r) {
+      if (list.indexOf(r) < 0) list.push(r);
+    });
+  });
+  // Look-alike kanji (shape confusion), key -> similar kanji.
+  var SIMILAR_DATA =
+    '日:目白旧旦 目:日自貝 山:出岩 川:州順 花:化華 犬:大太天 大:犬太天 太:大犬天 天:大夫太 猫:描苗 鳥:島烏 島:鳥 魚:角漁 馬:鳥 車:東事重 本:木末体 木:本末休 字:学守宇 学:字覚 手:毛年 毛:手尾 足:走定 耳:取聞 口:日回古 力:刀男 刀:力切 雨:雪雲電 空:穴窓 海:毎梅悔 森:林麻 林:森材校 石:右岩名 右:石左 音:意暗 声:売 人:入八大 入:人八 子:字了好 女:母安好 母:女毎海 男:田力勇 父:交文 文:父対 店:占点 駅:馬尺 船:般沿 池:地他也 地:池他 岩:石岸 雪:雨雲 雲:雪運 風:凪 春:着奉 秋:和秒 冬:終寒 朝:潮 昼:書尽 書:昼画 夜:液役 顔:頭額 頭:顔題 首:道自 歌:欧欲 絵:会給 紙:低氏 糸:系累 羽:習翁 角:魚解 弓:引弱 門:問間開 問:門間 間:問門 戸:所戻 家:嫁字 電:雨雪 話:舌語 語:話五 会:絵合 合:会答 社:祉神 神:社伸 教:数効 数:教 室:屋至 図:国因 読:売続 算:管 国:図玉 理:埋里 科:料斗 楽:薬落 薬:楽 体:本休 育:有骨 遠:園猿 園:遠 旅:族施 族:旅 売:読声買 買:売置 食:良飯 飯:食板 牛:午生 午:牛 野:里予 菜:採采 夕:多名 曜:躍 週:進運 運:雲週 時:持侍寺 持:時待特 待:持時 言:信音 葉:菜棄 球:救求 世:出 乗:来垂 病:痛疲 痛:病 練:東錬 習:羽翌 商:高適 高:商亭 実:宝客 観:歓勧 植:値直 直:植真 動:重働 働:動 温:湿混 湿:温顕 度:渡席 速:束連 重:動車量 量:重暑 軽:経茎 経:軽径 暗:音闇 明:朗期 広:店応 深:探沈 浅:銭残 強:弘勉 弱:弓溺 暑:者煮署 者:暑都 寒:冬塞 忙:忘亡 忘:忙 勉:強免 質:資貸 漢:難歓 難:漢 章:童彰 作:昨詐 昨:作 界:介異 自:目白 転:伝車 伝:転云 院:完陰 気:汽 元:完兄 兄:元見 見:兄貝 試:式誠 仕:任士 事:車争 農:曲濃 業:葉薬 工:江功 験:険検 険:験 察:祭 祭:察 物:特牛 昆:混比 虫:中独 安:女字 全:金会 注:住柱 住:注意 意:音億 味:未妹 由:油甲申 方:万放 放:方訪 法:去注 道:首導 具:真県 機:幾磯 械:戒機 発:登友 研:形石 究:空九 表:衣裏 相:想箱 想:相 談:淡炎 協:力十 努:奴怒 功:工攻 成:城誠 失:矢夫 敗:貝販 準:進准 備:修倫 政:正定 治:冶台 経:軽径 済:斉 史:吏使 伝:転云 統:充流 技:枝支 術:述 境:鏡 競:境 察:祭 源:原 産:生彦 交:父校 通:道週 災:火 害:割 震:振 台:治始 節:即 湿:温 測:側 調:周 説:脱 討:寸 論:輪 希:布 望:忘 競:境 争:事 勝:勝 敗:販 健:建 看:着 護:獲 栄:営 養:良 筋:節 骨:滑 血:皿 液:夜 呼:乎 吸:及 易:場 公:分 防:訪坊 情:晴清 報:服 信:言 放:訪 送:迭 編:偏 集:雑 記:紀 取:耳 広:店 告:吉 責:積 任:仕 務:霧 平:半 等:寺 和:知 戦:単 条:東 約:的 法:去 裁:載 消:肖 救:求 急:穏 費:沸 価:西 損:員 失:矢 預:予 税:脱 予:序 計:汁 画:書 設:役 建:健 築:竹 路:格 港:巷 湾:弯 鉄:失 航:抗 宇:守 宙:由 衛:衡 星:生晴 均:句 割:害 比:昆 例:列 面:麺 積:責 容:客 直:真 半:平 円:因 周:週 角:魚 垂:乗 対:文 称:秒 同:向 似:以 内:肉 閣:各 国:図 会:合 議:義 選:巽 投:役 党:堂 臣:巨 際:祭 外:処 交:父 財:材 政:正 福:幅 祉:社 芸:雲 哲:折 学:字 発:登 見:貝 研:形 究:空 験:険 察:祭 録:緑 査:且 情:晴 報:服 通:道 信:言 放:訪 送:迭 雑:集 誌:志 編:偏 集:雑 記:紀 広:店 告:吉 宣:宜 伝:転 責:積 任:仕 判:半 推:准 測:側 原:源 因:困 結:潔 果:課 影:景 響:郷 関:開 係:系 条:東 件:牛 場:湯 合:会 程:呈 度:渡 速:束 距:巨 離:璃 質:資 量:重 密:蜜 温:湿 圧:庄 電:雨 流:硫 磁:滋 重:動 摩:魔 擦:察 振:震 動:重 波:破 光:先 線:泉 反:坂 射:謝 屈:掘 折:析 蒸:承 凝:疑 固:個 溶:容 解:角 燃:然 焼:暁 酸:酢 水:氷 素:索 炭:岩 金:全 属:嘱 鉱:広 岩:石 石:右 層:増 化:花 津:律 台:治 風:凪 気:汽 象:像 季:委 節:即 惑:感 恒:垣 銀:根 河:何';
+  var SIMILAR_KANJI = {};
+  SIMILAR_DATA.split(' ').forEach(function (token) {
+    var parts = token.split(':');
+    if (parts.length !== 2) return;
+    var list = SIMILAR_KANJI[parts[0]] || (SIMILAR_KANJI[parts[0]] = []);
+    parts[1].split('').forEach(function (c) {
+      if (list.indexOf(c) < 0) list.push(c);
+    });
+  });
+  // Kanji sharing a radical: swapping one in keeps the same 偏/冠,
+  // which is exactly how children miswrite compounds.
+  var RADICAL_GROUPS = [
+    '海池注深浅湿測港湾漁液温流消済溶治法波津河湖漢満清決活洋酒油汗泣泳洗湯演',
+    '持打投拾指接探推損操技折押招',
+    '体作仕任住何使便係保信修備働伝似例値倒借健側偶優',
+    '林森校植機材板柱根検構横橋樹楽様',
+    '話語読説調談論記試詩誠認識議計討訓訪証評講謝',
+    '糸紙絵給結経練編総線細組終続織',
+    '情忙快性怪悔悟悩惨慎慣',
+    '院際防限険陰陽隊階陸降除',
+    '家室客安完定実宝宣容宿密守字宇宅宗官宙',
+    '花葉菜薬草茶英苦若茂荷落著蒸',
+    '道遠週運進連速達選通返送迎追逃透',
+    '食飯飲館養',
+    '金鉄銀銅針鈴鏡録鉱',
+    '地場坂城基報塩境増壁圧在',
+    '日明暗時晴暑暖映晩晶曜早景暴',
+    '月有服朝朗期腹臓脳',
+    '火炎焼燃炭灰災点然照熱灯',
+    '車転輪輸軽較軍',
+    '門問間開閉関閣聞',
+    '雨雪雲電震霊霜露',
+    '病痛疲療症疾疫',
+    '衣表裏複製装被裁',
+    '社神祉福礼祖祝視',
+    '猫犬狼狐独猛獲',
+    '虫蚕蛇蜂蝶融',
+    '貝買売質貸資賛敗財貨貴費貿',
+    '足走路跳躍距',
+    '馬駅験騎騒',
+    '魚鮮鯨',
+    '鳥島鶏鳴',
+    '女母好安妹姉妻始娘婦',
+    '子字学存季孫',
+    '心思意感想急息悲悪愛憲',
+    '力男助努動勝務勢勤',
+    '口古回合同名味呼吸唱商問喜営',
+    '大天太犬夫失央奇',
+    '山岩岸島峰嵐',
+    '川州順巡',
+    '石岩研破確磁礎',
+    '目見相省着眠眼睡',
+    '耳聞取聴職',
+    '手毛年看挙',
+    '田男界畑留番画',
+    '米粉粒精糖',
+    '竹笑笛答算管節箱筆簡',
+    '見角解触谷容浴豆頭短登酉酒配酸酢里野量重長帳張隹集難雑青静清晴精非悲面音意暗頁顔頭題額願類風首香骨滑高鹿麦麻黄横黒墨鼻'
+  ];
+  // Same-sound words that would also be a correct answer to a bare
+  // reading, so the writing question gets a context phrase and the
+  // homophone becomes a fair, tempting wrong choice.
+  var HOMOPHONE_CONTEXT = {
+    '漢字': { context: '□を書く', alts: ['感じ', '幹事'] },
+    '機械': { context: '□を動かす', alts: ['機会'] },
+    '科学': { context: '□の実験', alts: ['化学'] },
+    '天気': { context: '□がいい', alts: ['転機'] },
+    '週間': { context: '一□', alts: ['習慣'] },
+    '協力': { context: 'みんなで□する', alts: ['強力'] },
+    '公害': { context: '□をなくす', alts: ['郊外'] },
+    '記者': { context: '新聞□', alts: ['汽車'] },
+    '記事': { context: '新聞の□', alts: ['生地'] },
+    '生産': { context: '工場で□する', alts: ['清算', '精算'] },
+    '平行': { context: '□な線', alts: ['並行'] },
+    '政党': { context: '□に入る', alts: ['正当', '聖堂'] },
+    '国会': { context: '□で決める', alts: ['黒海'] },
+    '先生': { context: '□に聞く', alts: ['宣誓'] },
+    '衛星': { context: '人工□', alts: ['衛生'] }
+  };
+  // Other readings that are actually correct for the word, so they
+  // must never be offered as wrong choices.
+  var VALID_ALT_READINGS = {
+    '日本': ['にっぽん'], '大人': ['だいじん', 'たいじん'],
+    '今日': ['こんにち'], '明日': ['あす', 'みょうにち'],
+    '昨日': ['さくじつ'], '入口': ['いりくち'], '出口': ['でくち'],
+    '夕方': ['ゆうかた'], '友達': ['ゆうたつ'], '今年': ['こんねん']
+  };
+  // Real words with the same sound as some entry: never offer them
+  // as a wrong choice unless a context phrase disambiguates.
+  var SAME_READING_REAL_WORDS = {};
+  ['衛生', '機会', '化学', '感じ', '幹事', '汽車', '生地', '強力', '郊外',
+   '転機', '習慣', '並行', '正当', '聖堂', '黒海', '宣誓', '清算', '精算',
+   '高専', '希少', '梨花', '巨視'].forEach(function (w) {
+    SAME_READING_REAL_WORDS[w] = true;
+  });
+  var ALL_KANJI_ENTRIES = [];
+  KANJI_DATA.forEach(function (list) {
+    list.forEach(function (e) { ALL_KANJI_ENTRIES.push(e); });
+  });
+  var WORD_READINGS = {};
+  var SINGLE_READING = {};
+  ALL_KANJI_ENTRIES.forEach(function (e) {
+    (WORD_READINGS[e.word] || (WORD_READINGS[e.word] = [])).push(e.reading);
+    if (kanjiCount(e.word) === 1 && e.word.length === 1) {
+      SINGLE_READING[e.word] = e.reading;
+    }
+  });
+  var READING_TO_KANJI = {};
+  Object.keys(KANJI_ALT).forEach(function (ch) {
+    KANJI_ALT[ch].forEach(function (r) {
+      (READING_TO_KANJI[r] || (READING_TO_KANJI[r] = [])).push(ch);
+    });
+  });
+  function kanjiAltReadings(ch) { return KANJI_ALT[ch] || []; }
+  function similarKanjiList(ch) {
+    return (SIMILAR_KANJI[ch] || []).slice();
+  }
+  function radicalKanjiList(ch) {
+    var out = [];
+    RADICAL_GROUPS.forEach(function (group) {
+      if (group.indexOf(ch) >= 0) {
+        group.split('').forEach(function (c) {
+          if (c !== ch && out.indexOf(c) < 0) out.push(c);
+        });
+      }
+    });
+    return out;
+  }
+  // Readings a kanji is known by, for shape-confusion distractors.
+  function knownReadings(ch) {
+    var out = [];
+    if (SINGLE_READING[ch]) out.push(SINGLE_READING[ch]);
+    kanjiAltReadings(ch).forEach(function (r) {
+      if (out.indexOf(r) < 0) out.push(r);
+    });
+    return out;
+  }
+  function roundRobinTiers(tiers, limit) {
+    var shuffled = tiers.map(function (t) { return shuffle(t); });
+    var out = [];
+    var i = 0;
+    while (out.length < limit) {
+      var progressed = false;
+      for (var t = 0; t < shuffled.length && out.length < limit; t++) {
+        while (shuffled[t].length && out.indexOf(shuffled[t][0]) >= 0) {
+          shuffled[t].shift();
+        }
+        if (shuffled[t].length) {
+          out.push(shuffled[t].shift());
+          progressed = true;
+        }
+      }
+      if (!progressed) break;
+      i++;
+      if (i > 40) break;
+    }
+    return out;
+  }
+  // Misread one kanji of a compound with another of its readings
+  // (on/kun mix-up): 学校 がっこう -> まなこう, 天気 てんき -> あまき.
+  function compoundMisreadings(entry) {
+    if (kanjiCount(entry.word) < 2) return [];
+    var word = entry.word;
     var reading = entry.reading;
-    var cands = [];
-    function add(c) { if (c && c !== reading && cands.indexOf(c) < 0) cands.push(c); }
+    var out = [];
+    function add(c) {
+      if (c && c !== reading && out.indexOf(c) < 0 &&
+          Math.abs(c.length - reading.length) <= 2) out.push(c);
+    }
+    var chars = word.split('');
+    chars.forEach(function (ch, idx) {
+      var alts = kanjiAltReadings(ch);
+      if (!alts.length) return;
+      alts.forEach(function (seg) {
+        var pos = -1;
+        if (idx === 0 && reading.indexOf(seg) === 0) pos = 0;
+        else if (idx === chars.length - 1 &&
+                 reading.lastIndexOf(seg) === reading.length - seg.length &&
+                 reading.length > seg.length) {
+          pos = reading.length - seg.length;
+        } else if (idx > 0 && idx < chars.length - 1) {
+          pos = reading.indexOf(seg, 1);
+          if (pos + seg.length >= reading.length) pos = -1;
+        }
+        // Sokuon form: がく -> がっ in がっこう.
+        var sokuonPos = -1;
+        if (idx === 0 && seg.length >= 2 &&
+            'くつちき'.indexOf(seg.charAt(seg.length - 1)) >= 0) {
+          var head = seg.slice(0, -1) + 'っ';
+          if (reading.indexOf(head) === 0) sokuonPos = head.length;
+        }
+        alts.forEach(function (alt) {
+          if (alt === seg) return;
+          if (pos >= 0) {
+            if (alt.length < 2 && seg.length >= 2) return;
+            if (seg.length === 1 && alt.length > 2) return;
+            if (Math.abs(alt.length - seg.length) > 2) return;
+            add(reading.slice(0, pos) + alt + reading.slice(pos + seg.length));
+          }
+          if (sokuonPos > 0 && alt.length >= 2) {
+            add(alt + reading.slice(sokuonPos));
+          }
+        });
+      });
+    });
+    return out;
+  }
+  // Reading of a look-alike kanji, for single-kanji questions:
+  // 日 ひ -> 目 め / 白 しろ.
+  function similarReadingDistractors(entry, radical) {
+    if (entry.word.length !== 1) return [];
+    var ch = entry.word;
+    var own = knownReadings(ch);
+    var out = [];
+    (radical ? radicalKanjiList(ch) : similarKanjiList(ch)).forEach(function (sim) {
+      knownReadings(sim).forEach(function (r) {
+        if (r !== entry.reading && own.indexOf(r) < 0 &&
+            out.indexOf(r) < 0 && r.length <= entry.reading.length + 2) {
+          out.push(r);
+        }
+      });
+    });
+    return out;
+  }
+  var DAKUTEN_TOGGLE = {
+    'か': 'が', 'が': 'か', 'き': 'ぎ', 'ぎ': 'き', 'く': 'ぐ', 'ぐ': 'く',
+    'け': 'げ', 'げ': 'け', 'こ': 'ご', 'ご': 'こ', 'さ': 'ざ', 'ざ': 'さ',
+    'し': 'じ', 'じ': 'し', 'す': 'ず', 'ず': 'す', 'せ': 'ぜ', 'ぜ': 'せ',
+    'そ': 'ぞ', 'ぞ': 'そ', 'た': 'だ', 'だ': 'た', 'ち': 'ぢ', 'ぢ': 'ち',
+    'つ': 'づ', 'づ': 'つ', 'て': 'で', 'で': 'て', 'と': 'ど', 'ど': 'と',
+    'は': 'ば', 'ば': 'は', 'ひ': 'び', 'び': 'ひ', 'ふ': 'ぶ', 'ぶ': 'ふ',
+    'へ': 'べ', 'べ': 'へ', 'ほ': 'ぼ', 'ぼ': 'ほ'
+  };
+  var HANDAKUTEN = { 'は': 'ぱ', 'ひ': 'ぴ', 'ふ': 'ぷ', 'へ': 'ぺ', 'ほ': 'ぽ',
+                     'ば': 'ぱ', 'び': 'ぴ', 'ぶ': 'ぷ', 'べ': 'ぺ', 'ぼ': 'ぽ' };
+  var KANA_SIMILAR = {};
+  [['し','ち'],['つ','す'],['ね','れ'],['め','ぬ'],['わ','れ'],['る','ろ'],
+   ['は','ほ'],['ま','は'],['ゆ','よ'],['あ','お'],['い','え'],['さ','き'],
+   ['ち','ら'],['つ','し'],['た','な'],['い','り'],['う','つ'],['か','や'],
+   ['く','へ'],['す','む'],['せ','も'],['と','ら'],['ひ','い'],['ふ','う'],
+   ['み','に'],['の','め'],['け','は'],['こ','に'],['づ','ず'],['ぢ','じ'],
+   ['り','れ'],['き','さ'],['く','し'],['へ','く'],['も','ほ'],['な','ら']
+  ].forEach(function (pair) {
+    (KANA_SIMILAR[pair[0]] || (KANA_SIMILAR[pair[0]] = [])).push(pair[1]);
+    (KANA_SIMILAR[pair[1]] || (KANA_SIMILAR[pair[1]] = [])).push(pair[0]);
+  });
+  var YOUON_BASE = { 'し': 'しゃ', 'ち': 'ちゃ', 'じ': 'じゃ', 'に': 'にゃ',
+                     'ひ': 'ひゃ', 'み': 'みゃ', 'り': 'りゃ', 'き': 'きゃ',
+                     'ぎ': 'ぎゃ', 'び': 'びゃ', 'ぴ': 'ぴゃ' };
+  // Kana-level slips: dakuten, small tsu, long vowel, youon, ん,
+  // look-alike kana, swapped morae.
+  function readingPerturbations(reading) {
+    var out = [];
+    function add(c) {
+      if (c && c !== reading && c.length >= 1 && out.indexOf(c) < 0) out.push(c);
+    }
     for (var i = 0; i < reading.length; i++) {
       var ch = reading.charAt(i);
-      if (KANA_SWAPS[ch]) add(reading.slice(0, i) + KANA_SWAPS[ch] + reading.slice(i + 1));
-      if (ch === 'っ') add(reading.slice(0, i) + reading.slice(i + 1));
-      if (ch === 'ー' || ch === 'う') add(reading.slice(0, i) + reading.slice(i + 1));
-      if ('ゃゅょ'.indexOf(ch) >= 0) add(reading.slice(0, i) + ({ 'ゃ': 'や', 'ゅ': 'ゆ', 'ょ': 'よ' })[ch] + reading.slice(i + 1));
-    }
-    // Insert a small tsu / long vowel where a child might misread.
-    for (var j = 1; j < reading.length; j++) {
-      if ('かきくけこさしすせそたちつてとぱぴぷぺぽ'.indexOf(reading.charAt(j)) >= 0) {
-        add(reading.slice(0, j) + 'っ' + reading.slice(j));
+      if (DAKUTEN_TOGGLE[ch]) add(reading.slice(0, i) + DAKUTEN_TOGGLE[ch] + reading.slice(i + 1));
+      if (HANDAKUTEN[ch]) add(reading.slice(0, i) + HANDAKUTEN[ch] + reading.slice(i + 1));
+      (KANA_SIMILAR[ch] || []).forEach(function (sim) {
+        add(reading.slice(0, i) + sim + reading.slice(i + 1));
+      });
+      if (ch === 'っ' || ch === 'ん') add(reading.slice(0, i) + reading.slice(i + 1));
+      if ('ゃゅょ'.indexOf(ch) >= 0) {
+        add(reading.slice(0, i) + ({ 'ゃ': 'や', 'ゅ': 'ゆ', 'ょ': 'よ' })[ch] + reading.slice(i + 1));
+      }
+      if (YOUON_BASE[ch] && i + 1 < reading.length &&
+          'あいうえおやゆよ'.indexOf(reading.charAt(i + 1)) < 0) {
+        add(reading.slice(0, i) + YOUON_BASE[ch] + reading.slice(i + 1));
+      }
+      // Long vowel dropped: せんせい -> せんせ, きょう -> きょ.
+      if ((ch === 'う' && i > 0 && 'おこそとのほもよろをごぞどぼぽょ'.indexOf(reading.charAt(i - 1)) >= 0) ||
+          (ch === 'い' && i > 0 && 'えけせてねへめれげぜでべぺ'.indexOf(reading.charAt(i - 1)) >= 0)) {
+        add(reading.slice(0, i) + reading.slice(i + 1));
+      }
+      // Long vowel added after an o-row mora in the middle.
+      if (i + 1 < reading.length &&
+          'おこそとのほもよろをごぞどぼぽ'.indexOf(ch) >= 0 &&
+          reading.charAt(i + 1) !== 'う') {
+        add(reading.slice(0, i + 1) + 'う' + reading.slice(i + 1));
       }
     }
-    if (reading.length >= 2) add(reading + 'う');
-    // Borrow readings of other words in the pool, similar length first.
-    var others = pool.filter(function (e) { return e.reading !== reading; })
-      .sort(function (a, b) {
-        return Math.abs(a.reading.length - reading.length) - Math.abs(b.reading.length - reading.length);
+    for (var j = 1; j < reading.length; j++) {
+      var next = reading.charAt(j);
+      if ('かきくけこさしすせそたちつてとぱぴぷぺぽ'.indexOf(next) >= 0 &&
+          reading.charAt(j - 1) !== 'っ') {
+        add(reading.slice(0, j) + 'っ' + reading.slice(j));
+      }
+      if ('かきくけこさしすせそたちつてとぱぴぷぺぽ'.indexOf(next) >= 0 &&
+          reading.charAt(j - 1) !== 'ん' && reading.charAt(j - 1) !== 'っ') {
+        add(reading.slice(0, j) + 'ん' + reading.slice(j));
+      }
+    }
+    // Swapped neighbouring morae.
+    for (var k = 0; k + 1 < reading.length; k++) {
+      var a = reading.charAt(k), b = reading.charAt(k + 1);
+      if (a !== b && 'っんゃゅょ'.indexOf(a) < 0 && 'っんゃゅょ'.indexOf(b) < 0) {
+        add(reading.slice(0, k) + b + a + reading.slice(k + 2));
+      }
+    }
+    return out;
+  }
+  function readingDistractors(entry, pool, hard) {
+    var validAlt = VALID_ALT_READINGS[entry.word] || [];
+    function clean(list) {
+      return list.filter(function (c) {
+        return c !== entry.reading && validAlt.indexOf(c) < 0;
       });
-    shuffle(others.slice(0, hard ? 14 : 30)).forEach(function (e) { add(e.reading); });
-    return shuffle(cands);
+    }
+    var tiers = [
+      clean(compoundMisreadings(entry)),
+      clean(similarReadingDistractors(entry, false)),
+      clean(readingPerturbations(entry.reading))
+    ];
+    var out = roundRobinTiers(tiers, 6);
+    if (out.length < 3) {
+      clean(similarReadingDistractors(entry, true)).forEach(function (r) {
+        if (out.length < 3 && out.indexOf(r) < 0) out.push(r);
+      });
+    }
+    if (out.length < 3) {
+      // Last resort only: readings of similar length from the pool.
+      var others = pool.filter(function (e) {
+        return e.reading !== entry.reading &&
+          Math.abs(e.reading.length - entry.reading.length) <= 1;
+      }).map(function (e) { return e.reading; });
+      shuffle(others).forEach(function (r) {
+        if (out.length < 3 && out.indexOf(r) < 0 && validAlt.indexOf(r) < 0) out.push(r);
+      });
+    }
+    return out;
+  }
+  // Swap one kanji of the word for a look-alike / same-radical /
+  // same-sound kanji: 学校 -> 学枝・楽校・学高.
+  function substitutedWords(entry, replacersFor) {
+    var out = [];
+    var chars = entry.word.split('');
+    chars.forEach(function (ch, idx) {
+      replacersFor(ch, idx).forEach(function (rep) {
+        if (!rep || rep === ch) return;
+        var cand = chars.slice();
+        cand[idx] = rep;
+        cand = cand.join('');
+        if (cand === entry.word || out.indexOf(cand) >= 0) return;
+        // A real word that also reads this way would be correct.
+        var readings = WORD_READINGS[cand];
+        if (readings && readings.indexOf(entry.reading) >= 0) return;
+        if (SAME_READING_REAL_WORDS[cand]) return;
+        // Single-kanji choice that also reads this way is correct.
+        if (cand.length === 1 &&
+            (knownReadings(cand).indexOf(entry.reading) >= 0 ||
+             (/い$/.test(entry.reading) &&
+              knownReadings(cand).indexOf(entry.reading.replace(/い$/, '')) >= 0))) return;
+        out.push(cand);
+      });
+    });
+    return out;
+  }
+  function sameSoundKanji(entry) {
+    // Kanji sharing the reading segment this kanji has in the word.
+    var reading = entry.reading;
+    var chars = entry.word.split('');
+    return function (ch, idx) {
+      var segs = kanjiAltReadings(ch).filter(function (seg) {
+        if (idx === 0) return reading.indexOf(seg) === 0;
+        if (idx === chars.length - 1) {
+          return reading.length > seg.length &&
+            reading.lastIndexOf(seg) === reading.length - seg.length;
+        }
+        return reading.indexOf(seg, 1) > 0;
+      });
+      var out = [];
+      segs.forEach(function (seg) {
+        (READING_TO_KANJI[seg] || []).forEach(function (other) {
+          if (other !== ch && out.indexOf(other) < 0) out.push(other);
+        });
+      });
+      return out;
+    };
   }
   function writingDistractors(entry, pool, hard) {
-    var scored = pool.filter(function (e) {
-      return e.word !== entry.word && e.reading !== entry.reading;
-    }).map(function (e) {
-      var score = 0;
-      if (kanjiCount(e.word) === kanjiCount(entry.word)) score += 3;
-      if (e.word.length === entry.word.length) score += 2;
-      // Sharing a kanji makes a shape-similar, plausible wrong choice.
-      entry.word.split('').forEach(function (ch) { if (e.word.indexOf(ch) >= 0) score += 4; });
-      if (e.reading.charAt(0) === entry.reading.charAt(0)) score += 1;
-      return { word: e.word, score: score + Math.random() * (hard ? 1.5 : 4) };
-    }).sort(function (a, b) { return b.score - a.score; });
-    var out = [];
-    scored.forEach(function (s) { if (out.indexOf(s.word) < 0) out.push(s.word); });
+    var homo = HOMOPHONE_CONTEXT[entry.word];
+    var tiers = [];
+    if (homo) tiers.push(homo.alts.slice());
+    tiers.push(substitutedWords(entry, function (ch) {
+      return similarKanjiList(ch);
+    }));
+    tiers.push(substitutedWords(entry, sameSoundKanji(entry)));
+    tiers.push(substitutedWords(entry, function (ch) {
+      return radicalKanjiList(ch);
+    }));
+    // Real words sharing a kanji with the answer.
+    var sharing = pool.filter(function (e) {
+      return e.word !== entry.word && e.reading !== entry.reading &&
+        e.word.length === entry.word.length &&
+        entry.word.split('').some(function (ch) {
+          return e.word.indexOf(ch) >= 0;
+        }) && !SAME_READING_REAL_WORDS[e.word];
+    }).map(function (e) { return e.word; });
+    tiers.push(sharing);
+    var out = roundRobinTiers(tiers, 6);
+    if (homo) {
+      // The homophone is the point of the context phrase; keep it in.
+      homo.alts.forEach(function (alt) {
+        if (out.indexOf(alt) < 0) out.unshift(alt);
+      });
+      out = out.slice(0, 6);
+    }
+    if (out.length < 3) {
+      var fallback = pool.filter(function (e) {
+        return e.word !== entry.word && e.reading !== entry.reading &&
+          e.word.length === entry.word.length &&
+          !SAME_READING_REAL_WORDS[e.word] &&
+          !(e.word.length === 1 &&
+            knownReadings(e.word).indexOf(entry.reading) >= 0);
+      }).map(function (e) { return e.word; });
+      shuffle(fallback).forEach(function (w) {
+        if (out.length < 3 && out.indexOf(w) < 0) out.push(w);
+      });
+    }
     return out;
   }
   function kanjiQuestion(grade, stage) {
@@ -2761,7 +3251,11 @@
       game.recentKanji = recent.concat([entry.word]).slice(-5);
     }
     if (writing) {
-      return makeQuestion('「' + entry.reading + '」の漢字は？', entry.word,
+      var homo = HOMOPHONE_CONTEXT[entry.word];
+      var qtext = homo
+        ? '「' + homo.context + '」の□に入る漢字は？（読みは「' + entry.reading + '」）'
+        : '「' + entry.reading + '」の漢字は？';
+      return makeQuestion(qtext, entry.word,
         writingDistractors(entry, KANJI_DATA[level - 1], stage === 2),
         compound ? 'compoundWrite' : 'kanjiWrite');
     }
