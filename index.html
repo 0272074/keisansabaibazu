@@ -337,6 +337,22 @@
   .answerButton.wrong { background: linear-gradient(180deg, #e5484d, #9d1c24); }
   .answerButton:disabled { opacity: .72; cursor: default; }
   #quiz.locked .answerButton { filter: saturate(.75); }
+  /* Wrong answer: keep the chosen button red and make the right one
+     unmistakable (bright green, gold frame, pulsing glow) for the
+     whole lock, in both modes. */
+  #quiz.locked .answerButton.wrong,
+  #quiz.locked .answerButton.revealCorrect { opacity: 1; filter: none; }
+  .answerButton.revealCorrect {
+    background: linear-gradient(180deg, #5dff7a, #12a83a);
+    border-color: #ffe45e;
+    box-shadow: 0 0 0 3px #ffe45e, 0 0 22px 6px rgba(93,255,122,.85), 0 5px 0 #050918;
+    animation: revealPulse .28s ease-in-out infinite alternate;
+    z-index: 1;
+  }
+  @keyframes revealPulse {
+    from { box-shadow: 0 0 0 3px #ffe45e, 0 0 12px 3px rgba(93,255,122,.65), 0 5px 0 #050918; }
+    to { box-shadow: 0 0 0 4px #fff3a0, 0 0 28px 9px rgba(93,255,122,.95), 0 5px 0 #050918; }
+  }
 
   .overlay {
     position: fixed;
@@ -1011,39 +1027,80 @@
     #historyList { max-height: 62dvh; }
     #bugText { width: 100%; font-size: 16px; }
 
-    /* --- Portrait rework (1.23.4): battlefield takes ~2/3 of the
-       height, the quiz ~1/3, and the HUD is a thin translucent strip
-       overlaid on the bottom of the battlefield instead of its own
-       band, so nothing steals height from the stage. --- */
+    /* --- Portrait rework: battlefield ~70% of the height, quiz ~30%.
+       The HUD is no longer a band: its pieces are scattered small
+       over the battlefield corners (XP line across the very top,
+       HP top-left, items down the left edge, weapons down the
+       right edge, sound/pause bottom-right), so the stage shows
+       as much as possible. Everything except the buttons lets
+       drags pass through to the battlefield. --- */
     #app {
-      grid-template-rows: minmax(0, 2fr) minmax(0, 1fr);
+      grid-template-rows: minmax(0, 2.1fr) minmax(0, .9fr);
       grid-template-areas: "stage" "quiz";
     }
     #hud {
       position: absolute; z-index: 6;
-      left: 8px; right: 8px;
-      bottom: calc(33.333% + 8px);
-      flex-direction: row; flex-wrap: wrap; align-items: center;
-      gap: 3px 6px; padding: 4px 7px;
-      background: linear-gradient(180deg, rgba(17,31,82,.82), rgba(7,14,43,.82));
-      border-width: 2px; pointer-events: none;
+      inset: 0;
+      display: block;
+      padding: 0;
+      background: none; border: none; box-shadow: none;
+      pointer-events: none;
     }
     #hud button { pointer-events: auto; }
-    #statusBox { flex: 1 1 auto; min-width: 0; gap: 2px; }
-    .statusLine { font-size: 12px; gap: 4px; }
-    .statusLine .label { min-width: 28px; }
-    .miniBar { height: 9px; }
-    #hudButtons { order: 2; gap: 4px; }
-    .smallButton { min-width: 44px; min-height: 36px; padding: 3px 7px; font-size: 13px; }
-    #weaponBox, #itemBox { order: 3; flex: 1 1 46%; }
-    .boxLabel { flex-basis: 26px; font-size: 10px; }
-    .weaponSlot, .itemSlot { padding: 1px; gap: 1px; border-width: 1px; }
-    .slotIconWrap { width: 22px; height: 22px; }
-    .iconBadge img { width: 18px; height: 18px; }
-    #weaponSlots.many .slotIconWrap, #itemSlots.many .slotIconWrap { width: 18px; height: 18px; }
-    #weaponSlots.many .iconBadge img, #itemSlots.many .iconBadge img { width: 15px; height: 15px; }
-    .gaugeOuter { height: 5px; }
-    .emptyText { padding: 2px 0; font-size: 10px; }
+    #statusBox { display: contents; }
+    /* XP: thin line across the very top, Lv/numbers tiny on it. */
+    .statusLine:last-child {
+      position: absolute; top: 4px; left: 4px; right: 4px;
+      height: 8px; font-size: 10px; gap: 4px;
+    }
+    .statusLine:last-child .miniBar { height: 8px; border-width: 1px; }
+    .statusLine:last-child .label {
+      position: absolute; left: 4px; top: 9px; min-width: 0;
+      font-size: 11px; text-shadow: 1px 1px 0 #000;
+    }
+    #xpText {
+      position: absolute; right: 4px; top: 9px;
+      font-size: 10px; text-shadow: 1px 1px 0 #000;
+    }
+    /* HP: no HUD gauge on portrait; the bar over the player's head
+       is enough. (PC / iPad landscape keep the HP line.) */
+    .statusLine:first-child { display: none; }
+    /* Time + score: small, top-center (chips live in the stage). */
+    #timerChip { top: 16px; left: 50%; transform: translateX(calc(-100% - 3px)); font-size: 12px; padding: 2px 7px; }
+    #scoreChip { top: 16px; right: auto; left: 50%; transform: translateX(3px); font-size: 12px; padding: 2px 7px; }
+    #bossBarWrap { top: 44px; }
+    #timeStopChip { top: auto; bottom: 8px; left: 6px; font-size: 11px; padding: 2px 6px; }
+    #traitChip { top: auto; bottom: 36px; left: 6px; font-size: 11px; padding: 2px 6px; }
+    /* Items down the left edge, weapons down the right edge. */
+    #itemBox { position: absolute; left: 6px; top: 30px; display: block; }
+    #weaponBox { position: absolute; right: 6px; top: 30px; display: block; }
+    .boxLabel { display: none; }
+    #weaponSlots, #itemSlots {
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .weaponSlot, .itemSlot {
+      padding: 1px; gap: 1px; border-width: 1px;
+      background: rgba(5, 10, 34, .55);
+    }
+    .slotIconWrap { width: 24px; height: 24px; }
+    .iconBadge img { width: 19px; height: 19px; }
+    #weaponSlots.many .slotIconWrap, #itemSlots.many .slotIconWrap { width: 20px; height: 20px; }
+    #weaponSlots.many .iconBadge img, #itemSlots.many .iconBadge img { width: 16px; height: 16px; }
+    .lvBadge { font-size: 8px; right: -4px; bottom: -4px; padding: 0 2px; border-width: 1px; }
+    .chargeBadge { font-size: 8px; left: -4px; top: -4px; padding: 0 2px; border-width: 1px; }
+    .gaugeOuter { height: 4px; }
+    .emptyText { padding: 1px 0; font-size: 9px; writing-mode: vertical-rl; }
+    /* Sound / pause: small, bottom-right corner of the battlefield. */
+    #hudButtons {
+      position: absolute; right: 6px;
+      bottom: calc(30% + 8px);
+      gap: 4px;
+    }
+    .smallButton {
+      min-width: 0; min-height: 30px; padding: 2px 7px; font-size: 11px;
+      white-space: nowrap;
+      background: rgba(36, 59, 143, .85);
+    }
     #quiz { gap: 3px; padding: 5px 7px 7px; }
     #quizTop { min-height: 19px; }
     #questionMeta { font-size: 11px; }
@@ -1225,6 +1282,7 @@
   body.kanjiMode .answerButton { background: linear-gradient(180deg, #22a35a, #14532d); }
   body.kanjiMode .answerButton.correct { background: linear-gradient(180deg, #35c759, #12833a); }
   body.kanjiMode .answerButton.wrong { background: linear-gradient(180deg, #e5484d, #9d1c24); }
+  body.kanjiMode .answerButton.revealCorrect { background: linear-gradient(180deg, #5dff7a, #12a83a); border-color: #ffe45e; }
   body.kanjiMode .overlay { background: rgba(2, 20, 10, .68); }
   body.kanjiMode .levelCard { background: linear-gradient(180deg, #1e7a45, #0d3d22); }
   body.kanjiMode .levelCard.evolution { background: linear-gradient(180deg, #8a4b00, #5c2e00); }
@@ -1252,6 +1310,7 @@
   body.kanjiMode .setupToggle.on { color: #fff7ae; }
   body.kanjiMode #setupOverlay .titleButtons { background: linear-gradient(180deg, rgba(10,46,24,0), #0a2e18 35%); }
   body.kanjiMode #hud { background: linear-gradient(180deg, rgba(13,66,38,.82), rgba(5,36,20,.82)); }
+  @media (max-width: 560px) { body.kanjiMode #hud { background: none; } body.kanjiMode .smallButton { background: rgba(20, 83, 45, .85); } }
 </style>
 </head>
 <body>
@@ -1645,7 +1704,7 @@
     stormring: { name: '嵐の指輪', icon: 'stormring', cost: 40, desc: '進化：たくさんの敵に雷を落とす', evolved: true },
     twinmoon: { name: '双月のブーメラン', icon: 'twinmoon', cost: 30, desc: '進化：月のブーメランが何枚も飛んで戻る', evolved: true },
     sacred: { name: '聖なる結界', icon: 'sacred', cost: 45, desc: '進化：大きな結界で敵を押し返し、少しずつ回復する', evolved: true },
-    lifewhip: { name: 'いのちのムチ', icon: 'lifewhip', cost: 25, desc: '進化：太く強いムチを左右へ何度も振り、当たった敵の数に応じて少し回復する', evolved: true },
+    lifewhip: { name: 'いのちのムチ', icon: 'lifewhip', cost: 25, desc: '進化：少し太く強いムチを左右へ何度も振り、当たった敵の数に応じて少し回復する', evolved: true },
     earthdrill: { name: '大地のドリル', icon: 'earthdrill', cost: 35, desc: '進化：大きなドリルが長く進み、進んだ跡の溝でもダメージを与える', evolved: true },
     starchorus: { name: '星空の合唱', icon: 'starchorus', cost: 40, desc: '進化：歌の輪が2重に広がり、敵を強く押し出す', evolved: true },
     beastking: { name: '百獣の王', icon: 'beastking', cost: 50, desc: '進化：大きな猫たちが引っかき、ときどき咆哮で周りの敵を吹き飛ばす', evolved: true }
@@ -1749,7 +1808,7 @@
     { id: 'curse',  name: '挑発の旗',   icon: 'flag',       max: 5, base: 300, desc: '敵の湧きとHPが段階ごとに+10%。敵が増えて強くなる分、倒せば経験値もコインも増える。買った段階の範囲で有効段階を下げられる' }
   ];
   var SAVE_KEY = 'keisan-survivors-save-v1';
-  var VERSION = '1.37.0';
+  var VERSION = '1.37.1';
   var LOG_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSfkM2QAu7lGp0jmrO1sSVtiEhAS8w3RLZM7Z24A8jcpw1_W7A/formResponse';
   var SHEET_ID = '10W6KMFLIqbFZuEvnd5yDXq8ruZfG9QyUQKzrs0HdY0Q'; /* 記録用スプレッドシートのID（読み戻し用） */
   var currentUser = null;
@@ -1915,6 +1974,7 @@
   }
   document.getElementById('versionLabel').textContent = 'バージョン ' + VERSION;
   var UPDATE_HISTORY = [
+    { version: '1.37.1', date: '2026-12-25', notes: ['問題を間違えたとき、正しい答えのボタンが緑色に光って分かるようになった', 'スマホ縦持ちの画面で、HPや武器の表示を隅に小さく置いて、戦場を広く見られるようにした', 'バランス調整'] },
     { version: '1.37.0', date: '2026-12-25', notes: ['準備画面に「チャレンジ」が増えた。レベル7〜9（中学生の内容）が選べるようになり、けいさんは正負の数や方程式、かんじは難しい熟語や四字熟語が出る', '準備画面のレベルと敵の強さは「− ＋」ボタンで変える形にした'] },
     { version: '1.36.0', date: '2026-12-25', notes: ['新しいステージが3つ増えた。「いせき」は動かない敵が待ち構えるステージ、「とう」は縦長、「かいがん」は横長のステージ。新しいトロフィーを取ると、それぞれのステージが開くようになる'] },
     { version: '1.35.1', date: '2026-12-25', notes: ['かんじモードの4択の間違いの選択肢を、間違えやすいものに変えた。似た形の漢字や同じ読みの漢字、音読みと訓読みの取り違えなどが出るようになった'] },
@@ -4404,7 +4464,7 @@
       soundWrong();
       Array.prototype.forEach.call(answersEl.children, function (b) {
         b.disabled = true;
-        if (b.dataset.choice === q.answer) b.classList.add('correct');
+        if (b.dataset.choice === q.answer) b.classList.add('correct', 'revealCorrect');
       });
       if (button) button.classList.add('wrong');
     }
@@ -4474,16 +4534,32 @@
       hopped: !!opts.hopped, bounces: 0
     });
   }
+  // Whip geometry. `area` already includes the generic evolved-weapon
+  // 1.25x area bonus; for いのちのムチ that plus the old 1.5x thickness
+  // made the slash far wider than ひかりのムチ, so the evolved whip
+  // is scaled back to only slightly larger than the base whip
+  // (length ~1.1x, thickness ~1.15x, row spacing ~1.05x).
+  // Damage and healing are untouched.
+  function whipGeometry(lv, area, evolved) {
+    var baseArea = evolved ? area / 1.25 : area;
+    return {
+      len: (200 + lv * 30) * baseArea * (evolved ? 1.1 : 1),
+      thick: (40 + lv * 5) * baseArea * (evolved ? 1.15 : 1),
+      rowGap: 56 * baseArea * (evolved ? 1.05 : 1),
+      shiftUnit: 24 * baseArea * (evolved ? 1.05 : 1)
+    };
+  }
   // One swing of a whip volley (see the whip branch of fireWeapon).
   function whipSwing(w) {
     var p = game.player;
-    var whipLen = (200 + w.lv * 30) * w.area;
-    var whipThick = (40 + w.lv * 5) * w.area * (w.evolved ? 1.5 : 1);
+    var geo = whipGeometry(w.lv, w.area, w.evolved);
+    var whipLen = geo.len;
+    var whipThick = geo.thick;
     var whipRows = 1 + Math.floor((w.lv - 1) / 2) + w.extra;
-    var shift = (w.index - (w.swings - 1) / 2) * 24 * w.area;
+    var shift = (w.index - (w.swings - 1) / 2) * geo.shiftUnit;
     var whipOffsets = [];
     for (var wr = 0; wr < whipRows; wr++) {
-      whipOffsets.push((wr - (whipRows - 1) / 2) * 56 * w.area + shift);
+      whipOffsets.push((wr - (whipRows - 1) / 2) * geo.rowGap + shift);
     }
     var whipHit = game.enemies.filter(function (e) {
       if (e.dead) return false;
@@ -4673,10 +4749,11 @@
       // Higher levels also add rows above/below. Evolved (いのちのムチ)
       // is thicker and heals per enemy hit, capped across the volley.
       var swings = 2 + Math.floor((lv - 1) / 2) + (evolved ? 1 : 0);
-      var whipLen0 = (200 + lv * 30) * area;
-      var whipThick0 = (40 + lv * 5) * area * (evolved ? 1.5 : 1);
+      var geo0 = whipGeometry(lv, area, evolved);
+      var whipLen0 = geo0.len;
+      var whipThick0 = geo0.thick;
       var rows0 = 1 + Math.floor((lv - 1) / 2) + extra;
-      var reachY = ((rows0 - 1) / 2) * 56 * area + ((swings - 1) / 2) * 24 * area + whipThick0 / 2;
+      var reachY = ((rows0 - 1) / 2) * geo0.rowGap + ((swings - 1) / 2) * geo0.shiftUnit + whipThick0 / 2;
       var anyHit = game.enemies.some(function (e) {
         return !e.dead && Math.abs(e.x - p.x) <= whipLen0 + e.r &&
           Math.abs(e.y - p.y) <= reachY + e.r;
