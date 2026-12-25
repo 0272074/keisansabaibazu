@@ -401,6 +401,16 @@
   }
   #resultHeading { line-height: 0; }
   #resultLogo { width: auto; max-width: 100%; margin: 0 auto; }
+  .modeSwitch { display: flex; justify-content: center; gap: 8px; margin: 10px 0 2px; }
+  .modeButton {
+    min-width: 150px; min-height: 46px; padding: 8px 18px;
+    border: 3px solid rgba(255,255,255,.75); border-radius: 999px;
+    background: #1c3384; font-size: 19px; font-weight: 900;
+    box-shadow: 0 4px 0 #050918;
+  }
+  .modeButton.selected { border-color: #ffe45e; background: #8a4b00; color: #fff7ae; box-shadow: 0 4px 0 #050918, 0 0 16px rgba(255,228,94,.45); }
+  .modeButton:active { transform: translateY(3px); box-shadow: 0 2px 0 #050918; }
+  @media (max-width: 560px) { .modeButton { min-width: 0; flex: 1 1 0; min-height: 44px; font-size: 17px; padding: 7px 8px; } }
   .subtitle { margin: 8px 0 14px; font-size: clamp(15px, 2vw, 20px); font-weight: 800; color: #dbe7ff; }
   .howTo {
     display: grid;
@@ -1174,6 +1184,63 @@
     #trumpGrid, #charGrid, #evoList, #historyList { max-height: 56dvh; }
     #cardRow.freeMode { max-height: 54dvh; }
   }
+
+  /* かんじモード: green theme so the mode is obvious at a glance.
+     Overrides only the blue chrome; gold accents and gameplay colors
+     (HP, boss, chest) stay as they are. */
+  body.kanjiMode { background: #04150b; }
+  body.kanjiMode #app {
+    background:
+      radial-gradient(circle at 18% 0%, rgba(46, 160, 90, .38), transparent 34rem),
+      linear-gradient(180deg, #0a2e18, #04150b 72%);
+  }
+  body.kanjiMode .window {
+    background: linear-gradient(180deg, rgba(13, 66, 38, .97), rgba(5, 36, 20, .97));
+    box-shadow: 0 0 0 3px #0a2e18, inset 0 0 0 2px rgba(110, 231, 160, .35);
+  }
+  body.kanjiMode #stageWrap { box-shadow: 0 0 0 3px #0a2e18; }
+  body.kanjiMode .stageChip { background: rgba(4, 26, 14, .78); }
+  body.kanjiMode #comboChip { border-color: rgba(140,255,190,.85); background: rgba(4, 26, 14, .55); color: #8dffbe; }
+  body.kanjiMode #banner, body.kanjiMode #toast { background: rgba(6, 38, 20, .9); }
+  body.kanjiMode .iconBadge { background: #0a2e18; }
+  body.kanjiMode .itemSlot .iconBadge { background: #123d24; }
+  body.kanjiMode .subtitle, body.kanjiMode .panelLead { color: #d3f5df; }
+  body.kanjiMode .howTo strong { color: #8dffbe; }
+  body.kanjiMode .choiceButton { background: #14532d; }
+  body.kanjiMode .choiceButton.selected { background: #8a4b00; }
+  body.kanjiMode .secondaryButton { background: #1b6b3a; }
+  body.kanjiMode .smallButton { background: #1b6b3a; }
+  body.kanjiMode #questionMeta { color: #8dffbe; }
+  body.kanjiMode .answerButton { background: linear-gradient(180deg, #22a35a, #14532d); }
+  body.kanjiMode .answerButton.correct { background: linear-gradient(180deg, #35c759, #12833a); }
+  body.kanjiMode .answerButton.wrong { background: linear-gradient(180deg, #e5484d, #9d1c24); }
+  body.kanjiMode .overlay { background: rgba(2, 20, 10, .68); }
+  body.kanjiMode .levelCard { background: linear-gradient(180deg, #1e7a45, #0d3d22); }
+  body.kanjiMode .levelCard.evolution { background: linear-gradient(180deg, #8a4b00, #5c2e00); }
+  body.kanjiMode .cardKind { color: #8dffbe; }
+  body.kanjiMode .cardIcon { background: #0a2e18; }
+  body.kanjiMode .shopCard { background: linear-gradient(180deg, rgba(30,122,69,.85), rgba(13,61,34,.9)); }
+  body.kanjiMode .shopIcon { background: #0a2e18; }
+  body.kanjiMode .freeChoice { background: linear-gradient(180deg, #1e7a45, #0d3d22); }
+  body.kanjiMode .freeChoice img { background: #0a2e18; }
+  body.kanjiMode .charCard .cWeapon { color: #8dffbe; }
+  body.kanjiMode .charCard .cWeapon img { background: #0a2e18; }
+  body.kanjiMode .trumpCard { background: rgba(6, 38, 20, .55); }
+  body.kanjiMode .trumpCard .trumpDesc { color: #d3f5df; }
+  body.kanjiMode .loginInput { border-color: #1b6b3a; }
+  body.kanjiMode #playerNumber { border-color: #1b6b3a; }
+  body.kanjiMode .modeButton { background: #14532d; }
+  body.kanjiMode .modeButton.selected { background: #8a4b00; }
+  body.kanjiMode #bestScore { color: #a9d8ba; }
+  body.kanjiMode #versionLabel { color: #a9d8ba; }
+  body.kanjiMode .resultStat span { color: #a9d8ba; }
+  body.kanjiMode .resultScoreLabel { color: #8dffbe; }
+  body.kanjiMode #diagnosis { border-color: #8dffbe; background: rgba(81,224,122,.08); }
+  body.kanjiMode .emptyText { color: #a9d8ba; }
+  body.kanjiMode .setupToggle { color: #a9d8ba; }
+  body.kanjiMode .setupToggle.on { color: #fff7ae; }
+  body.kanjiMode #setupOverlay .titleButtons { background: linear-gradient(180deg, rgba(10,46,24,0), #0a2e18 35%); }
+  body.kanjiMode #hud { background: linear-gradient(180deg, rgba(13,66,38,.82), rgba(5,36,20,.82)); }
 </style>
 </head>
 <body>
@@ -1219,13 +1286,17 @@
   <div class="panel window">
     <div class="logoRow">
       <canvas id="logoSpriteLeft" class="logoSprite" width="16" height="18" aria-hidden="true"></canvas>
-      <h1 class="gameTitle"><canvas id="titleLogo" role="img" aria-label="けいさんサバイバーズ"></canvas><span class="srOnly">けいさんサバイバーズ</span></h1>
+      <h1 class="gameTitle"><canvas id="titleLogo" role="img" aria-label="けいさんサバイバーズ"></canvas><span class="srOnly" id="titleLogoText">けいさんサバイバーズ</span></h1>
       <canvas id="logoSpriteRight" class="logoSprite" width="16" height="16" aria-hidden="true"></canvas>
     </div>
-    <p class="subtitle">計算に正解すると武器が発動。5分育てて、90秒以内にボスを倒そう。</p>
+    <div class="modeSwitch" role="group" aria-label="モード切り替え">
+      <button id="modeKeisanButton" class="modeButton selected" type="button" aria-pressed="true">🧮 けいさん</button>
+      <button id="modeKanjiButton" class="modeButton" type="button" aria-pressed="false">漢 かんじ</button>
+    </div>
+    <p class="subtitle" id="titleSubtitle">計算に正解すると武器が発動。5分育てて、90秒以内にボスを倒そう。</p>
     <div class="howTo">
       <div><strong>左手</strong>左の戦場をドラッグして敵から逃げる。武器は自動で敵を狙う（短剣だけ向き）</div>
-      <div><strong>右手</strong>右の計算パネルで答えをタップ。正解で全武器のゲージがたまる</div>
+      <div><strong>右手</strong><span id="howToRight">右の計算パネルで答えをタップ。正解で全武器のゲージがたまる</span></div>
       <div><strong>宝石と宝箱</strong>経験値を集めて武器や道具を選ぶ。ツボからはパン・時止め・磁石も出る。エリートの宝箱で武器が進化することも</div>
     </div>
     <div class="cornerButtons">
@@ -1276,7 +1347,7 @@
       <div id="setupCharName"></div>
       <button id="charButton" class="secondaryButton" type="button">キャラを変える</button>
     </div>
-    <div class="selectLabel">計算レベル</div>
+    <div class="selectLabel" id="gradeLabel">計算レベル</div>
     <div id="gradeChoices" class="choiceRow"></div>
     <div class="selectLabel">敵の強さ</div>
     <div id="difficultyChoices" class="choiceRow"></div>
@@ -1603,7 +1674,9 @@
     add: 'たし算', sub: 'ひき算', mul: 'かけ算', div: 'わり算',
     decimal: '小数', fraction: '分数', mixed: '四則のきまり', percent: '割合',
     rounding: 'がい数', multiple: '倍数・約数', area: '面積',
-    unit: '単位・時間', speedratio: '速さ・比'
+    unit: '単位・時間', speedratio: '速さ・比',
+    kanjiRead: '漢字の読み', kanjiWrite: '漢字の書き',
+    compoundRead: '熟語の読み', compoundWrite: '熟語の書き'
   };
 
   // ---- Permanent upgrades (恒久強化) and the save file ----
@@ -1642,7 +1715,7 @@
     { id: 'curse',  name: '挑発の旗',   icon: 'flag',       max: 5, base: 300, desc: '敵の湧きとHPが段階ごとに+10%。敵が増えて強くなる分、倒せば経験値もコインも増える。買った段階の範囲で有効段階を下げられる' }
   ];
   var SAVE_KEY = 'keisan-survivors-save-v1';
-  var VERSION = '1.34.0';
+  var VERSION = '1.35.0';
   var LOG_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSfkM2QAu7lGp0jmrO1sSVtiEhAS8w3RLZM7Z24A8jcpw1_W7A/formResponse';
   var SHEET_ID = '10W6KMFLIqbFZuEvnd5yDXq8ruZfG9QyUQKzrs0HdY0Q'; /* 記録用スプレッドシートのID（読み戻し用） */
   var currentUser = null;
@@ -1750,6 +1823,7 @@
     var other = '';
     if (payload.type === 'play') {
       var parts = ['レベル' + payload.grade, payload.difficulty, payload.stage || ''];
+      if (payload.mode === 'kanji') parts.unshift('かんじ');
       if (payload.endless) parts.push('エンドレス');
       if (payload.speed) parts.push('倍速');
       if (payload.trump) parts.push('トランプ「' + payload.trump + '」');
@@ -1807,6 +1881,7 @@
   }
   document.getElementById('versionLabel').textContent = 'バージョン ' + VERSION;
   var UPDATE_HISTORY = [
+    { version: '1.35.0', date: '2026-12-25', notes: ['2つ目のモード「かんじサバイバーズ」を追加した。タイトル画面で「けいさん／かんじ」を切り替えられ、かんじは緑の画面で漢字の読み・書き問題が出る。コイン・キャラ・ショップ・トロフィーは共通で、ハイスコアだけモードで分かれる'] },
     { version: '1.34.0', date: '2026-12-25', notes: ['キャラごとに固有の特性が付いた。反撃する騎士、氷で滑らない巨人、HPが少ないほど強い剣士など。キャラ画面と「くわしく」で特性が見られる'] },
     { version: '1.33.0', date: '2026-12-25', notes: ['キャラごとにステータスの個性が付いた。キャラ画面の「くわしく」ボタンで、HPや攻撃力、武器の枠数、運などの詳しい強さが見られるようになった'] },
     { version: '1.32.1', date: '2026-12-25', notes: ['「ひかりのムチ」と進化「いのちのムチ」が、1回で何度も振るようになった', '「あばれ猫」と進化「百獣の王」の猫の数が増えた'] },
@@ -2564,9 +2639,140 @@
     return makeQuestion('100 - ' + m6 + ' - ' + n6 + ' =', 100 - m6 - n6,
       numericDistractors(100 - m6 - n6), 'mixed');
   }
+  // ---- かんじモード ----
+  // Balance knobs for kanji mode, kept in one place: knowing a kanji is
+  // instant, so each correct answer charges less gauge than in keisan
+  // mode and the combo bonus is smaller. The wrong-answer lock is
+  // shorter so a child who does not know a kanji is not stuck.
+  var KANJI_BALANCE = {
+    gaugeMul: 0.7,      // gauge per correct answer, vs keisan mode
+    comboBonusCap: 3,   // max combo bonus (keisan: 5)
+    comboBonusStep: 10, // combo needed per +1 bonus (keisan: 5)
+    wrongLock: 0.45     // seconds locked after a wrong answer (keisan: 0.8)
+  };
+  var selectedMode = 'keisan'; // 'keisan' | 'kanji'
+  function isKanjiMode() { return selectedMode === 'kanji'; }
+  function modeName(mode) { return mode === 'kanji' ? 'かんじ' : 'けいさん'; }
+  // Kanji material per level (roughly the school year of the same
+  // number). Each entry is "word|reading"; single-kanji words and
+  // compound words (熟語) are mixed in every level. Readings are fixed
+  // per word, so kanji with several readings are always asked as the
+  // same word. Entries are ordered easy-first within a level.
+  var KANJI_DATA = [
+    // レベル1
+    '日|ひ 月|つき 山|やま 川|かわ 花|はな 犬|いぬ 猫|ねこ 鳥|とり 魚|さかな 馬|うま 車|くるま 本|ほん 字|じ 手|て 足|あし 目|め 耳|みみ 口|くち 力|ちから 雨|あめ 空|そら 海|うみ 森|もり 林|はやし 石|いし 音|おと 声|こえ 人|ひと 子|こ 女|おんな 男|おとこ 父|ちち 母|はは 学校|がっこう 先生|せんせい 友達|ともだち 天気|てんき 日本|にほん 花火|はなび 水中|すいちゅう 山林|さんりん 森林|しんりん 入口|いりぐち 出口|でぐち 大人|おとな 子供|こども 今日|きょう 明日|あした 昨日|きのう 午前|ごぜん 午後|ごご 先月|せんげつ 今月|こんげつ',
+    // レベル2
+    '店|みせ 駅|えき 船|ふね 池|いけ 島|しま 岩|いわ 雪|ゆき 雲|くも 風|かぜ 春|はる 夏|なつ 秋|あき 冬|ふゆ 朝|あさ 昼|ひる 夜|よる 顔|かお 頭|あたま 首|くび 歌|うた 絵|え 紙|かみ 糸|いと 毛|け 羽|はね 角|つの 弓|ゆみ 刀|かたな 門|もん 戸|と 家|いえ 電車|でんしゃ 電話|でんわ 会社|かいしゃ 社会|しゃかい 家族|かぞく 教室|きょうしつ 図書|としょ 読書|どくしょ 算数|さんすう 国語|こくご 理科|りか 音楽|おんがく 体育|たいいく 遠足|えんそく 旅行|りょこう 売店|ばいてん 食事|しょくじ 朝食|ちょうしょく 昼食|ちゅうしょく 夕食|ゆうしょく 牛乳|ぎゅうにゅう 野菜|やさい 夕方|ゆうがた 曜日|ようび 週間|しゅうかん 時間|じかん',
+    // レベル3
+    '言|こと 葉|は 文|ぶん 地|ち 球|たま 世|よ 乗|のる 病|やまい 薬|くすり 運|はこぶ 練|ねる 習|ならう 商|あきない 実|み 観|みる 植|うえる 動|うごく 温|あたたかい 度|たび 速|はやい 重|おもい 軽|かるい 暗|くらい 明|あかるい 広|ひろい 深|ふかい 浅|あさい 強|つよい 弱|よわい 暑|あつい 寒|さむい 忙|いそがしい 楽|たのしい 勉強|べんきょう 質問|しつもん 問題|もんだい 漢字|かんじ 言葉|ことば 文章|ぶんしょう 作文|さくぶん 地図|ちず 地球|ちきゅう 世界|せかい 自転車|じてんしゃ 自動車|じどうしゃ 病院|びょういん 病気|びょうき 元気|げんき 運動|うんどう 練習|れんしゅう 試合|しあい 仕事|しごと 農業|のうぎょう 工業|こうぎょう 商業|しょうぎょう 実験|じっけん 観察|かんさつ 植物|しょくぶつ 動物|どうぶつ 昆虫|こんちゅう 温度|おんど 安全|あんぜん 安心|あんしん 注意|ちゅうい 意味|いみ 理由|りゆう 方法|ほうほう 道具|どうぐ 機械|きかい 発明|はつめい 研究|けんきゅう 発表|はっぴょう 相談|そうだん 協力|きょうりょく 努力|どりょく 成功|せいこう 失敗|しっぱい 準備|じゅんび',
+    // レベル4
+    '治|おさめる 経|へる 済|すむ 史|ふみ 伝|つたえる 統|すべる 技|わざ 術|すべ 境|さかい 源|みなもと 産|うむ 交|まじわる 通|とおる 災|わざわい 害|がい 震|ふるえる 台|だい 節|ふし 湿|しめる 測|はかる 調|しらべる 説|とく 討|うつ 論|ろん 希|まれ 望|のぞむ 競|きそう 争|あらそう 勝|かつ 敗|やぶれる 健|すこやか 看|みる 護|まもる 栄|さかえる 養|やしなう 筋|すじ 骨|ほね 血|ち 液|えき 呼|よぶ 吸|すう 政治|せいじ 経済|けいざい 歴史|れきし 文化|ぶんか 伝統|でんとう 技術|ぎじゅつ 科学|かがく 自然|しぜん 環境|かんきょう 資源|しげん 産業|さんぎょう 漁業|ぎょぎょう 林業|りんぎょう 交通|こうつう 災害|さいがい 地震|じしん 台風|たいふう 季節|きせつ 湿度|しつど 観測|かんそく 記録|きろく 調査|ちょうさ 説明|せつめい 討論|とうろん 意見|いけん 希望|きぼう 競争|きょうそう 勝利|しょうり 敗北|はいぼく 健康|けんこう 治療|ちりょう 手術|しゅじゅつ 看護|かんご 栄養|えいよう 筋肉|きんにく 血液|けつえき 心臓|しんぞう 呼吸|こきゅう',
+    // レベル5
+    '易|やさしい 公|おおやけ 防|ふせぐ 情|なさけ 報|むくいる 信|しんじる 放|はなす 送|おくる 編|あむ 集|あつまる 記|しるす 取|とる 広|ひろい 告|つげる 責|せめる 任|まかせる 務|つとめる 平|たいら 等|ひとしい 和|やわらぐ 戦|たたかう 条|じょう 約|やく 法|ほう 裁|さばく 消|きえる 救|すくう 急|いそぐ 費|ついやす 価|あたい 損|そこなう 失|うしなう 預|あずける 税|ぜい 予|あらかじめ 計|はかる 画|えがく 設|もうける 建|たてる 築|きずく 路|みち 港|みなと 湾|わん 鉄|てつ 航|わたる 宇|う 宙|ちゅう 衛|まもる 星|ほし 均|ならす 割|わる 比|くらべる 例|たとえば 面|おもて 積|つむ 容|いれる 直|ただちに 半|なかば 円|まるい 周|まわり 角|かど 垂|たれる 対|つい 称|となえる 同|おなじ 似|にる 貿易|ぼうえき 輸出|ゆしゅつ 輸入|ゆにゅう 公害|こうがい 防災|ぼうさい 情報|じょうほう 通信|つうしん 放送|ほうそう 新聞|しんぶん 雑誌|ざっし 編集|へんしゅう 記者|きしゃ 取材|しゅざい 記事|きじ 広告|こうこく 宣伝|せんでん 責任|せきにん 義務|ぎむ 権利|けんり 自由|じゆう 平等|びょうどう 平和|へいわ 戦争|せんそう 条約|じょうやく 憲法|けんぽう 法律|ほうりつ 裁判|さいばん 警察|けいさつ 消防|しょうぼう 救急|きゅうきゅう 医療|いりょう 食品|しょくひん 生産|せいさん 消費|しょうひ 価格|かかく 利益|りえき 損失|そんしつ 貯金|ちょきん 預金|よきん 税金|ぜいきん 予算|よさん 計画|けいかく 設計|せっけい 建設|けんせつ 建築|けんちく 道路|どうろ 港湾|こうわん 空港|くうこう 鉄道|てつどう 航空|こうくう 宇宙|うちゅう 衛星|えいせい 予測|よそく 統計|とうけい 平均|へいきん 割合|わりあい 比例|ひれい 面積|めんせき 体積|たいせき 容積|ようせき 直径|ちょっけい 半径|はんけい 円周|えんしゅう 角度|かくど 垂直|すいちょく 平行|へいこう 対称|たいしょう 合同|ごうどう 相似|そうじ',
+    // レベル6
+    '憲|のり 内|うち 閣|かく 議|ぎ 選|えらぶ 投|なげる 党|とう 臣|しん 際|きわ 外|そと 交|まじわる 財|たから 政|まつりごと 福|ふく 祉|し 芸|げい 哲|てつ 学|まなぶ 発|はつ 見|みる 研|とぐ 究|きわめる 験|ためす 察|さっする 録|ろく 査|さ 情|なさけ 報|むくいる 通|とおる 信|しんじる 放|はなす 送|おくる 雑|まじる 誌|しるす 編|あむ 集|あつまる 記|しるす 広|ひろい 告|つげる 宣|のたまう 伝|つたえる 責|せめる 任|まかせる 判|はん 推|おす 測|はかる 原|はら 因|よる 結|むすぶ 果|はたす 影|かげ 響|ひびく 関|かかわる 係|かかり 条|じょう 件|くだり 場|ば 合|あう 程|ほど 度|たび 速|はやい 距|へだたる 離|はなれる 質|たち 量|はかる 密|みつ 温|あたたかい 圧|おす 電|でん 流|ながれる 磁|じ 重|おもい 摩|こする 擦|する 振|ふる 動|うごく 波|なみ 光|ひかり 線|せん 反|そる 射|いる 屈|かがむ 折|おる 蒸|むす 凝|こる 固|かたい 溶|とける 解|とく 燃|もえる 焼|やく 酸|すい 水|みず 素|もと 炭|すみ 金|かね 属|さかん 鉱|あらがね 岩|いわ 石|いし 層|かさねる 化|ばける 津|つ 台|だい 風|かぜ 気|き 象|かたどる 季|き 節|ふし 惑|まどう 恒|つね 銀|ぎん 河|かわ 内閣|ないかく 国会|こっかい 議会|ぎかい 選挙|せんきょ 投票|とうひょう 政党|せいとう 大臣|だいじん 裁判所|さいばんしょ 国際|こくさい 外交|がいこう 財政|ざいせい 福祉|ふくし 教育|きょういく 芸術|げいじゅつ 文学|ぶんがく 哲学|てつがく 発見|はっけん 判断|はんだん 推測|すいそく 原因|げんいん 結果|けっか 影響|えいきょう 関係|かんけい 条件|じょうけん 場合|ばあい 程度|ていど 速度|そくど 距離|きょり 質量|しつりょう 密度|みつど 圧力|あつりょく 電流|でんりゅう 電圧|でんあつ 磁石|じしゃく 重力|じゅうりょく 摩擦|まさつ 振動|しんどう 波動|はどう 光線|こうせん 反射|はんしゃ 屈折|くっせつ 蒸発|じょうはつ 凝固|ぎょうこ 溶解|ようかい 燃焼|ねんしょう 酸素|さんそ 水素|すいそ 炭素|たんそ 金属|きんぞく 鉱物|こうぶつ 岩石|がんせき 地層|ちそう 化石|かせき 津波|つなみ 気象|きしょう 惑星|わくせい 恒星|こうせい 銀河|ぎんが'
+  ].map(function (line) {
+    return line.split(' ').map(function (pair) {
+      var parts = pair.split('|');
+      return { word: parts[0], reading: parts[1] };
+    });
+  });
+  function kanjiCount(word) {
+    var m = word.match(/[一-鿿]/g);
+    return m ? m.length : 0;
+  }
+  // Plausible wrong readings: toggle dakuten / small tsu / long vowel,
+  // swap look-alike kana, or borrow a reading from the same level.
+  var KANA_SWAPS = { 'し': 'ち', 'ち': 'し', 'つ': 'づ', 'づ': 'つ', 'じ': 'ぢ', 'ぢ': 'じ', 'は': 'わ', 'わ': 'は', 'へ': 'え', 'え': 'へ', 'お': 'を', 'を': 'お', 'か': 'が', 'が': 'か', 'さ': 'ざ', 'ざ': 'さ', 'た': 'だ', 'だ': 'た', 'は': 'ば', 'ば': 'は', 'す': 'ず', 'ず': 'す', 'き': 'ぎ', 'ぎ': 'き', 'く': 'ぐ', 'ぐ': 'く', 'こ': 'ご', 'ご': 'こ', 'と': 'ど', 'ど': 'と', 'ふ': 'ぶ', 'ぶ': 'ふ', 'う': 'ゆ', 'ゆ': 'う', 'よ': 'ゆ', 'あ': 'お', 'い': 'え', 'に': 'み', 'み': 'に', 'ら': 'な', 'な': 'ら', 'る': 'れ', 'れ': 'る', 'も': 'ほ', 'ほ': 'も' };
+  function readingDistractors(entry, pool, hard) {
+    var reading = entry.reading;
+    var cands = [];
+    function add(c) { if (c && c !== reading && cands.indexOf(c) < 0) cands.push(c); }
+    for (var i = 0; i < reading.length; i++) {
+      var ch = reading.charAt(i);
+      if (KANA_SWAPS[ch]) add(reading.slice(0, i) + KANA_SWAPS[ch] + reading.slice(i + 1));
+      if (ch === 'っ') add(reading.slice(0, i) + reading.slice(i + 1));
+      if (ch === 'ー' || ch === 'う') add(reading.slice(0, i) + reading.slice(i + 1));
+      if ('ゃゅょ'.indexOf(ch) >= 0) add(reading.slice(0, i) + ({ 'ゃ': 'や', 'ゅ': 'ゆ', 'ょ': 'よ' })[ch] + reading.slice(i + 1));
+    }
+    // Insert a small tsu / long vowel where a child might misread.
+    for (var j = 1; j < reading.length; j++) {
+      if ('かきくけこさしすせそたちつてとぱぴぷぺぽ'.indexOf(reading.charAt(j)) >= 0) {
+        add(reading.slice(0, j) + 'っ' + reading.slice(j));
+      }
+    }
+    if (reading.length >= 2) add(reading + 'う');
+    // Borrow readings of other words in the pool, similar length first.
+    var others = pool.filter(function (e) { return e.reading !== reading; })
+      .sort(function (a, b) {
+        return Math.abs(a.reading.length - reading.length) - Math.abs(b.reading.length - reading.length);
+      });
+    shuffle(others.slice(0, hard ? 14 : 30)).forEach(function (e) { add(e.reading); });
+    return shuffle(cands);
+  }
+  function writingDistractors(entry, pool, hard) {
+    var scored = pool.filter(function (e) {
+      return e.word !== entry.word && e.reading !== entry.reading;
+    }).map(function (e) {
+      var score = 0;
+      if (kanjiCount(e.word) === kanjiCount(entry.word)) score += 3;
+      if (e.word.length === entry.word.length) score += 2;
+      // Sharing a kanji makes a shape-similar, plausible wrong choice.
+      entry.word.split('').forEach(function (ch) { if (e.word.indexOf(ch) >= 0) score += 4; });
+      if (e.reading.charAt(0) === entry.reading.charAt(0)) score += 1;
+      return { word: e.word, score: score + Math.random() * (hard ? 1.5 : 4) };
+    }).sort(function (a, b) { return b.score - a.score; });
+    var out = [];
+    scored.forEach(function (s) { if (out.indexOf(s.word) < 0) out.push(s.word); });
+    return out;
+  }
+  function kanjiQuestion(grade, stage) {
+    // Same staging as keisan: review stage draws from lower levels,
+    // challenge stage from the harder half of the level.
+    var level = grade;
+    if (stage === 0) level = grade <= 2 ? 1 : (grade <= 4 ? grade - 1 : grade - 2);
+    var pool = KANJI_DATA[level - 1].slice();
+    // Slice single-kanji and compound entries separately so every
+    // stage keeps a mix of both, easiest first.
+    function sliceByType(list, from, to) {
+      var singles = list.filter(function (e) { return kanjiCount(e.word) === 1; });
+      var compounds = list.filter(function (e) { return kanjiCount(e.word) >= 2; });
+      return singles.slice(Math.floor(singles.length * from), Math.ceil(singles.length * to))
+        .concat(compounds.slice(Math.floor(compounds.length * from), Math.ceil(compounds.length * to)));
+    }
+    if (stage === 0 && grade === 1) pool = sliceByType(pool, 0, 0.6);
+    if (stage === 2) pool = sliceByType(pool, 0.35, 1);
+    // Never repeat a word from the last few questions.
+    var recent = (game && game.recentKanji) || [];
+    var fresh = pool.filter(function (e) { return recent.indexOf(e.word) < 0; });
+    if (fresh.length >= 8) pool = fresh;
+    var entry = pick(pool);
+    var compound = kanjiCount(entry.word) >= 2;
+    // Reading and writing mix at every level; writing is a little
+    // rarer in the review stage and commoner in the challenge stage.
+    var writeChance = stage === 0 ? 0.4 : (stage === 2 ? 0.6 : 0.5);
+    var writing = Math.random() < writeChance;
+    // A reading shared with another word in the pool would make a
+    // writing question ambiguous, so those entries are read-only.
+    if (writing && KANJI_DATA[level - 1].some(function (e) {
+      return e.word !== entry.word && e.reading === entry.reading;
+    })) writing = false;
+    if (game) {
+      game.recentKanji = recent.concat([entry.word]).slice(-5);
+    }
+    if (writing) {
+      return makeQuestion('「' + entry.reading + '」の漢字は？', entry.word,
+        writingDistractors(entry, KANJI_DATA[level - 1], stage === 2),
+        compound ? 'compoundWrite' : 'kanjiWrite');
+    }
+    return makeQuestion('「' + entry.word + '」の読みは？', entry.reading,
+      readingDistractors(entry, KANJI_DATA[level - 1], stage === 2),
+      compound ? 'compoundRead' : 'kanjiRead');
+  }
   // Opening stage: problems from below the selected level, so the start is
   // about building weapons. Standard and challenge stay within the level.
   function generateQuestion(grade, stage) {
+    if (isKanjiMode()) return kanjiQuestion(grade, stage);
     if (stage === 0) {
       if (grade === 1) {
         var r = Math.random();
@@ -2595,6 +2801,9 @@
     var cs = runStats || charStats(startChar);
     return {
       state: 'title',
+      mode: selectedMode,
+      recentKanji: [],
+      weaponFires: 0,
       charId: startChar.id,
       runStats: runStats,
       traitCounterAt: 0,
@@ -3028,13 +3237,14 @@
   // High-score categories: grade x difficulty x stage x endless x
   // trump-used-or-not. Speed mode does not split categories.
   function setupTrumpOn() { return selectedTrumpOn && trumpFeatureUnlocked(); }
-  function bestKey(endless, trump) {
-    return selectedGrade + '-' + difficulty().id + '-' + stage().id
+  function bestKey(endless, trump, mode) {
+    return ((mode || selectedMode) === 'kanji' ? 'kanji-' : '')
+      + selectedGrade + '-' + difficulty().id + '-' + stage().id
       + (endless ? '-endless' : '') + (trump ? '-trump' : '');
   }
-  function ownBest(endless, trump) {
-    var best = save.best[bestKey(endless, trump)] || 0;
-    if (!trump) {
+  function ownBest(endless, trump, mode) {
+    var best = save.best[bestKey(endless, trump, mode)] || 0;
+    if (!trump && (mode || selectedMode) !== 'kanji') {
       // Legacy keys from before the trump split (and the old speed
       // split) count toward the no-trump category.
       var base = selectedGrade + '-' + difficulty().id + '-' + stage().id + (endless ? '-endless' : '');
@@ -3071,7 +3281,7 @@
     var box = document.getElementById('rankingBox');
     if (!box) return;
     var own = ownBest(selectedEndless, setupTrumpOn());
-    box.textContent = 'レベル' + selectedGrade + '・' + difficulty().name + '・' + stage().name
+    box.textContent = modeName(selectedMode) + '・レベル' + selectedGrade + '・' + difficulty().name + '・' + stage().name
       + comboLabel(selectedEndless, setupTrumpOn())
       + '　自分のハイスコア：' + (own > 0 ? own.toLocaleString('ja-JP') + '点' : 'まだない');
     var allBox = document.getElementById('allRankingBox');
@@ -3079,7 +3289,7 @@
     if (allRankingState === 'loading') {
       allBox.textContent = 'みんなのハイスコア：読み込み中…';
     } else if (allRankingState === 'ready') {
-      var top = highScoreFromRows(allRankingRows, selectedGrade, difficulty().name, stage().name, selectedEndless, setupTrumpOn());
+      var top = highScoreFromRows(allRankingRows, selectedGrade, difficulty().name, stage().name, selectedEndless, setupTrumpOn(), selectedMode);
       allBox.textContent = top.score > 0
         ? 'みんなのハイスコア：' + top.score.toLocaleString('ja-JP') + '点' + (top.name ? '（' + top.name + '）' : '')
         : 'みんなのハイスコア：まだ記録がないよ';
@@ -3092,7 +3302,8 @@
   // high-score records in the sheet. The listing name from a
   // high-score record wins over a play record at the same score;
   // otherwise the name on the top play record is used.
-  function highScoreFromRows(rows, grade, difficultyName, stageName, endless, trump) {
+  function highScoreFromRows(rows, grade, difficultyName, stageName, endless, trump, mode) {
+    var wantKanji = mode === 'kanji';
     var top = { score: 0, name: '', fromHighscore: false };
     function consider(score, name, fromHighscore) {
       if (score > top.score || (score === top.score && score > 0 && fromHighscore && !top.fromHighscore)) {
@@ -3107,14 +3318,17 @@
         var hsStage = hs ? hs[3].replace(/倍速/g, '') : '';
         var hsEndless = hsStage.indexOf('エンドレス') >= 0;
         var hsTrump = hsStage.indexOf('トランプ') >= 0;
-        hsStage = hsStage.replace(/エンドレス/g, '').replace(/トランプ/g, '');
-        if (hs && Number(hs[1]) === grade && hs[2] === difficultyName && hsStage === stageName && hsEndless === !!endless && hsTrump === !!trump) {
+        var hsKanji = hsStage.indexOf('かんじ') >= 0;
+        hsStage = hsStage.replace(/エンドレス/g, '').replace(/トランプ/g, '').replace(/かんじ/g, '');
+        if (hs && hsKanji === wantKanji && Number(hs[1]) === grade && hs[2] === difficultyName && hsStage === stageName && hsEndless === !!endless && hsTrump === !!trump) {
           consider(Number(hs[4]), (hs[5] || '').trim() || cells[2] || '', true);
         }
         return;
       }
       if (cells[1] !== 'プレイ') return;
       var result = cells[4] || '';
+      var rowKanji = result.indexOf('かんじ / ') === 0;
+      if (rowKanji !== wantKanji) return;
       var m = result.match(/レベル(\d) \/ ([^\/]+) \/ (草原|雪原|火山) \/.*スコア(\d+)/);
       if (m) {
         var rowEndless = result.indexOf(' / エンドレス / ') >= 0;
@@ -3133,9 +3347,9 @@
   }
   // Resolves null when the sheet cannot be read, so we never ask
   // for a listing name by mistake.
-  function fetchHighScore(grade, difficultyName, stageName, endless, trump) {
+  function fetchHighScore(grade, difficultyName, stageName, endless, trump, mode) {
     return fetchSheetRows().then(function (rows) {
-      return highScoreFromRows(rows, grade, difficultyName, stageName, endless, trump).score;
+      return highScoreFromRows(rows, grade, difficultyName, stageName, endless, trump, mode).score;
     }).catch(function () { return null; });
   }
   var pendingHighscore = null;
@@ -3146,10 +3360,11 @@
     var grade = selectedGrade, difficultyName = difficulty().name, stageName = stage().name;
     var endless = !!game.endless;
     var trump = !!game.trump;
-    fetchHighScore(grade, difficultyName, stageName, endless, trump).then(function (top) {
+    var mode = game.mode;
+    fetchHighScore(grade, difficultyName, stageName, endless, trump, mode).then(function (top) {
       if (top == null || score <= top) return;
       if (game.state !== 'result') return;
-      pendingHighscore = { grade: grade, difficulty: difficultyName, stage: stageName + (endless ? 'エンドレス' : '') + (trump ? 'トランプ' : ''), score: score, sent: false };
+      pendingHighscore = { grade: grade, difficulty: difficultyName, stage: stageName + (endless ? 'エンドレス' : '') + (trump ? 'トランプ' : '') + (mode === 'kanji' ? 'かんじ' : ''), score: score, sent: false };
       var input = document.getElementById('highscoreName');
       input.value = currentUser ? currentUser.name : '';
       document.getElementById('highscoreInputPart').style.display = '';
@@ -3162,7 +3377,7 @@
     document.getElementById('titleCoins').textContent = 'コイン ' + save.coins.toLocaleString('ja-JP') + '枚';
     var best = ownBest(selectedEndless, setupTrumpOn());
     var lines = [];
-    if (best > 0) lines.push('自己ベスト（レベル' + selectedGrade + '・' + difficulty().name + '・' + stage().name + comboLabel(selectedEndless, setupTrumpOn()) + '）：' + best.toLocaleString('ja-JP') + '点');
+    if (best > 0) lines.push('自己ベスト（' + modeName(selectedMode) + '・レベル' + selectedGrade + '・' + difficulty().name + '・' + stage().name + comboLabel(selectedEndless, setupTrumpOn()) + '）：' + best.toLocaleString('ja-JP') + '点');
     if (save.plays > 0) lines.push('プレイ ' + save.plays + '回　クリア ' + save.clears + '回');
     if (save.curseActive > 0) lines.push('挑発の旗 有効Lv' + save.curseActive + '（敵の湧き・HP +' + save.curseActive * 10 + '%）');
     document.getElementById('bestScore').innerHTML = lines.map(function (line) {
@@ -3379,8 +3594,9 @@
         game.correctStreak = 0;
       }
       game.wrongStreak++;
-      game.answerLockUntil = game.time + 0.8;
-      game.nextQuestionAt = game.time + 0.8;
+      var lockSec = game.mode === 'kanji' ? KANJI_BALANCE.wrongLock : 0.8;
+      game.answerLockUntil = game.time + lockSec;
+      game.nextQuestionAt = game.time + lockSec;
       quiz.classList.add('locked');
       quizFeedback.innerHTML = (eraserUsed ? '消しゴムでコンボを守った！ 正解は ' : guardUsed ? '固有特性でコンボを守った！ 正解は ' : 'ざんねん。正解は ') + '' + mathHTML(q.answer);
       if (eraserUsed) renderInventory();
@@ -3396,7 +3612,10 @@
   function gaugeGain() {
     var base = 34 + (selectedGrade - 1) * 4;
     var stageBonus = [0, 2, 5][game.questionStage] || 0;
-    var comboBonus = Math.min(5, Math.floor(game.combo / 5));
+    var comboBonus = game.mode === 'kanji'
+      ? Math.min(KANJI_BALANCE.comboBonusCap, Math.floor(game.combo / KANJI_BALANCE.comboBonusStep))
+      : Math.min(5, Math.floor(game.combo / 5));
+    if (game.mode === 'kanji') base = (base + stageBonus) * KANJI_BALANCE.gaugeMul - stageBonus;
     var charMul = charStats().gauge * (currentChar().comboGauge ? (1 + Math.min(0.5, game.combo * 0.01)) : 1);
     return (base + stageBonus + comboBonus) * (1 + itemLv('abacus') * 0.15) * (1 + permLv('gauge') * 0.05) * charMul * (1 + (game.limit.gauge || 0) * 0.02);
   }
@@ -3406,7 +3625,7 @@
       w.gauge += amount;
       var guard = 0;
       while (w.gauge >= weaponCost(id) && guard++ < 5) {
-        if (fireWeapon(id)) w.gauge -= weaponCost(id);
+        if (fireWeapon(id)) { w.gauge -= weaponCost(id); game.weaponFires++; }
         else { w.gauge = weaponCost(id); break; }
       }
     });
@@ -9630,7 +9849,7 @@
     bossBarWrap.classList.remove('show');
     quizFeedback.textContent = '';
     questionMeta.textContent = '問題';
-    questionInner.textContent = '? + ? =';
+    questionInner.textContent = isKanjiMode() ? '「学校」の読みは？' : '? + ? =';
     questionText.style.fontSize = '';
     answersEl.innerHTML = '';
     renderInventory();
@@ -9669,12 +9888,12 @@
     { id: 'clear3', tier: 'bronze', name: 'なれた冒険者', desc: '3回クリアする', metric: 'clears', target: 3 },
     { id: 'clear10', tier: 'silver', name: '歴戦の勇者', desc: '10回クリアする', metric: 'clears', target: 10 },
     { id: 'clear30', tier: 'gold', name: '伝説の計算士', desc: '30回クリアする', metric: 'clears', target: 30, unlock: true },
-    { id: 'lv1', tier: 'bronze', name: 'レベル1クリア', desc: '計算レベル1でクリアする', metric: 'levelClear1', target: 1, unlock: true },
-    { id: 'lv2', tier: 'bronze', name: 'レベル2クリア', desc: '計算レベル2でクリアする', metric: 'levelClear2', target: 1, unlock: true },
-    { id: 'lv3', tier: 'bronze', name: 'レベル3クリア', desc: '計算レベル3でクリアする', metric: 'levelClear3', target: 1, unlock: true },
-    { id: 'lv4', tier: 'silver', name: 'レベル4クリア', desc: '計算レベル4でクリアする', metric: 'levelClear4', target: 1, unlock: true },
-    { id: 'lv5', tier: 'silver', name: 'レベル5クリア', desc: '計算レベル5でクリアする', metric: 'levelClear5', target: 1, unlock: true },
-    { id: 'lv6', tier: 'gold', name: 'レベル6クリア', desc: '計算レベル6でクリアする', metric: 'levelClear6', target: 1, unlock: true },
+    { id: 'lv1', tier: 'bronze', name: 'レベル1クリア', desc: 'レベル1でクリアする', metric: 'levelClear1', target: 1, unlock: true },
+    { id: 'lv2', tier: 'bronze', name: 'レベル2クリア', desc: 'レベル2でクリアする', metric: 'levelClear2', target: 1, unlock: true },
+    { id: 'lv3', tier: 'bronze', name: 'レベル3クリア', desc: 'レベル3でクリアする', metric: 'levelClear3', target: 1, unlock: true },
+    { id: 'lv4', tier: 'silver', name: 'レベル4クリア', desc: 'レベル4でクリアする', metric: 'levelClear4', target: 1, unlock: true },
+    { id: 'lv5', tier: 'silver', name: 'レベル5クリア', desc: 'レベル5でクリアする', metric: 'levelClear5', target: 1, unlock: true },
+    { id: 'lv6', tier: 'gold', name: 'レベル6クリア', desc: 'レベル6でクリアする', metric: 'levelClear6', target: 1, unlock: true },
     { id: 'hard', tier: 'silver', name: 'むずかしい制覇', desc: '敵の強さ「むずかしい」でクリアする', metric: 'hardClear', target: 1 },
     { id: 'oni', tier: 'gold', name: 'おに退治', desc: '敵の強さ「おに」でクリアする', metric: 'oniClear', target: 1, unlock: true },
     { id: 'snow', tier: 'silver', name: '雪原クリア', desc: 'ステージ「雪原」でクリアする', metric: 'snowClear', target: 1, unlock: true },
@@ -9718,7 +9937,7 @@
     { id: 'trumpOni', tier: 'gold', name: 'トランプでおに退治', desc: 'トランプを使って、敵の強さ「おに」でクリアする', metric: 'trumpOniClear', target: 1 },
     { id: 'trumpSolo', tier: 'gold', name: '一本槍', desc: '武器を増やさず、最初の武器だけでクリアする', metric: 'soloWeaponClear', target: 1 },
     { id: 'trumpCurse', tier: 'gold', name: '挑発の極み', desc: '挑発の旗を最大まで上げた状態でクリアする', metric: 'curseMaxClear', target: 1 },
-    { id: 'trumpNoMiss6', tier: 'gold', name: '完璧な計算士', desc: '計算レベル6を間違えずにクリアする', metric: 'noMissLv6Clear', target: 1 },
+    { id: 'trumpNoMiss6', tier: 'gold', name: '完璧な計算士', desc: 'レベル6を間違えずにクリアする', metric: 'noMissLv6Clear', target: 1 },
     { id: 'comboSnowqueenSnow', tier: 'silver', name: '雪の女王と雪原', desc: '雪の女王で雪原をクリアする', metric: 'comboSnowqueenSnow', target: 1 },
     { id: 'comboLavaknightVolcano', tier: 'silver', name: '溶岩の騎士と火山', desc: '溶岩の騎士で火山をクリアする', metric: 'comboLavaknightVolcano', target: 1 },
     { id: 'comboIceVolcano', tier: 'gold', name: '氷の魔法使いと火山', desc: '氷の魔法使いで火山をクリアする', metric: 'comboIceVolcano', target: 1 },
@@ -10015,7 +10234,7 @@
     save.coins += coins;
     save.plays++;
     if (cleared) save.clears++;
-    if (score > ownBest(!!game.endless, !!game.trump)) save.best[bestKey(!!game.endless, !!game.trump)] = score;
+    if (score > ownBest(!!game.endless, !!game.trump, game.mode)) save.best[bestKey(!!game.endless, !!game.trump, game.mode)] = score;
     var st = save.stats;
     st.totalCorrect += game.correct;
     st.totalKills += game.kills;
@@ -10110,7 +10329,7 @@
         ',スキップ' + (game.usedSkip || 0) + ',削除' + (game.usedBanish || 0) +
         ',引直' + (game.usedReroll || 0) + '][終了:' + end + ']';
     })();
-    sendLog({ type: 'play', analysis: analysis, grade: selectedGrade, difficulty: difficulty().name, stage: stage().name,
+    sendLog({ type: 'play', mode: game.mode, analysis: analysis, grade: selectedGrade, difficulty: difficulty().name, stage: stage().name,
       char: currentChar().name, cleared: cleared, score: score,
       correct: game.correct, attempts: game.attempts,
       accuracy: game.attempts ? Math.round(game.correct / game.attempts * 100) : null,
@@ -10147,14 +10366,15 @@
     document.getElementById('resultAccuracy').textContent = (game.attempts ? Math.round(game.correct / game.attempts * 100) : 0) + '%';
     document.getElementById('resultCombo').textContent = game.maxCombo;
     document.getElementById('resultKills').textContent = game.kills;
-    var title = 'けいさん見習い';
+    var subject = game.mode === 'kanji' ? 'かんじ' : 'けいさん';
+    var title = subject + '見習い';
     if (game.endless && game.time >= 900) title = '伝説のエンドレス勇者';
     else if (game.endless && game.time >= 600) title = 'エンドレスの達人';
     else if (game.endless && game.time >= 360) title = 'ねばり強いサバイバー';
-    else if (cleared && game.maxCombo >= 25) title = '伝説のけいさん勇者';
-    else if (cleared) title = 'ボスを倒したけいさん勇者';
+    else if (cleared && game.maxCombo >= 25) title = '伝説の' + subject + '勇者';
+    else if (cleared) title = 'ボスを倒した' + subject + '勇者';
     else if (game.bossSpawned) title = 'あと少しのサバイバー';
-    else if (game.correct >= 70) title = '高速けいさん魔法使い';
+    else if (game.correct >= 70) title = '高速' + subject + '魔法使い';
     else if (game.maxCombo >= 20) title = 'コンボの達人';
     else if (game.level >= 12) title = '育成上手な冒険者';
     document.getElementById('resultTitle').textContent = '称号：' + title;
@@ -10170,11 +10390,11 @@
     });
     var diagnosis = document.getElementById('diagnosis');
     if (worst && worst.acc < 0.85) {
-      diagnosis.textContent = 'レベル' + selectedGrade + 'の中で苦手なのは「' + CATEGORY_NAMES[worst.cat] + '」（' + worst.asked + '問中' + worst.correct + '問正解）。次はこの計算を落ち着いて見直そう。';
+      diagnosis.textContent = 'レベル' + selectedGrade + 'の中で苦手なのは「' + CATEGORY_NAMES[worst.cat] + '」（' + worst.asked + '問中' + worst.correct + '問正解）。次はこの' + (game.mode === 'kanji' ? '漢字' : '計算') + 'を落ち着いて見直そう。';
     } else if (game.attempts) {
-      diagnosis.textContent = 'レベル' + selectedGrade + 'の計算は全体によくできていた。次は敵の強さを上げたり、コンボを伸ばしたりしてみよう。';
+      diagnosis.textContent = 'レベル' + selectedGrade + 'の' + (game.mode === 'kanji' ? '漢字' : '計算') + 'は全体によくできていた。次は敵の強さを上げたり、コンボを伸ばしたりしてみよう。';
     } else {
-      diagnosis.textContent = '計算に答えると、苦手な種類がここに出るよ。';
+      diagnosis.textContent = (game.mode === 'kanji' ? '漢字' : '計算') + 'に答えると、苦手な種類がここに出るよ。';
     }
     resultOverlay.classList.add('show');
     maybeAskHighscore(score);
@@ -10736,7 +10956,7 @@
     renderDotText(logo, text, 54);
   }
   function drawLogos() {
-    renderDotText(document.getElementById('titleLogo'), 'けいさんサバイバーズ', 0);
+    renderDotText(document.getElementById('titleLogo'), modeName(selectedMode) + 'サバイバーズ', 0);
     setResultHeading(resultHeadingValue);
     [['logoSpriteLeft', 'player'], ['logoSpriteRight', 'slime']].forEach(function (pair) {
       var el = document.getElementById(pair[0]);
@@ -10753,9 +10973,47 @@
     // Redraw once DotGothic16 arrives so the first paint (fallback face)
     // is replaced by the real dot glyphs; if it never loads, the
     // thresholded fallback stays.
-    document.fonts.load('16px DotGothic16', 'けいさんサバイバーズクリア！時間切れ…ゲームオーバー結果')
+    document.fonts.load('16px DotGothic16', 'けいさんかんじサバイバーズクリア！時間切れ…ゲームオーバー結果')
       .then(drawLogos, function () {});
   }
+
+  function setMode(mode) {
+    selectedMode = mode === 'kanji' ? 'kanji' : 'keisan';
+    var kanji = isKanjiMode();
+    document.body.classList.toggle('kanjiMode', kanji);
+    document.title = modeName(selectedMode) + 'サバイバーズ';
+    var kb = document.getElementById('modeKeisanButton');
+    var jb = document.getElementById('modeKanjiButton');
+    kb.classList.toggle('selected', !kanji);
+    jb.classList.toggle('selected', kanji);
+    kb.setAttribute('aria-pressed', !kanji ? 'true' : 'false');
+    jb.setAttribute('aria-pressed', kanji ? 'true' : 'false');
+    document.getElementById('titleSubtitle').textContent = kanji
+      ? '漢字に正解すると武器が発動。5分育てて、90秒以内にボスを倒そう。'
+      : '計算に正解すると武器が発動。5分育てて、90秒以内にボスを倒そう。';
+    document.getElementById('howToRight').textContent = kanji
+      ? '右の漢字パネルで答えをタップ。正解で全武器のゲージがたまる'
+      : '右の計算パネルで答えをタップ。正解で全武器のゲージがたまる';
+    document.getElementById('gradeLabel').textContent = kanji ? '漢字レベル' : '計算レベル';
+    document.getElementById('quiz').setAttribute('aria-label', kanji ? '漢字問題' : '計算問題');
+    document.getElementById('app').setAttribute('aria-label', modeName(selectedMode) + 'サバイバーズ');
+    var logo = document.getElementById('titleLogo');
+    logo.setAttribute('aria-label', modeName(selectedMode) + 'サバイバーズ');
+    document.getElementById('titleLogoText').textContent = modeName(selectedMode) + 'サバイバーズ';
+    drawLogos();
+    if (game && game.state === 'title') {
+      questionInner.textContent = kanji ? '「学校」の読みは？' : '? + ? =';
+      game.mode = selectedMode;
+    }
+    updateBestText();
+    updateRanking();
+  }
+  document.getElementById('modeKeisanButton').addEventListener('pointerdown', function (ev) {
+    ev.preventDefault(); setMode('keisan');
+  });
+  document.getElementById('modeKanjiButton').addEventListener('pointerdown', function (ev) {
+    ev.preventDefault(); setMode('kanji');
+  });
 
   buildChoiceButtons();
   resizeCanvas();
@@ -10766,13 +11024,19 @@
   window.__keisanSurvivors = {
     getState: function () {
       return {
-        state: game.state, time: game.time, grade: selectedGrade,
+        state: game.state, time: game.time, grade: selectedGrade, mode: selectedMode, gameMode: game.mode,
+        kanjiCounts: KANJI_DATA.map(function (pool) {
+          return { total: pool.length,
+            single: pool.filter(function (e) { return kanjiCount(e.word) === 1; }).length,
+            compound: pool.filter(function (e) { return kanjiCount(e.word) >= 2; }).length };
+        }),
         question: game.question, weapons: Object.keys(game.weapons),
         enemies: game.enemies.length,
         enemyPositions: game.enemies.map(function (e) { return { id: e.id, type: e.type, x: Math.round(e.x), y: Math.round(e.y), vx: Math.round(e.vx || 0), vy: Math.round(e.vy || 0), frozen: game.time < (e.frozenUntil || 0) }; }),
         pots: game.pots.map(function (pot) { return { x: Math.round(pot.x), y: Math.round(pot.y) }; }),
         drops: game.drops.map(function (dr) { return { kind: dr.kind, x: Math.round(dr.x), y: Math.round(dr.y) }; }),
         gems: game.gems.length,
+        gemPositions: game.gems.map(function (g) { return { x: Math.round(g.x), y: Math.round(g.y), value: g.value }; }),
         gemXp: game.gems.reduce(function (s, g) { return s + g.value; }, 0),
         xp: Math.floor(game.xp),
         timeStop: Math.max(0, game.timeStopUntil - game.time),
@@ -10784,7 +11048,7 @@
         projectiles: game.projectiles.map(function (pr) {
           return { kind: pr.kind, x: Math.round(pr.x), y: Math.round(pr.y), angle: pr.angle };
         }),
-        kills: game.kills,
+        kills: game.kills, weaponFires: game.weaponFires,
         correct: game.correct, level: game.level,
         bossSpawned: game.bossSpawned,
         bossTimeLeft: game.bossSpawned ? Math.max(0, game.bossDeadline - game.time) : null,
