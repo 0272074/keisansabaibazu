@@ -429,6 +429,15 @@
   .howTo strong { display: block; color: #8df5ff; font-size: 18px; }
   .selectLabel { margin: 13px 0 7px; color: #ffe45e; font-size: 19px; font-weight: 900; }
   .choiceRow { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .stepperRow { display: flex; align-items: stretch; justify-content: center; gap: 8px; }
+  .stepButton { min-width: 56px; font-size: 26px; line-height: 1; }
+  .stepButton:disabled { opacity: .35; }
+  .stepValue {
+    min-width: 150px; display: flex; align-items: center; justify-content: center;
+    border: 3px solid #ffe45e; border-radius: 9px; background: #8a4b00; color: #fff7ae;
+    font-size: 24px; font-weight: 900; padding: 6px 10px; white-space: nowrap;
+  }
+  .challengeButton { min-width: 0; }
   .choiceButton {
     min-width: 104px;
     min-height: 50px;
@@ -932,11 +941,12 @@
     #setupOverlay h2 { font-size: 26px; margin: 0; }
     #setupOverlay .selectLabel { font-size: 14px; margin: 7px 0 3px; }
     #setupOverlay .choiceRow { display: grid; gap: 5px; }
-    #gradeChoices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    #difficultyChoices { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .stepperRow { gap: 6px; }
+    .stepButton { min-width: 0; flex: 0 0 54px; font-size: 24px; }
+    .stepValue { min-width: 0; flex: 1 1 auto; font-size: 21px; padding: 4px 6px; white-space: nowrap; }
+    .challengeButton { flex: 0 0 auto; font-size: 15px; padding: 5px 10px; }
     #stageChoices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     #setupOverlay .choiceButton { min-height: 42px; padding: 5px 2px; font-size: 15px; }
-    #difficultyChoices .choiceButton { font-size: 14px; }
     #setupCharRow { margin: 2px 0; gap: 8px; }
     #setupCharRow img { width: 36px; height: 36px; }
     #setupCharName { font-size: 15px; }
@@ -1207,6 +1217,7 @@
   body.kanjiMode .subtitle, body.kanjiMode .panelLead { color: #d3f5df; }
   body.kanjiMode .howTo strong { color: #8dffbe; }
   body.kanjiMode .choiceButton { background: #14532d; }
+  body.kanjiMode .stepValue { background: #8a4b00; }
   body.kanjiMode .choiceButton.selected { background: #8a4b00; }
   body.kanjiMode .secondaryButton { background: #1b6b3a; }
   body.kanjiMode .smallButton { background: #1b6b3a; }
@@ -1348,9 +1359,18 @@
       <button id="charButton" class="secondaryButton" type="button">キャラを変える</button>
     </div>
     <div class="selectLabel" id="gradeLabel">計算レベル</div>
-    <div id="gradeChoices" class="choiceRow"></div>
+    <div class="stepperRow">
+      <button id="gradeMinus" class="choiceButton stepButton" type="button" aria-label="レベルを下げる">−</button>
+      <div id="gradeValue" class="stepValue">レベル3</div>
+      <button id="gradePlus" class="choiceButton stepButton" type="button" aria-label="レベルを上げる">＋</button>
+      <button id="challengeToggle" class="choiceButton challengeButton" type="button" aria-pressed="false">チャレンジ</button>
+    </div>
     <div class="selectLabel">敵の強さ</div>
-    <div id="difficultyChoices" class="choiceRow"></div>
+    <div class="stepperRow">
+      <button id="diffMinus" class="choiceButton stepButton" type="button" aria-label="敵を弱くする">−</button>
+      <div id="diffValue" class="stepValue">ふつう</div>
+      <button id="diffPlus" class="choiceButton stepButton" type="button" aria-label="敵を強くする">＋</button>
+    </div>
     <div class="selectLabel">ステージ</div>
     <div id="stageChoices" class="choiceRow"></div>
     <div id="rankingBox"></div>
@@ -1676,7 +1696,9 @@
     rounding: 'がい数', multiple: '倍数・約数', area: '面積',
     unit: '単位・時間', speedratio: '速さ・比',
     kanjiRead: '漢字の読み', kanjiWrite: '漢字の書き',
-    compoundRead: '熟語の読み', compoundWrite: '熟語の書き'
+    compoundRead: '熟語の読み', compoundWrite: '熟語の書き',
+    signed: '正負の数', algebra: '文字式', equation: '方程式',
+    func: '関数', prob: '確率', angle: '角度', geometry: '図形・三平方'
   };
 
   // ---- Permanent upgrades (恒久強化) and the save file ----
@@ -1727,7 +1749,7 @@
     { id: 'curse',  name: '挑発の旗',   icon: 'flag',       max: 5, base: 300, desc: '敵の湧きとHPが段階ごとに+10%。敵が増えて強くなる分、倒せば経験値もコインも増える。買った段階の範囲で有効段階を下げられる' }
   ];
   var SAVE_KEY = 'keisan-survivors-save-v1';
-  var VERSION = '1.36.0';
+  var VERSION = '1.37.0';
   var LOG_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSfkM2QAu7lGp0jmrO1sSVtiEhAS8w3RLZM7Z24A8jcpw1_W7A/formResponse';
   var SHEET_ID = '10W6KMFLIqbFZuEvnd5yDXq8ruZfG9QyUQKzrs0HdY0Q'; /* 記録用スプレッドシートのID（読み戻し用） */
   var currentUser = null;
@@ -1893,6 +1915,7 @@
   }
   document.getElementById('versionLabel').textContent = 'バージョン ' + VERSION;
   var UPDATE_HISTORY = [
+    { version: '1.37.0', date: '2026-12-25', notes: ['準備画面に「チャレンジ」が増えた。レベル7〜9（中学生の内容）が選べるようになり、けいさんは正負の数や方程式、かんじは難しい熟語や四字熟語が出る', '準備画面のレベルと敵の強さは「− ＋」ボタンで変える形にした'] },
     { version: '1.36.0', date: '2026-12-25', notes: ['新しいステージが3つ増えた。「いせき」は動かない敵が待ち構えるステージ、「とう」は縦長、「かいがん」は横長のステージ。新しいトロフィーを取ると、それぞれのステージが開くようになる'] },
     { version: '1.35.1', date: '2026-12-25', notes: ['かんじモードの4択の間違いの選択肢を、間違えやすいものに変えた。似た形の漢字や同じ読みの漢字、音読みと訓読みの取り違えなどが出るようになった'] },
     { version: '1.35.0', date: '2026-12-25', notes: ['2つ目のモード「かんじサバイバーズ」を追加した。タイトル画面で「けいさん／かんじ」を切り替えられ、かんじは緑の画面で漢字の読み・書き問題が出る。コイン・キャラ・ショップ・トロフィーは共通で、ハイスコアだけモードで分かれる'] },
@@ -2044,6 +2067,8 @@
   }
 
   var selectedGrade = 3;
+  var lastNormalGrade = 3;
+  var lastChallengeGrade = 7;
   var selectedDifficulty = 1;
   var selectedStage = 0;
   var selectedEndless = false;
@@ -2183,7 +2208,9 @@
         cand = String(randInt(1, 12)) + '/' + randInt(2, 9);
       }
       if (parseFloat(cand) < 0 && parseFloat(answer) >= 0) cand = String(Math.abs(parseFloat(cand)) + 3);
-      if (!seen[cand]) { seen[cand] = true; choices.push(cand); }
+      var candVal = cand.indexOf('/') >= 0 ? Number(cand.split('/')[0]) / Number(cand.split('/')[1]) : parseFloat(cand);
+      var ansVal = String(answer).indexOf('/') >= 0 ? Number(String(answer).split('/')[0]) / Number(String(answer).split('/')[1]) : parseFloat(answer);
+      if (!seen[cand] && !(isFinite(candVal) && isFinite(ansVal) && Math.abs(candVal - ansVal) < 0.000001)) { seen[cand] = true; choices.push(cand); }
     }
     return { text: text, answer: String(answer), choices: shuffle(choices), category: category };
   }
@@ -2210,10 +2237,19 @@
       .map(function (v) { return decimalText(v / 10, 1); });
   }
   function fractionDistractors(n, d) {
-    var raw = [[n + 1, d], [n - 1, d], [n, d + 1], [n + d, d], [n, Math.max(2, d - 1)], [n + 2, d], [d, n]];
+    var g0 = gcd(n, d); n /= g0; d /= g0;
+    var raw = [[n + 1, d], [n - 1, d], [n, d + 1], [n + d, d], [n, Math.max(2, d - 1)], [n + 2, d], [d, n], [n + 1, d + 1], [1, d], [n, d + 2]];
     var ansVal = n / d;
-    return raw.filter(function (p) { return p[0] > 0 && p[1] > 0 && p[1] <= 9 && Math.abs(p[0] / p[1] - ansVal) > 0.000001; })
-      .map(function (p) { return fracText(p[0], p[1]); });
+    var seenVal = {};
+    return raw.filter(function (p) {
+      if (!(p[0] > 0 && p[1] > 0 && p[1] <= 9)) return false;
+      var v = p[0] / p[1];
+      if (Math.abs(v - ansVal) < 0.000001) return false;
+      var key = Math.round(v * 100000);
+      if (seenVal[key]) return false;
+      seenVal[key] = true;
+      return true;
+    }).map(function (p) { return fracText(p[0], p[1]); });
   }
   function addQ(a, b, category) { return makeQuestion(a + ' + ' + b + ' =', a + b, numericDistractors(a + b, { carry: (a % 10) + (b % 10) >= 10 }), category || 'add'); }
   function subQ(a, b, category) { if (b > a) { var t = a; a = b; b = t; } return makeQuestion(a + ' - ' + b + ' =', a - b, numericDistractors(a - b, { borrow: (a % 10) < (b % 10) }), category || 'sub'); }
@@ -2271,7 +2307,8 @@
     }
     var wrongN = divide ? a * c : a * d;
     var wrongD = divide ? b * d : b * c;
-    var wrong = wrongD / gcd(wrongN, wrongD) <= 9 ? [fracText(wrongN, wrongD)] : [];
+    var wrong = (wrongD / gcd(wrongN, wrongD) <= 9 &&
+      Math.abs(wrongN / wrongD - n / den) > 0.000001) ? [fracText(wrongN, wrongD)] : [];
     return makeQuestion(a + '/' + b + (divide ? ' ÷ ' : ' × ') + c + '/' + d + ' =',
       fracText(n, den), wrong.concat(fractionDistractors(n, den)), 'fraction');
   }
@@ -2533,10 +2570,218 @@
       [ans * 2, ans / 2, ans + 10, ans - 10, base - ans].filter(function (v) { return v > 0 && v === Math.floor(v); }),
       'percent');
   }
+
+  // ---- チャレンジ（レベル7〜9、中1〜中3相当）----
+  // Still mental math in a few seconds: small integers, clean answers,
+  // distractors from the usual sign / transposition mistakes.
+  function signedDistractors(ans) {
+    return [-ans, ans + 1, ans - 1, ans + 2, ans - 2, ans + 10, ans - 10]
+      .filter(function (v) { return v !== ans; });
+  }
+  function challengeMathQ(level, hard) {
+    var r = Math.random();
+    if (level === 7) {
+      if (r < 0.26) { // 正負の数
+        var kind7 = Math.random();
+        if (kind7 < 0.4) {
+          var a7 = pick([-9,-8,-7,-6,-5,-4,-3,-2,2,3,4,5,6,7,8,9]);
+          var b7 = pick([-8,-7,-6,-5,-4,-3,-2,2,3,4,5,6,7,8]);
+          var sub7 = Math.random() < 0.5;
+          var ans7 = sub7 ? a7 - b7 : a7 + b7;
+          return makeQuestion(a7 + (sub7 ? ' - (' + b7 + ')' : ' + (' + b7 + ')') + ' =',
+            ans7, signedDistractors(ans7), 'signed');
+        }
+        if (kind7 < 0.75) {
+          var c7 = randInt(2, hard ? 9 : 7) * pick([-1, 1]);
+          var d7 = randInt(2, hard ? 9 : 7) * pick([-1, 1]);
+          return makeQuestion('(' + c7 + ') × (' + d7 + ') =', c7 * d7,
+            signedDistractors(c7 * d7), 'signed');
+        }
+        var e7 = randInt(2, 9), f7 = randInt(2, 9) * pick([-1, 1]);
+        return makeQuestion('(' + (e7 * f7) + ') ÷ (' + e7 + ') =', f7,
+          signedDistractors(f7), 'signed');
+      }
+      if (r < 0.42) { // 文字式の値
+        var x7 = pick([-3, -2, -1, 2, 3, 4, 5]);
+        var m7 = randInt(2, hard ? 6 : 4), n7 = randInt(1, 9) * pick([-1, 1]);
+        var ansx7 = m7 * x7 + n7;
+        return makeQuestion('x = ' + x7 + ' のとき ' + m7 + 'x ' + (n7 >= 0 ? '+ ' + n7 : '- ' + (-n7)) + ' の値は？',
+          ansx7, signedDistractors(ansx7), 'algebra');
+      }
+      if (r < 0.62) { // 一次方程式
+        var kindE = Math.random();
+        var sol = pick([-5,-4,-3,-2,2,3,4,5,6,7,8,9,10,12]);
+        if (kindE < 0.35) {
+          var p7 = randInt(2, 15);
+          return makeQuestion('x + ' + p7 + ' = ' + (sol + p7) + '　x = ?', sol,
+            signedDistractors(sol), 'equation');
+        }
+        if (kindE < 0.65) {
+          var q7 = randInt(2, hard ? 7 : 5);
+          return makeQuestion(q7 + 'x = ' + (q7 * sol) + '　x = ?', sol,
+            signedDistractors(sol), 'equation');
+        }
+        var u7 = randInt(2, 5), v7 = randInt(1, 12);
+        return makeQuestion(u7 + 'x + ' + v7 + ' = ' + (u7 * sol + v7) + '　x = ?', sol,
+          signedDistractors(sol), 'equation');
+      }
+      if (r < 0.78) { // 比例・反比例
+        if (Math.random() < 0.55) {
+          var k7 = pick([2, 3, 4, 5, -2, -3]), xv7 = pick([-4,-3,-2,2,3,4,5,6]);
+          return makeQuestion('y = ' + k7 + 'x で x = ' + xv7 + ' のとき y = ?', k7 * xv7,
+            signedDistractors(k7 * xv7), 'func');
+        }
+        var kk7 = pick([6, 8, 12, 18, 20, 24, 30]);
+        var divs7 = [2,3,4,5,6].filter(function (d) { return kk7 % d === 0; });
+        var xv7b = pick(divs7);
+        return makeQuestion('y = ' + kk7 + '/x で x = ' + xv7b + ' のとき y = ?', kk7 / xv7b,
+          numericDistractors(kk7 / xv7b), 'func');
+      }
+      if (r < 0.9) { // 割合・百分率（割引）
+        var price = pick([400, 500, 600, 800, 1000, 1200, 1500, 2000]);
+        var wari = pick([1, 2, 3, 5]);
+        var pay = price * (10 - wari) / 10;
+        return makeQuestion(price + '円の品物を' + wari + '割引で買うといくら？', pay,
+          uniqDistractors(pay, [price * wari / 10, price - wari * 10, pay + 100, pay - 100]), 'percent');
+      }
+      // 速さの応用
+      var v7s = pick([40, 50, 60, 70, 80]), t7s = pick([3, 4, 5, 6, 10]);
+      return makeQuestion('分速' + v7s + 'mで' + t7s + '分歩くと何m？', v7s * t7s,
+        uniqDistractors(v7s * t7s, [v7s + t7s, v7s * t7s / 2, v7s * 10, v7s * t7s + 100]), 'speedratio');
+    }
+    if (level === 8) {
+      if (r < 0.22) { // 連立方程式
+        var sx = randInt(2, hard ? 12 : 9), sy = randInt(1, 9);
+        var askX = Math.random() < 0.6;
+        return makeQuestion('x + y = ' + (sx + sy) + '、x - y = ' + (sx - sy) + '　' + (askX ? 'x' : 'y') + ' = ?',
+          askX ? sx : sy, signedDistractors(askX ? sx : sy), 'equation');
+      }
+      if (r < 0.4) { // 一次関数
+        var a8 = pick([-3,-2,-1,1,2,3,4]), b8 = pick([-5,-3,-1,1,2,3,5]), x8 = pick([-3,-2,-1,1,2,3,4]);
+        var y8 = a8 * x8 + b8;
+        return makeQuestion('y = ' + a8 + 'x ' + (b8 >= 0 ? '+ ' + b8 : '- ' + (-b8)) + ' で x = ' + x8 + ' のとき y = ?',
+          y8, signedDistractors(y8), 'func');
+      }
+      if (r < 0.58) { // 角度
+        var kindA = Math.random();
+        if (kindA < 0.45) {
+          var g1 = pick([30,35,40,45,50,55,60,65,70]), g2 = pick([25,30,35,40,45,50,60]);
+          if (g1 + g2 >= 170) g2 = 30;
+          return makeQuestion('三角形の2つの角が' + g1 + '°と' + g2 + '°、残りの角は？', 180 - g1 - g2,
+            numericDistractors(180 - g1 - g2), 'angle');
+        }
+        if (kindA < 0.75) {
+          var g3 = pick([35,45,55,65,75,85,95,105,115,125]);
+          return makeQuestion('一直線の上の角、一方が' + g3 + '°ならもう一方は？', 180 - g3,
+            uniqDistractors(180 - g3, [g3, 90 - Math.abs(90 - g3), 180 - g3 + 10, 180 - g3 - 10]), 'angle');
+        }
+        var g4 = pick([30,40,50,60,70]), g5 = pick([20,30,40,50]);
+        return makeQuestion('三角形の外角は、となり合わない2つの内角' + g4 + '°と' + g5 + '°の和。外角は？', g4 + g5,
+          uniqDistractors(g4 + g5, [180 - g4 - g5, Math.abs(g4 - g5), g4 + g5 + 10, g4 + g5 - 10]), 'angle');
+      }
+      if (r < 0.74) { // 確率
+        var kindP = Math.random();
+        if (kindP < 0.4) {
+          var fav = pick([[2,'偶数'],[3,'3の倍数'],[1,'6'],[3,'4以上'],[2,'5以上']]);
+          return makeQuestion('サイコロ1回で「' + fav[1] + '」が出る確率は？', fracText(fav[0], 6),
+            [fracText(6 - fav[0], 6), fracText(fav[0], 5), fracText(1, fav[0] + 1),
+             fracText(fav[0] + 1, 6), fracText(fav[0], 7), fracText(1, 6), fracText(5, 6)]
+              .filter(function (c) {
+                var pp = c.split('/');
+                return Math.abs(Number(pp[0]) / Number(pp[1]) - fav[0] / 6) > 0.000001;
+              }), 'prob');
+        }
+        var red = randInt(1, 5), blue = randInt(1, 5);
+        if (red === blue) blue += 1;
+        var tot = red + blue;
+        return makeQuestion('赤玉' + red + '個、青玉' + blue + '個から1個引いて赤の確率は？', fracText(red, tot),
+          [fracText(blue, tot), fracText(red, blue), fracText(1, tot), fracText(red + 1, tot),
+           fracText(red, tot + 1), fracText(blue, tot + 1), fracText(red + 1, tot + 1)]
+            .filter(function (c) {
+              var pp = c.split('/');
+              return Number(pp[0]) <= Number(pp[1]) &&
+                Math.abs(Number(pp[0]) / Number(pp[1]) - red / tot) > 0.000001;
+            }), 'prob');
+      }
+      if (r < 0.88) { // 同類項
+        var c1 = randInt(2, 9), c2 = randInt(2, 9);
+        if (Math.random() < 0.5) {
+          return makeQuestion(c1 + 'x + ' + c2 + 'x = □x　□は？', c1 + c2,
+            numericDistractors(c1 + c2), 'algebra');
+        }
+        var c3 = Math.max(c1, c2) + randInt(1, 5), c4 = Math.min(c1, c2);
+        return makeQuestion(c3 + 'a - ' + c4 + 'a = □a　□は？', c3 - c4,
+          numericDistractors(c3 - c4), 'algebra');
+      }
+      // 指数
+      var base8 = pick([2, 3, 4, 5, -2, -3]), exp8 = base8 < 0 ? 2 : pick([2, 3]);
+      if (base8 === 5) exp8 = 2;
+      var pow8 = Math.pow(base8, exp8);
+      var sup = { 2: '²', 3: '³' }[exp8];
+      return makeQuestion((base8 < 0 ? '(' + base8 + ')' : base8) + sup + ' =', pow8,
+        signedDistractors(pow8), 'algebra');
+    }
+    // レベル9
+    if (r < 0.24) { // 平方根
+      var kindS = Math.random();
+      if (kindS < 0.55) {
+        var root = randInt(2, hard ? 15 : 12);
+        return makeQuestion('√' + (root * root) + ' =', root, numericDistractors(root), 'algebra');
+      }
+      if (kindS < 0.8) {
+        var inS = pick([2, 3, 5, 6, 7, 10]);
+        return makeQuestion('(√' + inS + ')² =', inS, numericDistractors(inS), 'algebra');
+      }
+      var pairS = pick([[2,8,4],[3,12,6],[2,18,6],[5,20,10],[3,27,9]]);
+      return makeQuestion('√' + pairS[0] + ' × √' + pairS[1] + ' =', pairS[2],
+        numericDistractors(pairS[2]), 'algebra');
+    }
+    if (r < 0.46) { // 二次方程式
+      var kindQ = Math.random();
+      if (kindQ < 0.4) {
+        var rootQ = randInt(2, 12);
+        return makeQuestion('x² = ' + (rootQ * rootQ) + '　xの正の値は？', rootQ,
+          signedDistractors(rootQ), 'equation');
+      }
+      var r1 = randInt(1, 8), r2 = r1 + randInt(1, 5);
+      var big = Math.random() < 0.5;
+      if (kindQ < 0.75) {
+        return makeQuestion('(x - ' + r1 + ')(x - ' + r2 + ') = 0　xの' + (big ? '大きい' : '小さい') + '方は？',
+          big ? r2 : r1, signedDistractors(big ? r2 : r1), 'equation');
+      }
+      return makeQuestion('x² - ' + (r1 + r2) + 'x + ' + (r1 * r2) + ' = 0　xの' + (big ? '大きい' : '小さい') + '方は？',
+        big ? r2 : r1, signedDistractors(big ? r2 : r1), 'equation');
+    }
+    if (r < 0.64) { // 因数分解・展開の穴埋め
+      var f1 = randInt(1, 8), f2 = randInt(1, 8);
+      if (Math.random() < 0.55) {
+        return makeQuestion('x² + ' + (f1 + f2) + 'x + ' + (f1 * f2) + ' = (x + ' + f1 + ')(x + □)　□は？', f2,
+          numericDistractors(f2), 'algebra');
+      }
+      return makeQuestion('(x + ' + f1 + ')(x + ' + f2 + ') = x² + □x + ' + (f1 * f2) + '　□は？', f1 + f2,
+        numericDistractors(f1 + f2), 'algebra');
+    }
+    if (r < 0.82) { // 二次関数
+      var a9 = pick([1, 1, 2, 3, -1, -2]), x9 = pick([-3,-2,-1,1,2,3]);
+      var y9 = a9 * x9 * x9;
+      return makeQuestion('y = ' + (a9 === 1 ? '' : a9 === -1 ? '-' : a9) + 'x² で x = ' + x9 + ' のとき y = ?',
+        y9, signedDistractors(y9), 'func');
+    }
+    // 三平方の定理
+    var tri = pick([[3,4,5],[6,8,10],[5,12,13],[9,12,15],[8,15,17],[7,24,25],[12,16,20]]);
+    if (Math.random() < 0.55) {
+      return makeQuestion('直角三角形の2辺が' + tri[0] + 'と' + tri[1] + '、斜辺は？', tri[2],
+        uniqDistractors(tri[2], [tri[0] + tri[1], tri[2] + 1, tri[2] - 1, tri[1] + 2]), 'geometry');
+    }
+    var legAsk = Math.random() < 0.5 ? 0 : 1;
+    return makeQuestion('斜辺' + tri[2] + '、もう1辺が' + tri[1 - legAsk] + 'の直角三角形、残りの辺は？', tri[legAsk],
+      uniqDistractors(tri[legAsk], [tri[2] - tri[1 - legAsk], tri[legAsk] + 1, tri[legAsk] - 1, tri[2] - 1]), 'geometry');
+  }
   function levelQuestion(level, hard) {
     // Applied topics take about a fifth of the questions from level 2 up.
     // The opening review stage calls this with a lower level, so it only
     // ever sees topics that fit that level.
+    if (level >= 7) return challengeMathQ(level, hard);
     if (level >= 2 && Math.random() < 0.2) return specialQuestion(level, hard);
     var r = Math.random();
     if (level === 1) {
@@ -2685,6 +2930,13 @@
     '易|やさしい 公|おおやけ 防|ふせぐ 情|なさけ 報|むくいる 信|しんじる 放|はなす 送|おくる 編|あむ 集|あつまる 記|しるす 取|とる 広|ひろい 告|つげる 責|せめる 任|まかせる 務|つとめる 平|たいら 等|ひとしい 和|やわらぐ 戦|たたかう 条|じょう 約|やく 法|ほう 裁|さばく 消|きえる 救|すくう 急|いそぐ 費|ついやす 価|あたい 損|そこなう 失|うしなう 預|あずける 税|ぜい 予|あらかじめ 計|はかる 画|えがく 設|もうける 建|たてる 築|きずく 路|みち 港|みなと 湾|わん 鉄|てつ 航|わたる 宇|う 宙|ちゅう 衛|まもる 星|ほし 均|ならす 割|わる 比|くらべる 例|たとえば 面|おもて 積|つむ 容|いれる 直|ただちに 半|なかば 円|まるい 周|まわり 角|かど 垂|たれる 対|つい 称|となえる 同|おなじ 似|にる 貿易|ぼうえき 輸出|ゆしゅつ 輸入|ゆにゅう 公害|こうがい 防災|ぼうさい 情報|じょうほう 通信|つうしん 放送|ほうそう 新聞|しんぶん 雑誌|ざっし 編集|へんしゅう 記者|きしゃ 取材|しゅざい 記事|きじ 広告|こうこく 宣伝|せんでん 責任|せきにん 義務|ぎむ 権利|けんり 自由|じゆう 平等|びょうどう 平和|へいわ 戦争|せんそう 条約|じょうやく 憲法|けんぽう 法律|ほうりつ 裁判|さいばん 警察|けいさつ 消防|しょうぼう 救急|きゅうきゅう 医療|いりょう 食品|しょくひん 生産|せいさん 消費|しょうひ 価格|かかく 利益|りえき 損失|そんしつ 貯金|ちょきん 預金|よきん 税金|ぜいきん 予算|よさん 計画|けいかく 設計|せっけい 建設|けんせつ 建築|けんちく 道路|どうろ 港湾|こうわん 空港|くうこう 鉄道|てつどう 航空|こうくう 宇宙|うちゅう 衛星|えいせい 予測|よそく 統計|とうけい 平均|へいきん 割合|わりあい 比例|ひれい 面積|めんせき 体積|たいせき 容積|ようせき 直径|ちょっけい 半径|はんけい 円周|えんしゅう 角度|かくど 垂直|すいちょく 平行|へいこう 対称|たいしょう 合同|ごうどう 相似|そうじ',
     // レベル6
     '憲|のり 内|うち 閣|かく 議|ぎ 選|えらぶ 投|なげる 党|とう 臣|しん 際|きわ 外|そと 交|まじわる 財|たから 政|まつりごと 福|ふく 祉|し 芸|げい 哲|てつ 学|まなぶ 発|はつ 見|みる 研|とぐ 究|きわめる 験|ためす 察|さっする 録|ろく 査|さ 情|なさけ 報|むくいる 通|とおる 信|しんじる 放|はなす 送|おくる 雑|まじる 誌|しるす 編|あむ 集|あつまる 記|しるす 広|ひろい 告|つげる 宣|のたまう 伝|つたえる 責|せめる 任|まかせる 判|はん 推|おす 測|はかる 原|はら 因|よる 結|むすぶ 果|はたす 影|かげ 響|ひびく 関|かかわる 係|かかり 条|じょう 件|くだり 場|ば 合|あう 程|ほど 度|たび 速|はやい 距|へだたる 離|はなれる 質|たち 量|はかる 密|みつ 温|あたたかい 圧|おす 電|でん 流|ながれる 磁|じ 重|おもい 摩|こする 擦|する 振|ふる 動|うごく 波|なみ 光|ひかり 線|せん 反|そる 射|いる 屈|かがむ 折|おる 蒸|むす 凝|こる 固|かたい 溶|とける 解|とく 燃|もえる 焼|やく 酸|すい 水|みず 素|もと 炭|すみ 金|かね 属|さかん 鉱|あらがね 岩|いわ 石|いし 層|かさねる 化|ばける 津|つ 台|だい 風|かぜ 気|き 象|かたどる 季|き 節|ふし 惑|まどう 恒|つね 銀|ぎん 河|かわ 内閣|ないかく 国会|こっかい 議会|ぎかい 選挙|せんきょ 投票|とうひょう 政党|せいとう 大臣|だいじん 裁判所|さいばんしょ 国際|こくさい 外交|がいこう 財政|ざいせい 福祉|ふくし 教育|きょういく 芸術|げいじゅつ 文学|ぶんがく 哲学|てつがく 発見|はっけん 判断|はんだん 推測|すいそく 原因|げんいん 結果|けっか 影響|えいきょう 関係|かんけい 条件|じょうけん 場合|ばあい 程度|ていど 速度|そくど 距離|きょり 質量|しつりょう 密度|みつど 圧力|あつりょく 電流|でんりゅう 電圧|でんあつ 磁石|じしゃく 重力|じゅうりょく 摩擦|まさつ 振動|しんどう 波動|はどう 光線|こうせん 反射|はんしゃ 屈折|くっせつ 蒸発|じょうはつ 凝固|ぎょうこ 溶解|ようかい 燃焼|ねんしょう 酸素|さんそ 水素|すいそ 炭素|たんそ 金属|きんぞく 鉱物|こうぶつ 岩石|がんせき 地層|ちそう 化石|かせき 津波|つなみ 気象|きしょう 惑星|わくせい 恒星|こうせい 銀河|ぎんが'
+    ,
+    // レベル7（中1）
+    '夢|ゆめ 涙|なみだ 笑|わらう 泣|なく 怒|おこる 驚|おどろく 願|ねがう 祈|いのる 贈|おくる 届|とどく 探|さがす 拾|ひろう 捨|すてる 並|ならぶ 数学|すうがく 英語|えいご 地理|ちり 授業|じゅぎょう 試験|しけん 成績|せいせき 卒業|そつぎょう 入学|にゅうがく 進学|しんがく 就職|しゅうしょく 職業|しょくぎょう 部活動|ぶかつどう 先輩|せんぱい 後輩|こうはい 友情|ゆうじょう 目標|もくひょう 経験|けいけん 体験|たいけん 挑戦|ちょうせん 選択|せんたく 決定|けってい 主張|しゅちょう 地域|ちいき 生物|せいぶつ 測定|そくてい 報告|ほうこく 回答|かいとう 理解|りかい 記憶|きおく 暗記|あんき 復習|ふくしゅう 予習|よしゅう 宿題|しゅくだい 提出|ていしゅつ 期限|きげん 約束|やくそく 規則|きそく 練習問題|れんしゅうもんだい 参考書|さんこうしょ 図書館|としょかん 運動場|うんどうじょう 保健室|ほけんしつ 職員室|しょくいんしつ 給食当番|きゅうしょくとうばん 委員会|いいんかい 生徒会|せいとかい',
+    // レベル8（中2）
+    '厳|きびしい 優|やさしい 難|むずかしい 忙|いそがしい 寂|さびしい 対象|たいしょう 対照|たいしょう 保障|ほしょう 収集|しゅうしゅう 過程|かてい 意思|いし 意志|いし 意外|いがい 態勢|たいせい 制作|せいさく 期間|きかん 解答|かいとう 比較|ひかく 強調|きょうちょう 批判|ひはん 評価|ひょうか 価値|かち 基準|きじゅん 制限|せいげん 禁止|きんし 許可|きょか 承認|しょうにん 契約|けいやく 制度|せいど 組織|そしき 構造|こうぞう 機能|きのう 役割|やくわり 担当|たんとう 管理|かんり 運営|うんえい 経営|けいえい 企業|きぎょう 一生懸命|いっしょうけんめい 自由自在|じゆうじざい 七転八起|しちてんはっき 十人十色|じゅうにんといろ 千差万別|せんさばんべつ 弱肉強食|じゃくにくきょうしょく 有名無実|ゆうめいむじつ 以心伝心|いしんでんしん 一期一会|いちごいちえ 二人三脚|ににんさんきゃく 三日坊主|みっかぼうず 四苦八苦|しくはっく 五里霧中|ごりむちゅう 自業自得|じごうじとく 試行錯誤|しこうさくご 臨機応変|りんきおうへん 絶体絶命|ぜったいぜつめい 悪戦苦闘|あくせんくとう 日進月歩|にっしんげっぽ 電光石火|でんこうせっか 一石二鳥|いっせきにちょう 一朝一夕|いっちょういっせき 大器晩成|たいきばんせい 温故知新|おんこちしん',
+    // レベル9（中3）
+    '憂|うれえる 憎|にくむ 妬|ねたむ 羨|うらやむ 悔|くやむ 恥|はじる 誇|ほこる 敬|うやまう 慕|したう 憧|あこがれる 概念|がいねん 抽象|ちゅうしょう 具体|ぐたい 論理|ろんり 倫理|りんり 道徳|どうとく 宗教|しゅうきょう 思想|しそう 理念|りねん 価値観|かちかん 世界観|せかいかん 人生観|じんせいかん 客観|きゃっかん 主観|しゅかん 普遍|ふへん 特殊|とくしゅ 一般|いっぱん 個別|こべつ 要素|ようそ 構成|こうせい 分析|ぶんせき 総合|そうごう 検討|けんとう 考察|こうさつ 推論|すいろん 仮説|かせつ 検証|けんしょう 実証|じっしょう 根拠|こんきょ 論拠|ろんきょ 反論|はんろん 妥当|だとう 矛盾|むじゅん 曖昧|あいまい 明確|めいかく 漠然|ばくぜん 顕著|けんちょ 著名|ちょめい 卓越|たくえつ 優秀|ゆうしゅう 模範|もはん 典型|てんけい 象徴|しょうちょう 比喩|ひゆ 皮肉|ひにく 風刺|ふうし 描写|びょうしゃ 表現|ひょうげん 感情|かんじょう 情緒|じょうちょ 憂鬱|ゆううつ 孤独|こどく 一目瞭然|いちもくりょうぜん 傍若無人|ぼうじゃくぶじん 厚顔無恥|こうがんむち 言語道断|ごんごどうだん 前代未聞|ぜんだいみもん 空前絶後|くうぜんぜつご 千載一遇|せんざいいちぐう 一触即発|いっしょくそくはつ 危機一髪|ききいっぱつ'
   ].map(function (line) {
     return line.split(' ').map(function (pair) {
       var parts = pair.split('|');
@@ -2758,6 +3010,7 @@
     '胞:ほう 芳:ほう,かんば 萌:ほう,も 豊:ほう,ゆた 邦:ほう 鋒:ほう,ほこ 飽:ほう,あ 鳳:ほう 階:かい 怪:かい,あや 懐:かい,ふところ,なつ 快:かい,こころよ 皆:かい,みな 芥:かい 蟹:かい,かに ' +
     '街:がい,まち 崖:がい,がけ 涯:がい,はて 慨:がい 概:がい 骸:がい 感:かん 幹:かん,みき 官:かん 館:かん 監:かん 簡:かん 緩:かん,ゆる 汗:かん,あせ 甘:かん,あま 竿:かん,さお ' +
     '肝:かん,きも 艦:かん 完:かん 刊:かん 巻:かん,ま 喚:かん 堪:かん,た 換:かん,か 敢:かん 棺:かん 款:かん 缶:かん 貫:かん,つらぬ 還:かん 鑑:かん 陥:かん,おちい 韓:かん 児:じ,に,こ ' +
+    '夢:む,ゆめ 涙:るい,なみだ 笑:しょう,わら 泣:きゅう,な 怒:ど,いか,おこ 驚:きょう,おどろ 願:がん,ねが 祈:き,いの 贈:ぞう,そう,おく 届:とど 探:たん,さが 拾:しゅう,ひろ 捨:しゃ,す 並:へい,なら,なみ 数:すう,かず 英:えい 授:じゅ,さず 業:ぎょう,ごう,わざ 試:し,ため 験:けん 成:せい,な 績:せき 卒:そつ 進:しん,すす 就:しゅう,つ 職:しょく 部:ぶ 活:かつ 輩:はい 情:じょう,せい,なさけ 目:もく,め 標:ひょう 験:けん 体:たい,からだ 挑:ちょう,いど 戦:せん,たたか 選:せん,えら 択:たく 決:けつ,き 定:てい,じょう,さだ 主:しゅ,おも 張:ちょう,は 域:いき 生:せい,い 物:ぶつ,もの 測:そく,はか 報:ほう,むく 回:かい,まわ 答:とう,こた 解:かい,と 記:き,しる 憶:おく 暗:あん,くら 復:ふく 予:よ 習:しゅう,なら 宿:しゅく,やど 題:だい 提:てい,さ 出:しゅつ,で 期:き,ご 限:げん,かぎ 約:やく 束:そく,たば 規:き 則:そく 参:さん,まい 考:こう,かんが 書:しょ,か 館:かん 場:じょう,ば 保:ほ,たも 健:けん,すこ 員:いん 給:きゅう 当:とう,あ 番:ばん 委:い 生:せい 徒:と 会:かい 厳:げん,ごん,きび 優:ゆう,やさ,すぐ 難:なん,かた,むずか 寂:じゃく,せき,さび 対:たい,つい 象:しょう,ぞう 照:しょう,て 保:ほ 障:しょう 収:しゅう,おさ 集:しゅう,あつ 過:か,す 程:てい,ほど 意:い 思:し,おも 志:し,こころざ 医:い 師:し 外:がい,そと 態:たい 勢:せい,いきお 制:せい 作:さく,つく 期:き 間:かん,あいだ 機:き 関:かん,かか 器:き,うつわ 官:かん 比:ひ,くら 較:かく 強:きょう,つよ 調:ちょう,しら 批:ひ 判:はん 評:ひょう 価:か,あたい 値:ち,ね 基:き,もと 準:じゅん 制:せい 限:げん 禁:きん 止:し,と 許:きょ,ゆる 可:か 承:しょう,うけたまわ 認:にん,みと 契:けい 約:やく 制:せい 度:ど,たび 組:そ,く 織:しき,お 構:こう,かま 造:ぞう,つく 機:き 能:のう 役:やく,えき 割:かつ,わ 担:たん,かつ 当:とう 管:かん,くだ 理:り 運:うん,はこ 営:えい,いとな 経:けい,へ 企:き 懸:けん,か 命:めい,いのち 自:じ,みずか 由:ゆう,ゆ 在:ざい,あ 転:てん 起:き,お 十:じゅう,と 色:しょく,いろ 千:せん,ち 差:さ 万:まん,ばん 別:べつ,わか 弱:じゃく,よわ 肉:にく 食:しょく,た 有:ゆう,あ 名:めい,な 無:む,ぶ,な 実:じつ,み 以:い 心:しん,こころ 伝:でん,つた 一:いち,ひと 期:き,ご 会:かい 二:に,ふた 人:じん,ひと 三:さん,み 脚:きゃく,あし 日:にち,ひ 坊:ぼう 主:しゅ 四:し,よ 苦:く,くる 八:はち,や 五:ご,いつ 里:り,さと 霧:む,きり 中:ちゅう,なか 業:ぎょう 得:とく,え 試:し 行:こう,い 錯:さく 誤:ご,あやま 臨:りん,のぞ 応:おう,こた 変:へん,か 絶:ぜつ,た 体:たい 命:めい 悪:あく,わる 戦:せん 闘:とう,たたか 進:しん 歩:ほ,ある 電:でん 光:こう,ひかり 石:せき,いし 火:か,ひ 鳥:ちょう,とり 朝:ちょう,あさ 夕:せき,ゆう 大:だい,おお 器:き 晩:ばん 成:せい 温:おん,あたた 故:こ,ゆえ 知:ち,し 新:しん,あたら 憂:ゆう,うれ 憎:ぞう,にく 妬:と,ねた 羨:せん,うらや 悔:かい,く,くや 恥:ち,は 誇:こ,ほこ 敬:けい,うやま 慕:ぼ,した 憧:しょう,あこが 概:がい 念:ねん 抽:ちゅう 象:しょう 具:ぐ 的:てき 論:ろん 倫:りん 道:どう,みち 徳:とく 宗:しゅう 教:きょう,おし 思:し,おも 想:そう,おも 理:り 価:か 観:かん,み 世:せい,よ 界:かい 人:じん 生:せい 客:きゃく,かく 主:しゅ 普:ふ 遍:へん 特:とく 殊:しゅ 一:いち 般:はん 個:こ 別:べつ 要:よう,かなめ 素:そ,す,もと 構:こう 成:せい 分:ぶん,わ 析:せき 総:そう 合:ごう,あ 検:けん 討:とう,う 考:こう 察:さつ 推:すい,お 仮:か,かり 説:せつ,と 検:けん 証:しょう 実:じつ 根:こん,ね 拠:きょ 論:ろん 反:はん,そ 妥:だ 当:とう 矛:む,ほこ 盾:じゅん,たて 曖:あい 昧:まい 明:めい,あか 確:かく,たし 漠:ばく 然:ぜん,ねん 顕:けん 著:ちょ,あらわ 卓:たく 越:えつ,こ 秀:しゅう,ひい 模:も,ぼ 範:はん 典:てん 型:けい,かた 象:しょう 徴:ちょう 比:ひ 喩:ゆ 皮:ひ,かわ 肉:にく 風:ふう,かぜ 刺:し,さ 描:びょう,えが 写:しゃ,うつ 表:ひょう,あらわ 現:げん,あらわ 感:かん 情:じょう 緒:しょ,お 鬱:うつ 孤:こ 独:どく,ひと 目:もく 瞭:りょう 然:ぜん 傍:ぼう,かたわ 若:じゃく,わか 厚:こう,あつ 顔:がん,かお 無:む 恥:ち 言:げん,こと 語:ご 道:どう 断:だん,た 前:ぜん,まえ 代:だい,か 未:み 聞:ぶん,き 空:くう,そら 絶:ぜつ 後:ご,あと 千:せん 載:さい,の 遇:ぐう 触:しょく,ふ 即:そく 発:はつ 危:き 機:き 一:いち 髪:はつ,かみ ' +
     '辞:じ,や 慈:じ,いつく 示:じ,し,しめ 汽:き 器:き,うつわ 基:き,もと,もとい 奇:き 寄:き,よ 忌:き,い 揮:き 机:き,つくえ 棋:き 帰:き,かえ 祈:き,いの 紀:き 規:き ' +
     '貴:き,たっと,とうと 起:き,お 軌:き 輝:き,かがや 飢:き,う 騎:き 鬼:き,おに 亀:き,かめ 捨:しゃ,す 斜:しゃ,なな 謝:しゃ,あやま 遮:しゃ,さえぎ 赦:しゃ 邪:じゃ 蛇:じゃ,だ,へび ' +
     '侵:しん,おか 唇:しん,くちびる 娠:しん 審:しん,つまび 寝:しん,ね 慎:しん,つつし 浸:しん,ひた 疹:しん 秦:しん 紳:しん 薪:しん,たきぎ 親:しん,おや,した 診:しん,み 身:しん,み ' +
@@ -2883,7 +3136,20 @@
     '政党': { context: '□に入る', alts: ['正当', '聖堂'] },
     '国会': { context: '□で決める', alts: ['黒海'] },
     '先生': { context: '□に聞く', alts: ['宣誓'] },
-    '衛星': { context: '人工□', alts: ['衛生'] }
+    '衛星': { context: '人工□', alts: ['衛生'] },
+    '回答': { context: '質問に□する', alts: ['解答'] },
+    '解答': { context: '問題の□', alts: ['回答'] },
+    '対象': { context: '調査の□', alts: ['対照'] },
+    '対照': { context: '二つを□する', alts: ['対象'] },
+    '保障': { context: '安全を□する', alts: ['保証', '補償'] },
+    '収集': { context: '資料を□する', alts: ['収拾'] },
+    '過程': { context: '成長の□', alts: ['課程', '家庭'] },
+    '意思': { context: '自分の□を伝える', alts: ['意志', '医師'] },
+    '意志': { context: '強い□を持つ', alts: ['意思', '医師'] },
+    '意外': { context: '□な結果', alts: ['以外'] },
+    '態勢': { context: '受け入れ□', alts: ['体制', '体勢'] },
+    '制作': { context: '番組を□する', alts: ['製作'] },
+    '期間': { context: '申込□', alts: ['機関', '器官'] }
   };
   // Other readings that are actually correct for the word, so they
   // must never be offered as wrong choices.
@@ -2898,7 +3164,8 @@
   var SAME_READING_REAL_WORDS = {};
   ['衛生', '機会', '化学', '感じ', '幹事', '汽車', '生地', '強力', '郊外',
    '転機', '習慣', '並行', '正当', '聖堂', '黒海', '宣誓', '清算', '精算',
-   '高専', '希少', '梨花', '巨視'].forEach(function (w) {
+   '高専', '希少', '梨花', '巨視', '保証', '補償', '収拾', '課程', '家庭',
+   '医師', '以外', '体制', '体勢', '製作', '機関', '器官'].forEach(function (w) {
     SAME_READING_REAL_WORDS[w] = true;
   });
   var ALL_KANJI_ENTRIES = [];
@@ -3233,7 +3500,7 @@
     // Same staging as keisan: review stage draws from lower levels,
     // challenge stage from the harder half of the level.
     var level = grade;
-    if (stage === 0) level = grade <= 2 ? 1 : (grade <= 4 ? grade - 1 : grade - 2);
+    if (stage === 0) level = grade >= 7 ? grade - 1 : (grade <= 2 ? 1 : (grade <= 4 ? grade - 1 : grade - 2));
     var pool = KANJI_DATA[level - 1].slice();
     // Slice single-kanji and compound entries separately so every
     // stage keeps a mix of both, easiest first.
@@ -3288,7 +3555,7 @@
         var k = randInt(2, 8);
         return makeQuestion('□ + ' + k + ' = 10　□は？', 10 - k, numericDistractors(10 - k), 'add');
       }
-      return levelQuestion(grade <= 3 ? grade - 1 : grade - 2, false);
+      return levelQuestion(grade >= 7 ? grade - 1 : (grade <= 3 ? grade - 1 : grade - 2), false);
     }
     return levelQuestion(grade, stage === 2);
   }
@@ -3450,7 +3717,7 @@
   function coinRateMul() {
     var gradeMul = 1 + (selectedGrade - 1) * 0.2;
     var bonus = difficulty().score * stage().coinMul;
-    return gradeMul * (1 + (bonus - 1) * selectedGrade / 6);
+    return gradeMul * (1 + (bonus - 1) * Math.min(selectedGrade, 6) / 6);
   }
   function damageMul() {
     var pinchMul = trumpIs('pinch') ? 1 + (1 - clamp(game.player.hp / game.player.maxHp, 0, 1)) * 0.8 : 1;
@@ -3531,25 +3798,44 @@
   if (window.ResizeObserver) new ResizeObserver(resizeCanvas).observe(stageWrap);
 
   function buildChoiceButtons() {
-    var gradeBox = document.getElementById('gradeChoices');
-    var diffBox = document.getElementById('difficultyChoices');
-    gradeBox.innerHTML = '';
-    for (var g = 1; g <= 6; g++) {
-      (function (grade) {
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'choiceButton' + (grade === selectedGrade ? ' selected' : '');
-        b.textContent = 'レベル' + grade;
-        b.setAttribute('aria-pressed', grade === selectedGrade ? 'true' : 'false');
-        b.addEventListener('pointerdown', function (ev) {
-          ev.preventDefault();
-          selectedGrade = grade;
-          buildChoiceButtons();
-          updateBestText();
-        });
-        gradeBox.appendChild(b);
-      })(g);
-    }
+    // Level and difficulty are steppers (minus / value / plus) to
+    // keep the setup screen compact. Challenge switches the level
+    // range between 1-6 and 7-9.
+    var challenge = selectedGrade >= 7;
+    var gradeMin = challenge ? 7 : 1;
+    var gradeMax = challenge ? 9 : 6;
+    document.getElementById('gradeValue').textContent = 'レベル' + selectedGrade;
+    var gradeMinus = document.getElementById('gradeMinus');
+    var gradePlus = document.getElementById('gradePlus');
+    gradeMinus.disabled = selectedGrade <= gradeMin;
+    gradePlus.disabled = selectedGrade >= gradeMax;
+    gradeMinus.onpointerdown = function (ev) {
+      ev.preventDefault();
+      if (selectedGrade > gradeMin) {
+        selectedGrade--;
+        if (challenge) lastChallengeGrade = selectedGrade; else lastNormalGrade = selectedGrade;
+        buildChoiceButtons();
+        updateBestText();
+      }
+    };
+    gradePlus.onpointerdown = function (ev) {
+      ev.preventDefault();
+      if (selectedGrade < gradeMax) {
+        selectedGrade++;
+        if (challenge) lastChallengeGrade = selectedGrade; else lastNormalGrade = selectedGrade;
+        buildChoiceButtons();
+        updateBestText();
+      }
+    };
+    var challengeBtn = document.getElementById('challengeToggle');
+    challengeBtn.className = 'choiceButton challengeButton' + (challenge ? ' selected' : '');
+    challengeBtn.setAttribute('aria-pressed', challenge ? 'true' : 'false');
+    challengeBtn.onpointerdown = function (ev) {
+      ev.preventDefault();
+      selectedGrade = challenge ? lastNormalGrade : lastChallengeGrade;
+      buildChoiceButtons();
+      updateBestText();
+    };
     var stageBox = document.getElementById('stageChoices');
     stageBox.innerHTML = '';
     STAGES.forEach(function (stg, i) {
@@ -3571,21 +3857,27 @@
       });
       stageBox.appendChild(b);
     });
-    diffBox.innerHTML = '';
-    DIFFICULTIES.forEach(function (d, i) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'choiceButton' + (i === selectedDifficulty ? ' selected' : '');
-      b.textContent = d.name;
-      b.setAttribute('aria-pressed', i === selectedDifficulty ? 'true' : 'false');
-      b.addEventListener('pointerdown', function (ev) {
-        ev.preventDefault();
-        selectedDifficulty = i;
+    document.getElementById('diffValue').textContent = DIFFICULTIES[selectedDifficulty].name;
+    var diffMinus = document.getElementById('diffMinus');
+    var diffPlus = document.getElementById('diffPlus');
+    diffMinus.disabled = selectedDifficulty <= 0;
+    diffPlus.disabled = selectedDifficulty >= DIFFICULTIES.length - 1;
+    diffMinus.onpointerdown = function (ev) {
+      ev.preventDefault();
+      if (selectedDifficulty > 0) {
+        selectedDifficulty--;
         buildChoiceButtons();
         updateBestText();
-      });
-      diffBox.appendChild(b);
-    });
+      }
+    };
+    diffPlus.onpointerdown = function (ev) {
+      ev.preventDefault();
+      if (selectedDifficulty < DIFFICULTIES.length - 1) {
+        selectedDifficulty++;
+        buildChoiceButtons();
+        updateBestText();
+      }
+    };
     var endlessBtn = document.getElementById('endlessToggle');
     endlessBtn.textContent = '♾️ エンドレス ' + (selectedEndless ? 'ON' : 'OFF');
     endlessBtn.className = 'setupToggle' + (selectedEndless ? ' on' : '');
