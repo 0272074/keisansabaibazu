@@ -1780,15 +1780,15 @@
       tileA: '#3a2a28', tileB: '#322423', decor: 'rgba(255,120,60,0.55)', dot: 'rgba(255,190,80,0.8)',
       enemyNames: { slime: 'マグマスライム', bat: '炎のコウモリ', skeleton: '溶岩ゴーレム', mage: '炎の小鬼', elite: 'ケルベロス', boss: '溶岩ドラゴン' },
       obstacles: ['lavarock', 'blackpillar'] },
-    { id: 'ruins', name: 'いせき', desc: '', speedMul: 1.1, hpMul: 1.32, coinMul: 1.7, xpMul: 1.45, spawnMul: 1.05,
+    { id: 'ruins', name: '遺跡', desc: '', speedMul: 1.1, hpMul: 1.25, coinMul: 1.7, xpMul: 1.25, spawnMul: 1.2,
       tileA: '#4a4438', tileB: '#403a30', decor: 'rgba(140,190,120,0.45)', dot: 'rgba(255,220,120,0.6)',
-      enemyNames: { slime: 'こだい石像', bat: 'ガーゴイル', skeleton: '石の守り手', mage: 'のろいの巫女', elite: '大石像', boss: 'いせきの守護神' },
+      enemyNames: { slime: 'こだい石像', bat: 'ガーゴイル', skeleton: '石の守り手', mage: 'のろいの巫女', elite: '大石像', boss: '遺跡の守護神' },
       obstacles: ['pillar', 'brokenpillar'], stationary: true },
-    { id: 'tower', name: 'とう', desc: '', speedMul: 1.12, hpMul: 1.38, coinMul: 1.9, xpMul: 1.6, spawnMul: 0.85,
+    { id: 'tower', name: '塔', desc: '', speedMul: 1.12, hpMul: 1.38, coinMul: 1.9, xpMul: 1.6, spawnMul: 0.85,
       tileA: '#3c3f52', tileB: '#343747', decor: 'rgba(190,200,230,0.4)', dot: 'rgba(255,190,90,0.75)',
       enemyNames: { slime: 'ほこりスライム', bat: '塔のコウモリ', skeleton: '鎧の亡霊', mage: '塔のまどうし', elite: 'まどう騎士', boss: '塔のまおう' },
       obstacles: ['pillar', 'bookshelf'], corridor: { axis: 'x', half: 520 } },
-    { id: 'beach', name: 'かいがん', desc: '', speedMul: 1.15, hpMul: 1.45, coinMul: 2.1, xpMul: 1.75, spawnMul: 0.9,
+    { id: 'beach', name: '海岸', desc: '', speedMul: 1.15, hpMul: 1.45, coinMul: 2.1, xpMul: 1.75, spawnMul: 0.9,
       tileA: '#c9ae74', tileB: '#bda068', decor: 'rgba(255,244,200,0.65)', dot: 'rgba(255,255,255,0.85)',
       enemyNames: { slime: 'ヤドカリ', bat: 'かもめ', skeleton: 'カニ兵士', mage: 'クラゲ', elite: '大ダコ', boss: '海のドラゴン' },
       obstacles: ['beachrock', 'palm'], corridor: { axis: 'y', half: 460 } }
@@ -1809,7 +1809,7 @@
     { id: 'curse',  name: '挑発の旗',   icon: 'flag',       max: 5, base: 300, desc: '敵の湧きとHPが段階ごとに+10%。敵が増えて強くなる分、倒せば経験値もコインも増える。買った段階の範囲で有効段階を下げられる' }
   ];
   var SAVE_KEY = 'keisan-survivors-save-v1';
-  var VERSION = '1.37.2';
+  var VERSION = '1.37.3';
   var LOG_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSfkM2QAu7lGp0jmrO1sSVtiEhAS8w3RLZM7Z24A8jcpw1_W7A/formResponse';
   var SHEET_ID = '10W6KMFLIqbFZuEvnd5yDXq8ruZfG9QyUQKzrs0HdY0Q'; /* 記録用スプレッドシートのID（読み戻し用） */
   var currentUser = null;
@@ -1975,10 +1975,11 @@
   }
   document.getElementById('versionLabel').textContent = 'バージョン ' + VERSION;
   var UPDATE_HISTORY = [
+    { version: '1.37.3', date: '2026-12-26', notes: ['ステージ名を「遺跡」「塔」「海岸」と漢字にそろえた', '遺跡ステージで、待ち構える敵の数を増やした'] },
     { version: '1.37.2', date: '2026-12-25', notes: ['かんじモードで、読みが同じで両方正しくなる選択肢が出ないように直した', 'スマホ縦持ちで問題文が長くても枠に収まるようにし、選択肢ボタンを大きく押しやすくした'] },
     { version: '1.37.1', date: '2026-12-25', notes: ['問題を間違えたとき、正しい答えのボタンが緑色に光って分かるようになった', 'スマホ縦持ちの画面で、HPや武器の表示を隅に小さく置いて、戦場を広く見られるようにした', 'バランス調整'] },
     { version: '1.37.0', date: '2026-12-25', notes: ['準備画面に「チャレンジ」が増えた。レベル7〜9（中学生の内容）が選べるようになり、けいさんは正負の数や方程式、かんじは難しい熟語や四字熟語が出る', '準備画面のレベルと敵の強さは「− ＋」ボタンで変える形にした'] },
-    { version: '1.36.0', date: '2026-12-25', notes: ['新しいステージが3つ増えた。「いせき」は動かない敵が待ち構えるステージ、「とう」は縦長、「かいがん」は横長のステージ。新しいトロフィーを取ると、それぞれのステージが開くようになる'] },
+    { version: '1.36.0', date: '2026-12-25', notes: ['新しいステージが3つ増えた。「遺跡」は動かない敵が待ち構えるステージ、「塔」は縦長、「海岸」は横長のステージ。新しいトロフィーを取ると、それぞれのステージが開くようになる'] },
     { version: '1.35.1', date: '2026-12-25', notes: ['かんじモードの4択の間違いの選択肢を、間違えやすいものに変えた。似た形の漢字や同じ読みの漢字、音読みと訓読みの取り違えなどが出るようになった'] },
     { version: '1.35.0', date: '2026-12-25', notes: ['2つ目のモード「かんじサバイバーズ」を追加した。タイトル画面で「けいさん／かんじ」を切り替えられ、かんじは緑の画面で漢字の読み・書き問題が出る。コイン・キャラ・ショップ・トロフィーは共通で、ハイスコアだけモードで分かれる'] },
     { version: '1.34.0', date: '2026-12-25', notes: ['キャラごとに固有の特性が付いた。反撃する騎士、氷で滑らない巨人、HPが少ないほど強い剣士など。キャラ画面と「くわしく」で特性が見られる'] },
@@ -4140,7 +4141,14 @@
   // high-score records in the sheet. The listing name from a
   // high-score record wins over a play record at the same score;
   // otherwise the name on the top play record is used.
+  // Stage names were hiragana (いせき/とう/かいがん) in 1.36.0-1.37.2
+  // records; fold those spellings into the current kanji names so old
+  // play and high-score rows still count for the same stage.
+  function canonicalStageName(name) {
+    return { 'いせき': '遺跡', 'とう': '塔', 'かいがん': '海岸' }[name] || name;
+  }
   function highScoreFromRows(rows, grade, difficultyName, stageName, endless, trump, mode) {
+    stageName = canonicalStageName(stageName);
     var wantKanji = mode === 'kanji';
     var top = { score: 0, name: '', fromHighscore: false };
     function consider(score, name, fromHighscore) {
@@ -4157,7 +4165,7 @@
         var hsEndless = hsStage.indexOf('エンドレス') >= 0;
         var hsTrump = hsStage.indexOf('トランプ') >= 0;
         var hsKanji = hsStage.indexOf('かんじ') >= 0;
-        hsStage = hsStage.replace(/エンドレス/g, '').replace(/トランプ/g, '').replace(/かんじ/g, '');
+        hsStage = canonicalStageName(hsStage.replace(/エンドレス/g, '').replace(/トランプ/g, '').replace(/かんじ/g, ''));
         if (hs && hsKanji === wantKanji && Number(hs[1]) === grade && hs[2] === difficultyName && hsStage === stageName && hsEndless === !!endless && hsTrump === !!trump) {
           consider(Number(hs[4]), (hs[5] || '').trim() || cells[2] || '', true);
         }
@@ -4167,11 +4175,11 @@
       var result = cells[4] || '';
       var rowKanji = result.indexOf('かんじ / ') === 0;
       if (rowKanji !== wantKanji) return;
-      var m = result.match(/レベル(\d) \/ ([^\/]+) \/ (草原|雪原|火山|いせき|とう|かいがん) \/.*スコア(\d+)/);
+      var m = result.match(/レベル(\d) \/ ([^\/]+) \/ (草原|雪原|火山|遺跡|塔|海岸|いせき|とう|かいがん) \/.*スコア(\d+)/);
       if (m) {
         var rowEndless = result.indexOf(' / エンドレス / ') >= 0;
         var rowTrump = result.indexOf(' / トランプ「') >= 0;
-        if (Number(m[1]) === grade && m[2].trim() === difficultyName && m[3] === stageName && rowEndless === !!endless && rowTrump === !!trump) {
+        if (Number(m[1]) === grade && m[2].trim() === difficultyName && canonicalStageName(m[3]) === stageName && rowEndless === !!endless && rowTrump === !!trump) {
           consider(Number(m[4]), cells[2] || '', false);
         }
         return;
@@ -5479,19 +5487,19 @@
     if (def.stationary) {
       // Placed around the player as they advance; never on top of them
       // or stacked on another waiting enemy.
-      for (var tries = 0; tries < 14; tries++) {
-        var ang = rand(0, Math.PI * 2), dist = rand(540, 880);
+      for (var tries = 0; tries < 18; tries++) {
+        var ang = rand(0, Math.PI * 2), dist = rand(440, 830);
         var x = p.x + Math.cos(ang) * dist, y = p.y + Math.sin(ang) * dist;
         var ok = true;
         for (var i = 0; i < game.enemies.length; i++) {
-          if (dist2(x, y, game.enemies[i].x, game.enemies[i].y) < 150 * 150) { ok = false; break; }
+          if (dist2(x, y, game.enemies[i].x, game.enemies[i].y) < 125 * 125) { ok = false; break; }
         }
         for (var j = 0; j < game.obstacles.length; j++) {
-          if (dist2(x, y, game.obstacles[j].x, game.obstacles[j].y) < 110 * 110) { ok = false; break; }
+          if (dist2(x, y, game.obstacles[j].x, game.obstacles[j].y) < 85 * 85) { ok = false; break; }
         }
         if (ok) return { x: x, y: y };
       }
-      return { x: p.x + rand(-700, 700), y: p.y + (Math.random() < 0.5 ? -640 : 640) };
+      return { x: p.x + rand(-620, 620), y: p.y + (Math.random() < 0.5 ? -560 : 560) };
     }
     if (def.corridor && def.corridor.axis === 'x') {
       // Tower: mostly from above/below, inside the walls.
@@ -5519,6 +5527,16 @@
   function chooseEnemyType() {
     var t = game.time;
     var r = Math.random();
+    if (currentStageDef().stationary) {
+      // Many more waiting enemies than other stages, so keep the
+      // shooter share down: mostly statues, or the placed crowd
+      // turns into unavoidable bullet density.
+      if (t < 25) return 'slime';
+      if (t < 60) return r < 0.8 ? 'slime' : 'bat';
+      if (t < 120) return r < 0.58 ? 'slime' : (r < 0.76 ? 'bat' : 'skeleton');
+      if (t < 180) return r < 0.46 ? 'slime' : (r < 0.64 ? 'bat' : (r < 0.86 ? 'skeleton' : 'mage'));
+      return r < 0.42 ? 'slime' : (r < 0.6 ? 'bat' : (r < 0.84 ? 'skeleton' : 'mage'));
+    }
     if (t < 25) return 'slime';
     if (t < 60) return r < 0.72 ? 'slime' : 'bat';
     if (t < 120) return r < 0.48 ? 'slime' : (r < 0.74 ? 'bat' : 'skeleton');
@@ -5556,7 +5574,8 @@
         return !e.stationary || dist2(e.x, e.y, game.player.x, game.player.y) < 1750 * 1750;
       });
     }
-    var cap = game.bossSpawned ? 30 : 105 + game.curseLv * 10
+    var cap = game.bossSpawned ? (currentStageDef().stationary ? 90 : 30)
+      : (currentStageDef().stationary ? 120 : 105) + game.curseLv * 10
       + (game.endless ? Math.min(75, Math.floor(Math.max(0, game.time - GROW_TIME) / 60) * 5) : 0);
     if (game.spawnTimer <= 0 && game.enemies.length < cap) {
       var t = game.time;
@@ -5584,11 +5603,11 @@
       // A ring-shaped crowd wave every 45s in the second half.
       if (game.time >= game.waveTimer) {
         game.waveTimer += 45;
-        var waveCount = Math.round((game.time > 240 ? 26 : 20) * (1 + game.curseLv * 0.10)
+        var waveCount = Math.round((game.time > 240 ? 26 : 20) * (currentStageDef().stationary ? 1.15 : 1) * (1 + game.curseLv * 0.10)
           * (game.endless ? 1 + Math.min(1, Math.max(0, game.time - GROW_TIME) / 300) : 1));
         for (var wi = 0; wi < waveCount && game.enemies.length < cap; wi++) {
           var wa = wi / waveCount * Math.PI * 2 + rand(-0.08, 0.08);
-          var wd = currentStageDef().stationary ? rand(600, 780)
+          var wd = currentStageDef().stationary ? rand(500, 720)
             : Math.hypot(viewW, viewH) / 2 + rand(40, 130);
           var wpos = clampCorridor({ x: game.player.x + Math.cos(wa) * wd, y: game.player.y + Math.sin(wa) * wd }, 24);
           spawnEnemy(chooseEnemyType(), wpos.x, wpos.y);
@@ -6805,25 +6824,25 @@
         if (e.type === 'slime' && dist < range && e.attackTimer < 0.5) e.warnUntil = game.time + 0.5;
         if (e.attackTimer <= 0 && dist < range) {
           if (e.type === 'slime') {
-            e.attackTimer = 2.8;
+            e.attackTimer = 3.3;
             for (var pp = 0; pp < 18; pp++) {
               var pa = pp / 18 * Math.PI * 2;
               game.particles.push({ x: e.x + Math.cos(pa) * 60, y: e.y + Math.sin(pa) * 60,
                 vx: Math.cos(pa) * 190, vy: Math.sin(pa) * 190, life: 0.35, color: '#ffd43b', size: 6 });
             }
-            if (dist < 175) hurtPlayer(11 * difficulty().damage, ang);
+            if (dist < 175) hurtPlayer(9 * difficulty().damage, ang);
           } else if (e.type === 'bat') {
-            e.attackTimer = 2.6 / difficulty().spawn;
-            game.enemyShots.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 175, vy: Math.sin(ang) * 175, r: 8, damage: 8 * difficulty().damage, life: 4 });
+            e.attackTimer = 3.7 / difficulty().spawn;
+            game.enemyShots.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 145, vy: Math.sin(ang) * 145, r: 8, damage: 6 * difficulty().damage, life: 4 });
           } else if (e.type === 'skeleton') {
-            e.attackTimer = 3.4 / difficulty().spawn;
+            e.attackTimer = 4.7 / difficulty().spawn;
             [-0.28, 0, 0.28].forEach(function (off) {
-              game.enemyShots.push({ x: e.x, y: e.y, vx: Math.cos(ang + off) * 155, vy: Math.sin(ang + off) * 155, r: 8, damage: 8 * difficulty().damage, life: 4 });
+              game.enemyShots.push({ x: e.x, y: e.y, vx: Math.cos(ang + off) * 130, vy: Math.sin(ang + off) * 130, r: 8, damage: 6 * difficulty().damage, life: 4 });
             });
           } else {
-            e.attackTimer = 2.8 / difficulty().spawn;
+            e.attackTimer = 3.9 / difficulty().spawn;
             [-0.09, 0.09].forEach(function (off) {
-              game.enemyShots.push({ x: e.x, y: e.y, vx: Math.cos(ang + off) * 190, vy: Math.sin(ang + off) * 190, r: 8, damage: 9 * difficulty().damage, life: 4 });
+              game.enemyShots.push({ x: e.x, y: e.y, vx: Math.cos(ang + off) * 155, vy: Math.sin(ang + off) * 155, r: 8, damage: 7 * difficulty().damage, life: 4 });
             });
           }
         } else if (e.attackTimer <= 0) {
@@ -11038,6 +11057,15 @@
     });
     maintainPots();
     initObstacles();
+    if (currentStageDef().stationary) {
+      // Ruins enemies never approach, so seed the whole surroundings
+      // at once; otherwise the opening minutes have almost nothing
+      // in weapon range and growth falls behind other stages.
+      for (var si2 = 0; si2 < 14; si2++) {
+        var sp2 = spawnPosition();
+        spawnEnemy('slime', sp2.x, sp2.y);
+      }
+    }
     renderInventory();
     updateHud();
     nextQuestion();
@@ -11179,12 +11207,12 @@
     { id: 'evoEarthdrill', tier: 'gold', name: '大地のドリルを作った', desc: '大地のドリルへ進化させる', metric: 'evoMadeEarthdrill', target: 1, hidden: true },
     { id: 'evoStarchorus', tier: 'gold', name: '星空の合唱を作った', desc: '星空の合唱へ進化させる', metric: 'evoMadeStarchorus', target: 1, hidden: true },
     { id: 'evoBeastking', tier: 'gold', name: '百獣の王を作った', desc: '百獣の王へ進化させる', metric: 'evoMadeBeastking', target: 1, hidden: true },
-    { id: 'stageRuins', tier: 'gold', name: '火山の速攻王', desc: '火山でボスを残り60秒以上で倒す', metric: 'volcanoFast60', target: 1, stageUnlock: 'いせき' },
-    { id: 'stageTower', tier: 'gold', name: '旗を掲げて雪原へ', desc: '挑発の旗を最大まで上げた状態で、雪原をクリアする', metric: 'snowCurseMax', target: 1, stageUnlock: 'とう' },
-    { id: 'stageBeach', tier: 'gold', name: '素手のおに退治', desc: 'トランプを使わずに、敵の強さ「おに」でクリアする', metric: 'oniNoTrump', target: 1, stageUnlock: 'かいがん' },
-    { id: 'ruinsClearTrophy', tier: 'silver', name: 'いせきクリア', desc: 'ステージ「いせき」でクリアする', metric: 'ruinsClear', target: 1 },
-    { id: 'towerClearTrophy', tier: 'silver', name: 'とうクリア', desc: 'ステージ「とう」でクリアする', metric: 'towerClear', target: 1 },
-    { id: 'beachClearTrophy', tier: 'gold', name: 'かいがんクリア', desc: 'ステージ「かいがん」でクリアする', metric: 'beachClear', target: 1 }
+    { id: 'stageRuins', tier: 'gold', name: '火山の速攻王', desc: '火山でボスを残り60秒以上で倒す', metric: 'volcanoFast60', target: 1, stageUnlock: '遺跡' },
+    { id: 'stageTower', tier: 'gold', name: '旗を掲げて雪原へ', desc: '挑発の旗を最大まで上げた状態で、雪原をクリアする', metric: 'snowCurseMax', target: 1, stageUnlock: '塔' },
+    { id: 'stageBeach', tier: 'gold', name: '素手のおに退治', desc: 'トランプを使わずに、敵の強さ「おに」でクリアする', metric: 'oniNoTrump', target: 1, stageUnlock: '海岸' },
+    { id: 'ruinsClearTrophy', tier: 'silver', name: '遺跡クリア', desc: 'ステージ「遺跡」でクリアする', metric: 'ruinsClear', target: 1 },
+    { id: 'towerClearTrophy', tier: 'silver', name: '塔クリア', desc: 'ステージ「塔」でクリアする', metric: 'towerClear', target: 1 },
+    { id: 'beachClearTrophy', tier: 'gold', name: '海岸クリア', desc: 'ステージ「海岸」でクリアする', metric: 'beachClear', target: 1 }
   ];
   function trophyMetric(metric) {
     var st = save.stats || {};
